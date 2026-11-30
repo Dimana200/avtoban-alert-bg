@@ -444,6 +444,14 @@ function loadCameras() {
   }).catch(function () { /* optional */ });
 }
 
+// " · преди 12 мин" from the time the report was sent (empty when unknown)
+function agoText(at) {
+  var t = at ? new Date(at).getTime() : NaN;
+  if (isNaN(t)) return "";
+  var m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+  return " · " + (m < 1 ? "току-що" : m < 60 ? "преди " + m + " мин" : "преди " + Math.floor(m / 60) + " ч" + (m % 60 ? " " + (m % 60) + " мин" : ""));
+}
+
 function loadReports() {
   // driver reports: a small file the server refreshes every 10 minutes (the app warns live by itself)
   return fetch("reports.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
@@ -458,7 +466,7 @@ function loadReports() {
         html: '<div style="width:30px;height:30px;border-radius:50%;background:#7B2FF7;color:#fff;border:3px ' + (sure ? "solid" : "dashed") + ' #fff;opacity:' + (sure ? 1 : 0.6) + ';display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--f-display);box-shadow:0 2px 6px rgba(0,0,0,.4)">' + REPORT_LETTER[t] + "</div>" });
       L.marker([f.lat, f.lon], { icon: icon, sev: (t === "accident" || t === "closed") ? 3 : 2, pin: t === "accident" || t === "closed" }).addTo(reportLayer)
         .bindPopup("<b>Сигнал от шофьор: " + esc(REPORT_NAMES[t]) + "</b>" + (sure ? "" : " <i>(непотвърден)</i>") +
-          "<br>Потвърдили: " + up + " · Няма го: " + down +
+          "<br>Потвърдили: " + up + " · Няма го: " + down + agoText(f.at) +
           "<br>Валиден до " + exp.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) + " ч.");
     });
     showLayer("rep");
