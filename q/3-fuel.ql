@@ -1,4 +1,4 @@
-[out:json][timeout:300];
+[out:json][timeout:170];
 area["ISO3166-1"="BG"][admin_level=2]->.a;
 nwr["amenity"="fuel"]["name"~"Орел|Orel",i](area.a);
 out center tags;
