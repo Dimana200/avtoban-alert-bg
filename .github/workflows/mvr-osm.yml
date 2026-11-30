@@ -1,0 +1,43 @@
+name: MVR cameras - OSM data (temporary)
+on:
+  push:
+    branches: [claude/mvr-kameri-osm]
+    paths: ["q/**", ".github/workflows/mvr-osm.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Overpass
+        run: |
+          mkdir -p out
+          for f in q/*.ql; do
+            n=$(basename "$f" .ql); ok=0
+            for i in 1 2 3 4; do
+              for ep in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+                if curl -sS -f -m 500 --data-urlencode "data@$f" "$ep" -o "out/$n.json" && python3 -c "import json,sys;d=json.load(open('out/$n.json'));print('$n',len(d['elements']),d.get('remark',''))"; then ok=1; break 2; fi
+              done
+              sleep $((60*i))
+            done
+            [ $ok = 1 ] || echo "FAILED $n"
+          done
+      - name: Nominatim (4 addresses in Sofia, 1 request per 2 s)
+        run: |
+          i=0
+          while IFS= read -r q; do
+            i=$((i+1))
+            curl -sS -G -m 60 -A "avtoban-alert-bg data check (github actions)" "https://nominatim.openstreetmap.org/search" \
+              --data-urlencode "q=$q" --data-urlencode "format=jsonv2" --data-urlencode "addressdetails=1" --data-urlencode "limit=5" -o "out/nominatim-$i.json" || echo "FAILED nominatim $i"
+            sleep 2
+          done <<'Q'
+          бул. Черни връх 33, София
+          бул. Александър Малинов 63, София
+          бул. Сливница 127, София
+          Орлов мост, София
+          Q
+      - run: |
+          git config user.name "avtoban-bot"; git config user.email "avtoban-bot@users.noreply.github.com"
+          git add out; git diff --cached --quiet || (git commit -m "OSM data for the MVR camera list" && git push)
