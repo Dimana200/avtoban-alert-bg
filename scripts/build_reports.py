@@ -35,7 +35,8 @@ def main():
         if t not in TYPES or (down >= 2 and down > up):
             continue
         out.append({"id": d["name"].rsplit("/", 1)[1], "t": t, "lat": round(num(f.get("lat")), 5), "lon": round(num(f.get("lon")), 5),
-                    "exp": f["exp"]["timestampValue"], "up": up, "down": down})
+                    "exp": f["exp"]["timestampValue"], "up": up, "down": down,
+                    "at": f.get("at", {}).get("timestampValue")})
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"updated": now, "reports": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"reports valid now: {len(out)}")
