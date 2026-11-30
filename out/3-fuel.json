@@ -1,0 +1,774 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-30T17:03:55Z",
+    "timestamp_areas_base": "2026-11-30T14:50:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 577529190,
+  "lat": 42.4444447,
+  "lon": 25.7359841,
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:housenumber": "1",
+    "addr:postcode": "6000",
+    "addr:street": "Новозагорско шосе",
+    "amenity": "fuel",
+    "name": "Зара 09",
+    "name:en": "Zara Gas & Oil",
+    "opening_hours": "00:00-24:00",
+    "operator": "Zara gas"
+  }
+},
+{
+  "type": "node",
+  "id": 577529196,
+  "lat": 42.4294436,
+  "lon": 25.6668519,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 577529198,
+  "lat": 42.4297999,
+  "lon": 25.6637770,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "DS OIL"
+  }
+},
+{
+  "type": "node",
+  "id": 957215856,
+  "lat": 42.4288022,
+  "lon": 25.6368596,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:bg": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "compressed_air": "no",
+    "name": "Петрол",
+    "name:bg": "Петрол",
+    "name:en": "Petrol",
+    "opening_hours": "Mo-Su 06:00-22:00",
+    "operator": "Петрол АД",
+    "phone": "+359 88 530 3823"
+  }
+},
+{
+  "type": "node",
+  "id": 1891068955,
+  "lat": 42.3685735,
+  "lon": 25.6507158,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:cng": "yes",
+    "name": "Метан станция"
+  }
+},
+{
+  "type": "node",
+  "id": 2515335972,
+  "lat": 42.2791877,
+  "lon": 25.6671732,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 2518616913,
+  "lat": 42.4523756,
+  "lon": 25.7075834,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 3334249601,
+  "lat": 42.4193869,
+  "lon": 25.6303403,
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:street": "бул. Славянски",
+    "amenity": "fuel",
+    "brand": "OMV",
+    "brand:wikidata": "Q168238",
+    "internet_access": "wlan",
+    "name": "OMV",
+    "opening_hours": "24/7",
+    "operator": "OMV",
+    "phone": "+359 2 93298004",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4574500842,
+  "lat": 42.3958739,
+  "lon": 25.6449980,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "Круиз"
+  }
+},
+{
+  "type": "node",
+  "id": 4574500843,
+  "lat": 42.3971376,
+  "lon": 25.6445876,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "Gasprom"
+  }
+},
+{
+  "type": "node",
+  "id": 4574500877,
+  "lat": 42.4064406,
+  "lon": 25.6416506,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "Taxi Gas"
+  }
+},
+{
+  "type": "node",
+  "id": 4574510436,
+  "lat": 42.3559667,
+  "lon": 25.6568038,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "car_wash": "yes",
+    "fuel:HGV_diesel": "yes",
+    "fuel:adblue": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Shell",
+    "opening_hours": "24/7",
+    "phone": "+359 87 788 6390",
+    "website": "https://find.shell.com/bg/fuel/12873288-5013-stara-zagora-south"
+  }
+},
+{
+  "type": "node",
+  "id": 4574510516,
+  "lat": 42.2507266,
+  "lon": 25.6708410,
+  "tags": {
+    "amenity": "fuel",
+    "check_date": "2023-02-26",
+    "operator": "Пегас"
+  }
+},
+{
+  "type": "node",
+  "id": 4959698150,
+  "lat": 42.4259057,
+  "lon": 25.6100267,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Круиз",
+    "brand:wikidata": "Q113433516",
+    "compressed_air": "no",
+    "name": "Круиз",
+    "name:signed": "no",
+    "operator": "Круиз"
+  }
+},
+{
+  "type": "node",
+  "id": 5316608655,
+  "lat": 42.4315649,
+  "lon": 25.6823681,
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:postcode": "6050",
+    "alt_name": "Insa Oil",
+    "amenity": "fuel",
+    "brand": "InsaOil",
+    "brand:wikidata": "Q110644700",
+    "name": "InsaOil",
+    "name:bg": "Инса ойл",
+    "name:en": "InsaOil",
+    "operator": "InsaOil"
+  }
+},
+{
+  "type": "node",
+  "id": 6718695868,
+  "lat": 42.3153070,
+  "lon": 25.5787782,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 6934711186,
+  "lat": 42.4317271,
+  "lon": 25.6426848,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Асорт",
+    "opening_hours": "24/7",
+    "operator": "Асорт"
+  }
+},
+{
+  "type": "node",
+  "id": 6934734985,
+  "lat": 42.4196273,
+  "lon": 25.6312364,
+  "tags": {
+    "amenity": "fuel",
+    "car_wash": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Стаза",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 8935820465,
+  "lat": 42.4476091,
+  "lon": 25.5278392,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "fuel:gasoline": "yes",
+    "self_service": "no",
+    "working": "06.00 до 22.00"
+  }
+},
+{
+  "type": "node",
+  "id": 10281043478,
+  "lat": 42.4372006,
+  "lon": 25.6316808,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "EKO",
+    "brand:wikidata": "Q111603199",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "name": "EKO",
+    "name:bg": "ЕКО",
+    "name:en": "EKO",
+    "phone": "+359 89 223 0288"
+  }
+},
+{
+  "type": "node",
+  "id": 11184055097,
+  "lat": 42.4134193,
+  "lon": 25.6217624,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Rompetrol",
+    "brand:wikidata": "Q1788862",
+    "name": "Rompetrol",
+    "name:bg": "Ромпетрол",
+    "name:en": "Rompetrol"
+  }
+},
+{
+  "type": "node",
+  "id": 11189962386,
+  "lat": 42.4021098,
+  "lon": 25.6638457,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "way",
+  "id": 68339983,
+  "center": {
+    "lat": 42.4521195,
+    "lon": 25.6303992
+  },
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:postcode": "6000",
+    "addr:street": "Хан Аспарух",
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:bg": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "building": "yes",
+    "fuel:GTL_diesel": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Петрол 8102",
+    "name:bg": "Петрол",
+    "name:en": "Petrol",
+    "opening_hours": "24/7",
+    "operator": "„Петрол“ АД",
+    "phone": "+359 88 530 3809"
+  }
+},
+{
+  "type": "way",
+  "id": 68607569,
+  "center": {
+    "lat": 42.4188548,
+    "lon": 25.6066566
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "OMV",
+    "brand:wikidata": "Q168238",
+    "name": "OMV",
+    "opening_hours": "24/7",
+    "operator": "OMV",
+    "phone": "+359 2 93298117"
+  }
+},
+{
+  "type": "way",
+  "id": 69913674,
+  "center": {
+    "lat": 42.4227656,
+    "lon": 25.6428017
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "name": "Shell",
+    "opening_hours": "Mo-Su 00:00-24:00",
+    "operator": "Shell",
+    "phone": "+359 42601992",
+    "website": "https://find.shell.com/bg/fuel/10032174-6007-trajana"
+  }
+},
+{
+  "type": "way",
+  "id": 83631210,
+  "center": {
+    "lat": 42.4281438,
+    "lon": 25.6596286
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil"
+  }
+},
+{
+  "type": "way",
+  "id": 91861394,
+  "center": {
+    "lat": 42.4492460,
+    "lon": 25.6319485
+  },
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:street": "Хан Аспарух",
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "99+",
+    "operator": "99+",
+    "payment:cash": "yes",
+    "payment:debit_cards": "yes",
+    "ref:vatin": "BG123668593"
+  }
+},
+{
+  "type": "way",
+  "id": 110238286,
+  "center": {
+    "lat": 42.4160768,
+    "lon": 25.6012973
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Shell",
+    "opening_hours": "24/7",
+    "operator": "Shell",
+    "phone": "+359 42670340",
+    "website": "https://find.shell.com/bg/fuel/10032132-3009-stara-zagora"
+  }
+},
+{
+  "type": "way",
+  "id": 120117584,
+  "center": {
+    "lat": 42.4193007,
+    "lon": 25.6072950
+  },
+  "tags": {
+    "amenity": "fuel",
+    "name": "Зара"
+  }
+},
+{
+  "type": "way",
+  "id": 142799802,
+  "center": {
+    "lat": 42.4270185,
+    "lon": 25.6877049
+  },
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:housenumber": "2",
+    "addr:postcode": "6000",
+    "addr:street": "ул. Волна песен",
+    "amenity": "fuel",
+    "fuel:adblue": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Зара",
+    "name:en": "Zara",
+    "note": "Зара 08",
+    "opening_hours": "24/7",
+    "operator": "„Зара Газ и Ойл“ ЕООД"
+  }
+},
+{
+  "type": "way",
+  "id": 142900200,
+  "center": {
+    "lat": 42.4045423,
+    "lon": 25.6412836
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "EKO",
+    "brand:wikidata": "Q111603199",
+    "name": "EKO",
+    "name:bg": "ЕКО",
+    "operator": "EKO",
+    "phone": "+359 89 444 2655"
+  }
+},
+{
+  "type": "way",
+  "id": 143037462,
+  "center": {
+    "lat": 42.4032769,
+    "lon": 25.6419828
+  },
+  "tags": {
+    "addr:city": "Стара Загора",
+    "addr:housenumber": "42",
+    "addr:postcode": "6000",
+    "addr:street": "Патриарх Евтимий",
+    "amenity": "fuel",
+    "brand": "Зара",
+    "building": "yes",
+    "email": "zara@zara.bg",
+    "name": "Зара 05",
+    "phone": "+359 70015415",
+    "website": "https://zara.bg/"
+  }
+},
+{
+  "type": "way",
+  "id": 143755635,
+  "center": {
+    "lat": 42.3914465,
+    "lon": 25.7058898
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 143987932,
+  "center": {
+    "lat": 42.3832529,
+    "lon": 25.5555748
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "yes",
+    "name": "Бензиностанция"
+  }
+},
+{
+  "type": "way",
+  "id": 144015262,
+  "center": {
+    "lat": 42.3927410,
+    "lon": 25.5668170
+  },
+  "tags": {
+    "amenity": "fuel",
+    "name": "VIA"
+  }
+},
+{
+  "type": "way",
+  "id": 231750743,
+  "center": {
+    "lat": 42.3158227,
+    "lon": 25.4796482
+  },
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "way",
+  "id": 719927621,
+  "center": {
+    "lat": 42.3104505,
+    "lon": 25.6718786
+  },
+  "tags": {
+    "addr:city": "Бъдеще",
+    "amenity": "fuel",
+    "brand": "Зара",
+    "building": "yes",
+    "name": "Зара 04"
+  }
+},
+{
+  "type": "way",
+  "id": 891279956,
+  "center": {
+    "lat": 42.4150306,
+    "lon": 25.6012735
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "EKO",
+    "brand:wikidata": "Q111603199",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "no",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "EKO",
+    "name:bg": "ЕКО",
+    "name:en": "EKO",
+    "phone": "+359 89 444 2155"
+  }
+},
+{
+  "type": "way",
+  "id": 891283861,
+  "center": {
+    "lat": 42.3948601,
+    "lon": 25.6458526
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil"
+  }
+},
+{
+  "type": "way",
+  "id": 1365595038,
+  "center": {
+    "lat": 42.4237956,
+    "lon": 25.6169205
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:bg": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "fuel:diesel": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Петрол",
+    "name:bg": "Петрол",
+    "name:en": "Petrol",
+    "opening_hours": "Mo-Su 00:00-24:00",
+    "phone": "+359 88 530 3818"
+  }
+},
+{
+  "type": "way",
+  "id": 1463441720,
+  "center": {
+    "lat": 42.4099699,
+    "lon": 25.6261752
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Cargo Oil",
+    "capacity": "4",
+    "fuel:adblue": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Cargo Oil",
+    "operator": "Cargo Oil",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "self_service": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1463441721,
+  "center": {
+    "lat": 42.4102692,
+    "lon": 25.6259444
+  },
+  "tags": {
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Зара 01",
+    "operator": "Зара газ и ойл"
+  }
+},
+{
+  "type": "way",
+  "id": 1525553240,
+  "center": {
+    "lat": 42.4259358,
+    "lon": 25.6099635
+  },
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 577529104,
+  "lat": 42.6079355,
+  "lon": 27.3815989,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "OMV",
+    "brand:wikidata": "Q168238",
+    "name": "OMV",
+    "opening_hours": "24/7",
+    "phone": "+359 2 93298113"
+  }
+},
+{
+  "type": "node",
+  "id": 577529105,
+  "lat": 42.6928862,
+  "lon": 27.2672179,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil"
+  }
+},
+{
+  "type": "node",
+  "id": 577529106,
+  "lat": 42.7049254,
+  "lon": 27.2343569,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "name": "Shell",
+    "opening_hours": "Mo-Su 00:00-24:00",
+    "phone": "+359 55822556",
+    "website": "https://find.shell.com/bg/fuel/10032116-2004-aitos"
+  }
+},
+{
+  "type": "node",
+  "id": 577529107,
+  "lat": 42.6999486,
+  "lon": 27.2097247,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "name": "Петрол",
+    "name:en": "Petrol"
+  }
+},
+{
+  "type": "node",
+  "id": 2411231794,
+  "lat": 42.7100809,
+  "lon": 27.2539063,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Road Star"
+  }
+},
+{
+  "type": "node",
+  "id": 2411231797,
+  "lat": 42.7124574,
+  "lon": 27.2548684,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 4103853775,
+  "lat": 42.7096131,
+  "lon": 27.2545939,
+  "tags": {
+    "amenity": "fuel",
+    "name": "VM"
+  }
+}
+
+  ]
+}
