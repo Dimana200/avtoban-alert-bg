@@ -2,10 +2,10 @@
 way["highway"~"^(motorway|trunk|primary|secondary)$"];
 out tags geom;
 node["highway"~"speed_camera|milestone"];
-out tags;
+out;
 node["enforcement"];
-out tags;
+out;
 relation["enforcement"];
-out tags;
+out;
 nwr["amenity"="fuel"];
 out center tags;
