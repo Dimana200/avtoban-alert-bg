@@ -1,0 +1,11 @@
+[out:json][timeout:170][bbox:41.98,24.70,42.17,24.92];
+way["highway"~"^(motorway|trunk|primary|secondary)$"];
+out tags geom;
+node["highway"~"speed_camera|milestone"];
+out tags;
+node["enforcement"];
+out tags;
+relation["enforcement"];
+out tags;
+nwr["amenity"="fuel"];
+out center tags;
