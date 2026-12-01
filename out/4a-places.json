@@ -1,0 +1,323 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-01T06:57:28Z",
+    "timestamp_areas_base": "2026-12-01T05:11:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 273488722,
+  "lat": 43.1138714,
+  "lon": 27.6658571,
+  "tags": {
+    "ekatte": "00084",
+    "int_name": "Avren",
+    "name": "Аврен",
+    "name:en": "Avren",
+    "place": "village",
+    "population": "796",
+    "source": "bgtopomaps",
+    "wikidata": "Q2469076"
+  }
+},
+{
+  "type": "node",
+  "id": 273488743,
+  "lat": 42.4934682,
+  "lon": 26.0090132,
+  "tags": {
+    "ekatte": "51809",
+    "int_name": "Nova Zagora",
+    "name": "Нова Загора",
+    "name:bg": "Нова Загора",
+    "name:de": "Nowa Sagora",
+    "name:el": "Νόβα Ζαγόρα",
+    "name:en": "Nova Zagora",
+    "name:pl": "Nowa Zagora",
+    "name:ro": "Nova Zagora",
+    "name:tr": "Yeni Zağra",
+    "name:uk": "Нова Загора",
+    "place": "town",
+    "population": "22507",
+    "source": "bgtopomaps",
+    "wikidata": "Q405317",
+    "wikipedia": "ro:Nova Zagora"
+  }
+},
+{
+  "type": "node",
+  "id": 273488997,
+  "lat": 42.0073633,
+  "lon": 24.8762702,
+  "tags": {
+    "alt_name:el": "Στενήμαχος",
+    "ekatte": "00702",
+    "int_name": "Asenovgrad",
+    "name": "Асеновград",
+    "name:bg": "Асеновград",
+    "name:de": "Assenowgrad",
+    "name:el": "Ασένοβγκραντ",
+    "name:en": "Asenovgrad",
+    "name:et": "Asenovgrad",
+    "name:fr": "Assénovgrad",
+    "name:pl": "Asenowgrad",
+    "name:uk": "Асеновград",
+    "place": "town",
+    "population": "54778",
+    "source": "bgtopomaps",
+    "wikidata": "Q191871"
+  }
+},
+{
+  "type": "node",
+  "id": 273812548,
+  "lat": 42.2792893,
+  "lon": 22.7603406,
+  "tags": {
+    "ekatte": "02138",
+    "int_name": "Bagrentsi",
+    "name": "Багренци",
+    "name:en": "Bagrentsi",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q1083243"
+  }
+},
+{
+  "type": "node",
+  "id": 273813894,
+  "lat": 42.0577117,
+  "lon": 22.7709680,
+  "tags": {
+    "ekatte": "10817",
+    "int_name": "Vetren",
+    "name": "Ветрен",
+    "name:en": "Vetren",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q2013378"
+  }
+},
+{
+  "type": "node",
+  "id": 273815033,
+  "lat": 42.6064363,
+  "lon": 25.6861728,
+  "tags": {
+    "ekatte": "10848",
+    "int_name": "Vetren",
+    "name": "Ветрен",
+    "name:en": "Vetren",
+    "name:ro": "Vetren",
+    "place": "village",
+    "population": "1100",
+    "source": "bgtopomaps",
+    "wikidata": "Q2013386"
+  }
+},
+{
+  "type": "node",
+  "id": 273815275,
+  "lat": 42.2797101,
+  "lon": 24.0481267,
+  "tags": {
+    "ekatte": "10820",
+    "int_name": "Vetren",
+    "name": "Ветрен",
+    "name:en": "Vetren",
+    "place": "town",
+    "source": "bgtopomaps",
+    "wikidata": "Q2380619"
+  }
+},
+{
+  "type": "node",
+  "id": 273815968,
+  "lat": 44.1271700,
+  "lon": 27.0327000,
+  "tags": {
+    "ekatte": "10834",
+    "int_name": "Vetren",
+    "name": "Ветрен",
+    "name:en": "Vetren",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q2012987"
+  }
+},
+{
+  "type": "node",
+  "id": 273874081,
+  "lat": 42.9638200,
+  "lon": 27.8770999,
+  "tags": {
+    "ekatte": "83404",
+    "int_name": "Shkorpilovtsi",
+    "name": "Шкорпиловци",
+    "name:bg": "Шкорпиловци",
+    "name:de": "Schkorpilowzi",
+    "name:en": "Shkorpilovtsi",
+    "name:pl": "Szkorpiłowci",
+    "name:ru": "Шкорпиловци",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q2655385",
+    "wikipedia": "bg:Шкорпиловци",
+    "wikipedia:en": "Shkorpilovtsi",
+    "wikipedia:nl": "Sjkorpilovtsi",
+    "wikipedia:ru": "Шкорпиловци"
+  }
+},
+{
+  "type": "node",
+  "id": 273875071,
+  "lat": 42.8871269,
+  "lon": 26.9702672,
+  "tags": {
+    "addr:postcode": "8434",
+    "ekatte": "36004",
+    "int_name": "Kamchia",
+    "name": "Камчия",
+    "name:en": "Kamchiya",
+    "name:fr": "Kamtchiya",
+    "name:sr": "Камчија",
+    "place": "village",
+    "population": "83",
+    "source": "bgtopomaps",
+    "wikidata": "Q2459513",
+    "wikipedia": "bg:Камчия (село)"
+  }
+},
+{
+  "type": "node",
+  "id": 273876769,
+  "lat": 41.3454607,
+  "lon": 25.7078984,
+  "tags": {
+    "ekatte": "00093",
+    "int_name": "Avren",
+    "name": "Аврен",
+    "name:el": "Άβρεν",
+    "name:en": "Avren",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q2714851",
+    "wikipedia": "bg:Аврен (Област Кърджали)"
+  }
+},
+{
+  "type": "node",
+  "id": 273876821,
+  "lat": 43.4715900,
+  "lon": 26.9506000,
+  "tags": {
+    "ekatte": "04430",
+    "int_name": "Bliznatsi",
+    "name": "Близнаци",
+    "name:en": "Bliznatsi",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q1086409"
+  }
+},
+{
+  "type": "node",
+  "id": 273877096,
+  "lat": 42.9906242,
+  "lon": 27.7954613,
+  "tags": {
+    "ekatte": "68998",
+    "int_name": "Staro Oryahovo",
+    "name": "Старо Оряхово",
+    "name:en": "Staro Oriahovo",
+    "name:sr": "Старо Орјахово",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q1076229"
+  }
+},
+{
+  "type": "node",
+  "id": 273877431,
+  "lat": 43.0729331,
+  "lon": 27.8682957,
+  "tags": {
+    "ekatte": "04426",
+    "int_name": "Bliznatsi",
+    "name": "Близнаци",
+    "name:bg": "Близнаци",
+    "name:en": "Bliznatsi",
+    "place": "village",
+    "source": "bgtopomaps",
+    "wikidata": "Q2454145"
+  }
+},
+{
+  "type": "node",
+  "id": 291461556,
+  "lat": 43.0219948,
+  "lon": 27.8841951,
+  "tags": {
+    "ele": "2.7",
+    "name": "Камчия",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2997163610,
+  "lat": 42.9035686,
+  "lon": 27.1902906,
+  "tags": {
+    "int_name": "Khizha Luda Kamchiya",
+    "name": "Луда Камчия",
+    "name:de": "Luda-Kamchiya-Hütte",
+    "name:en": "Luda Kamchiya hut",
+    "tourism": "alpine_hut",
+    "wikidata": "Q11838567"
+  }
+},
+{
+  "type": "node",
+  "id": 4405738990,
+  "lat": 43.0265722,
+  "lon": 27.8793120,
+  "tags": {
+    "addr:city": "Близнаци",
+    "addr:postcode": "9132",
+    "internet_access": "no",
+    "name": "ПБ ТСВ - Камчия",
+    "note": "Бунгала",
+    "operator": "ДП \"ТСВ\" - Варна",
+    "phone": "+359 88 431 5886;+359 514 43 81",
+    "shower": "yes",
+    "smoking": "outside",
+    "toilets": "yes",
+    "tourism": "camp_site",
+    "website": "https://www.namore.info/hoteli.php?HOTEL=view&id=1403"
+  }
+},
+{
+  "type": "way",
+  "id": 229516410,
+  "center": {
+    "lat": 43.2803222,
+    "lon": 28.0397950
+  },
+  "tags": {
+    "building": "yes",
+    "building:levels": "5",
+    "check_date": "2026-06-28",
+    "int_name": "Kamchia Park",
+    "name": "Камчия Парк",
+    "name:ro": "Kamchia Park",
+    "tourism": "hotel"
+  }
+}
+
+  ]
+}
