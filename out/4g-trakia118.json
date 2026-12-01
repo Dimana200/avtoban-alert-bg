@@ -1,0 +1,5766 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-01T07:21:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 24843691,
+  "bounds": {
+    "minlat": 42.1858040,
+    "minlon": 24.3223665,
+    "maxlat": 42.1862343,
+    "maxlon": 24.3229482
+  },
+  "geometry": [
+    { "lat": 42.1859749, "lon": 24.3223728 },
+    { "lat": 42.1859349, "lon": 24.3223899 },
+    { "lat": 42.1858980, "lon": 24.3224171 },
+    { "lat": 42.1858658, "lon": 24.3224535 },
+    { "lat": 42.1858394, "lon": 24.3224976 },
+    { "lat": 42.1858199, "lon": 24.3225478 },
+    { "lat": 42.1858079, "lon": 24.3226021 },
+    { "lat": 42.1858040, "lon": 24.3226586 },
+    { "lat": 42.1858072, "lon": 24.3227073 },
+    { "lat": 42.1858184, "lon": 24.3227619 },
+    { "lat": 42.1858373, "lon": 24.3228126 },
+    { "lat": 42.1858630, "lon": 24.3228574 },
+    { "lat": 42.1858947, "lon": 24.3228945 },
+    { "lat": 42.1859312, "lon": 24.3229227 },
+    { "lat": 42.1859710, "lon": 24.3229408 },
+    { "lat": 42.1860126, "lon": 24.3229482 },
+    { "lat": 42.1860522, "lon": 24.3229450 },
+    { "lat": 42.1860907, "lon": 24.3229320 },
+    { "lat": 42.1861269, "lon": 24.3229097 },
+    { "lat": 42.1861593, "lon": 24.3228789 },
+    { "lat": 42.1861871, "lon": 24.3228406 },
+    { "lat": 42.1862105, "lon": 24.3227926 },
+    { "lat": 42.1862264, "lon": 24.3227393 },
+    { "lat": 42.1862343, "lon": 24.3226829 },
+    { "lat": 42.1862339, "lon": 24.3226254 },
+    { "lat": 42.1862250, "lon": 24.3225692 },
+    { "lat": 42.1862098, "lon": 24.3225204 },
+    { "lat": 42.1861882, "lon": 24.3224761 },
+    { "lat": 42.1861610, "lon": 24.3224378 },
+    { "lat": 42.1861292, "lon": 24.3224069 },
+    { "lat": 42.1860937, "lon": 24.3223842 },
+    { "lat": 42.1860558, "lon": 24.3223706 },
+    { "lat": 42.1860166, "lon": 24.3223665 },
+    { "lat": 42.1859749, "lon": 24.3223728 }
+  ],
+  "tags": {
+    "foot": "no",
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "3",
+    "maxspeed": "50",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "good",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24843692,
+  "bounds": {
+    "minlat": 42.1855717,
+    "minlon": 24.3221194,
+    "maxlat": 42.1860166,
+    "maxlon": 24.3223665
+  },
+  "geometry": [
+    { "lat": 42.1860166, "lon": 24.3223665 },
+    { "lat": 42.1858779, "lon": 24.3223144 },
+    { "lat": 42.1857693, "lon": 24.3222490 },
+    { "lat": 42.1855717, "lon": 24.3221194 }
+  ],
+  "tags": {
+    "destination": "Пещера",
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24843817,
+  "bounds": {
+    "minlat": 42.1864428,
+    "minlon": 24.3517133,
+    "maxlat": 42.1870539,
+    "maxlon": 24.3525378
+  },
+  "geometry": [
+    { "lat": 42.1866885, "lon": 24.3517206 },
+    { "lat": 42.1866549, "lon": 24.3517324 },
+    { "lat": 42.1866224, "lon": 24.3517493 },
+    { "lat": 42.1865916, "lon": 24.3517711 },
+    { "lat": 42.1865628, "lon": 24.3517975 },
+    { "lat": 42.1865330, "lon": 24.3518325 },
+    { "lat": 42.1865068, "lon": 24.3518725 },
+    { "lat": 42.1864847, "lon": 24.3519166 },
+    { "lat": 42.1864670, "lon": 24.3519643 },
+    { "lat": 42.1864539, "lon": 24.3520146 },
+    { "lat": 42.1864458, "lon": 24.3520668 },
+    { "lat": 42.1864428, "lon": 24.3521200 },
+    { "lat": 42.1864448, "lon": 24.3521732 },
+    { "lat": 42.1864519, "lon": 24.3522257 },
+    { "lat": 42.1864640, "lon": 24.3522764 },
+    { "lat": 42.1864806, "lon": 24.3523241 },
+    { "lat": 42.1865063, "lon": 24.3523771 },
+    { "lat": 42.1865378, "lon": 24.3524242 },
+    { "lat": 42.1865742, "lon": 24.3524642 },
+    { "lat": 42.1866147, "lon": 24.3524963 },
+    { "lat": 42.1866584, "lon": 24.3525195 },
+    { "lat": 42.1867042, "lon": 24.3525335 },
+    { "lat": 42.1867510, "lon": 24.3525378 },
+    { "lat": 42.1867978, "lon": 24.3525324 },
+    { "lat": 42.1868435, "lon": 24.3525174 },
+    { "lat": 42.1868868, "lon": 24.3524932 },
+    { "lat": 42.1869270, "lon": 24.3524602 },
+    { "lat": 42.1869629, "lon": 24.3524194 },
+    { "lat": 42.1869937, "lon": 24.3523716 },
+    { "lat": 42.1870121, "lon": 24.3523342 },
+    { "lat": 42.1870273, "lon": 24.3522944 },
+    { "lat": 42.1870393, "lon": 24.3522526 },
+    { "lat": 42.1870478, "lon": 24.3522092 },
+    { "lat": 42.1870532, "lon": 24.3521584 },
+    { "lat": 42.1870539, "lon": 24.3521070 },
+    { "lat": 42.1870498, "lon": 24.3520559 },
+    { "lat": 42.1870411, "lon": 24.3520058 },
+    { "lat": 42.1870278, "lon": 24.3519577 },
+    { "lat": 42.1870102, "lon": 24.3519121 },
+    { "lat": 42.1869876, "lon": 24.3518682 },
+    { "lat": 42.1869610, "lon": 24.3518287 },
+    { "lat": 42.1869309, "lon": 24.3517942 },
+    { "lat": 42.1868950, "lon": 24.3517631 },
+    { "lat": 42.1868563, "lon": 24.3517392 },
+    { "lat": 42.1868155, "lon": 24.3517227 },
+    { "lat": 42.1867734, "lon": 24.3517140 },
+    { "lat": 42.1867308, "lon": 24.3517133 },
+    { "lat": 42.1866885, "lon": 24.3517206 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "maxspeed": "50",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24844035,
+  "bounds": {
+    "minlat": 42.1855717,
+    "minlon": 24.3221194,
+    "maxlat": 42.1858040,
+    "maxlon": 24.3226586
+  },
+  "geometry": [
+    { "lat": 42.1855717, "lon": 24.3221194 },
+    { "lat": 42.1856811, "lon": 24.3223130 },
+    { "lat": 42.1857176, "lon": 24.3224036 },
+    { "lat": 42.1857577, "lon": 24.3224999 },
+    { "lat": 42.1858040, "lon": 24.3226586 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24844107,
+  "bounds": {
+    "minlat": 42.1865780,
+    "minlon": 24.3517083,
+    "maxlat": 42.1866885,
+    "maxlon": 24.3517206
+  },
+  "geometry": [
+    { "lat": 42.1866885, "lon": 24.3517206 },
+    { "lat": 42.1865780, "lon": 24.3517083 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24844113,
+  "bounds": {
+    "minlat": 42.1859106,
+    "minlon": 24.3514768,
+    "maxlat": 42.1864640,
+    "maxlon": 24.3522764
+  },
+  "geometry": [
+    { "lat": 42.1859106, "lon": 24.3514768 },
+    { "lat": 42.1860941, "lon": 24.3517539 },
+    { "lat": 42.1862003, "lon": 24.3519247 },
+    { "lat": 42.1863093, "lon": 24.3521073 },
+    { "lat": 42.1864640, "lon": 24.3522764 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854665,
+  "bounds": {
+    "minlat": 42.1833630,
+    "minlon": 24.3200762,
+    "maxlat": 42.1835619,
+    "maxlon": 24.3203750
+  },
+  "geometry": [
+    { "lat": 42.1835619, "lon": 24.3203750 },
+    { "lat": 42.1833630, "lon": 24.3200762 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854666,
+  "bounds": {
+    "minlat": 42.1827026,
+    "minlon": 24.3198104,
+    "maxlat": 42.1829127,
+    "maxlon": 24.3200433
+  },
+  "geometry": [
+    { "lat": 42.1827026, "lon": 24.3198104 },
+    { "lat": 42.1829127, "lon": 24.3200433 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854673,
+  "bounds": {
+    "minlat": 42.1827026,
+    "minlon": 24.3197996,
+    "maxlat": 42.1829968,
+    "maxlon": 24.3198104
+  },
+  "geometry": [
+    { "lat": 42.1829968, "lon": 24.3198030 },
+    { "lat": 42.1828350, "lon": 24.3197996 },
+    { "lat": 42.1827026, "lon": 24.3198104 }
+  ],
+  "tags": {
+    "destination": "Пещера;Доспат",
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854683,
+  "bounds": {
+    "minlat": 42.1832724,
+    "minlon": 24.3202861,
+    "maxlat": 42.1835619,
+    "maxlon": 24.3203750
+  },
+  "geometry": [
+    { "lat": 42.1832724, "lon": 24.3202861 },
+    { "lat": 42.1835619, "lon": 24.3203750 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854907,
+  "bounds": {
+    "minlat": 42.1831765,
+    "minlon": 24.3170819,
+    "maxlat": 42.1833260,
+    "maxlon": 24.3197666
+  },
+  "geometry": [
+    { "lat": 42.1833260, "lon": 24.3197666 },
+    { "lat": 42.1832960, "lon": 24.3196426 },
+    { "lat": 42.1832779, "lon": 24.3195250 },
+    { "lat": 42.1832727, "lon": 24.3194188 },
+    { "lat": 42.1832967, "lon": 24.3188124 },
+    { "lat": 42.1832942, "lon": 24.3185468 },
+    { "lat": 42.1831833, "lon": 24.3171566 },
+    { "lat": 42.1831765, "lon": 24.3170819 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24854959,
+  "bounds": {
+    "minlat": 42.1825991,
+    "minlon": 24.3096994,
+    "maxlat": 42.1830779,
+    "maxlon": 24.3169656
+  },
+  "geometry": [
+    { "lat": 42.1826305, "lon": 24.3096994 },
+    { "lat": 42.1826155, "lon": 24.3101956 },
+    { "lat": 42.1825991, "lon": 24.3108337 },
+    { "lat": 42.1825993, "lon": 24.3110402 },
+    { "lat": 42.1826060, "lon": 24.3114629 },
+    { "lat": 42.1826288, "lon": 24.3119339 },
+    { "lat": 42.1826845, "lon": 24.3126742 },
+    { "lat": 42.1827795, "lon": 24.3137178 },
+    { "lat": 42.1828735, "lon": 24.3146368 },
+    { "lat": 42.1829527, "lon": 24.3155784 },
+    { "lat": 42.1830088, "lon": 24.3162206 },
+    { "lat": 42.1830322, "lon": 24.3164607 },
+    { "lat": 42.1830779, "lon": 24.3169656 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24855020,
+  "bounds": {
+    "minlat": 42.1828428,
+    "minlon": 24.2966552,
+    "maxlat": 42.1837291,
+    "maxlon": 24.3068756
+  },
+  "geometry": [
+    { "lat": 42.1837291, "lon": 24.2966552 },
+    { "lat": 42.1837245, "lon": 24.2966905 },
+    { "lat": 42.1836698, "lon": 24.2971084 },
+    { "lat": 42.1834904, "lon": 24.2984798 },
+    { "lat": 42.1833638, "lon": 24.2999451 },
+    { "lat": 42.1832730, "lon": 24.3011593 },
+    { "lat": 42.1832598, "lon": 24.3013361 },
+    { "lat": 42.1830328, "lon": 24.3043717 },
+    { "lat": 42.1828428, "lon": 24.3068756 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "90",
+    "ref": "8",
+    "sidewalk:both": "no",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 24855122,
+  "bounds": {
+    "minlat": 42.1709437,
+    "minlon": 24.3162306,
+    "maxlat": 42.1718112,
+    "maxlon": 24.3168921
+  },
+  "geometry": [
+    { "lat": 42.1718112, "lon": 24.3168921 },
+    { "lat": 42.1709437, "lon": 24.3162306 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "lit": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 99871846,
+  "bounds": {
+    "minlat": 42.2168464,
+    "minlon": 24.4102011,
+    "maxlat": 42.2172862,
+    "maxlon": 24.4116177
+  },
+  "geometry": [
+    { "lat": 42.2168464, "lon": 24.4116177 },
+    { "lat": 42.2172862, "lon": 24.4102011 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "no",
+    "maxspeed": "140",
+    "maxspeed:conditional": "80 @ wet; 80 @ snow",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 99871847,
+  "bounds": {
+    "minlat": 42.2167339,
+    "minlon": 24.4100787,
+    "maxlat": 42.2172057,
+    "maxlon": 24.4115717
+  },
+  "geometry": [
+    { "lat": 42.2172057, "lon": 24.4100787 },
+    { "lat": 42.2167339, "lon": 24.4115717 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "no",
+    "maxspeed": "140",
+    "maxspeed:conditional": "80 @ wet; 80 @ snow",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 99871848,
+  "bounds": {
+    "minlat": 42.2172862,
+    "minlon": 24.3223455,
+    "maxlat": 42.2591904,
+    "maxlon": 24.4102011
+  },
+  "geometry": [
+    { "lat": 42.2172862, "lon": 24.4102011 },
+    { "lat": 42.2184038, "lon": 24.4067748 },
+    { "lat": 42.2187033, "lon": 24.4059122 },
+    { "lat": 42.2193199, "lon": 24.4041364 },
+    { "lat": 42.2203340, "lon": 24.4014141 },
+    { "lat": 42.2213318, "lon": 24.3988884 },
+    { "lat": 42.2224818, "lon": 24.3961308 },
+    { "lat": 42.2228921, "lon": 24.3952143 },
+    { "lat": 42.2236828, "lon": 24.3934482 },
+    { "lat": 42.2248177, "lon": 24.3910486 },
+    { "lat": 42.2259703, "lon": 24.3887628 },
+    { "lat": 42.2270437, "lon": 24.3867075 },
+    { "lat": 42.2278776, "lon": 24.3851639 },
+    { "lat": 42.2284464, "lon": 24.3841108 },
+    { "lat": 42.2301320, "lon": 24.3812225 },
+    { "lat": 42.2334393, "lon": 24.3755945 },
+    { "lat": 42.2340149, "lon": 24.3745721 },
+    { "lat": 42.2356999, "lon": 24.3716927 },
+    { "lat": 42.2389928, "lon": 24.3660829 },
+    { "lat": 42.2401581, "lon": 24.3640235 },
+    { "lat": 42.2437563, "lon": 24.3578523 },
+    { "lat": 42.2445239, "lon": 24.3565083 },
+    { "lat": 42.2448481, "lon": 24.3559406 },
+    { "lat": 42.2462461, "lon": 24.3532962 },
+    { "lat": 42.2480882, "lon": 24.3497824 },
+    { "lat": 42.2491788, "lon": 24.3474478 },
+    { "lat": 42.2495888, "lon": 24.3464956 },
+    { "lat": 42.2508837, "lon": 24.3434878 },
+    { "lat": 42.2530380, "lon": 24.3380839 },
+    { "lat": 42.2539180, "lon": 24.3358525 },
+    { "lat": 42.2550819, "lon": 24.3329014 },
+    { "lat": 42.2581008, "lon": 24.3251356 },
+    { "lat": 42.2586569, "lon": 24.3237051 },
+    { "lat": 42.2591904, "lon": 24.3223455 }
+  ],
+  "tags": {
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "140",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source": "GPS",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 99871849,
+  "bounds": {
+    "minlat": 42.2046833,
+    "minlon": 24.4115717,
+    "maxlat": 42.2167339,
+    "maxlon": 24.5595669
+  },
+  "geometry": [
+    { "lat": 42.2167339, "lon": 24.4115717 },
+    { "lat": 42.2156815, "lon": 24.4152137 },
+    { "lat": 42.2152078, "lon": 24.4170783 },
+    { "lat": 42.2144315, "lon": 24.4201343 },
+    { "lat": 42.2137113, "lon": 24.4232176 },
+    { "lat": 42.2130673, "lon": 24.4263521 },
+    { "lat": 42.2126665, "lon": 24.4286993 },
+    { "lat": 42.2122701, "lon": 24.4310209 },
+    { "lat": 42.2119353, "lon": 24.4330399 },
+    { "lat": 42.2116133, "lon": 24.4350622 },
+    { "lat": 42.2114068, "lon": 24.4366240 },
+    { "lat": 42.2112107, "lon": 24.4381914 },
+    { "lat": 42.2110268, "lon": 24.4397616 },
+    { "lat": 42.2109347, "lon": 24.4405683 },
+    { "lat": 42.2108478, "lon": 24.4413287 },
+    { "lat": 42.2101532, "lon": 24.4472781 },
+    { "lat": 42.2095443, "lon": 24.4524685 },
+    { "lat": 42.2087218, "lon": 24.4594798 },
+    { "lat": 42.2081312, "lon": 24.4645034 },
+    { "lat": 42.2072875, "lon": 24.4716796 },
+    { "lat": 42.2067280, "lon": 24.4764541 },
+    { "lat": 42.2065731, "lon": 24.4777764 },
+    { "lat": 42.2062106, "lon": 24.4808248 },
+    { "lat": 42.2058710, "lon": 24.4838797 },
+    { "lat": 42.2057377, "lon": 24.4852772 },
+    { "lat": 42.2056397, "lon": 24.4863699 },
+    { "lat": 42.2056115, "lon": 24.4866841 },
+    { "lat": 42.2055003, "lon": 24.4880868 },
+    { "lat": 42.2054735, "lon": 24.4884540 },
+    { "lat": 42.2054280, "lon": 24.4890756 },
+    { "lat": 42.2053977, "lon": 24.4894908 },
+    { "lat": 42.2053075, "lon": 24.4909582 },
+    { "lat": 42.2052261, "lon": 24.4924401 },
+    { "lat": 42.2051546, "lon": 24.4939032 },
+    { "lat": 42.2051019, "lon": 24.4953881 },
+    { "lat": 42.2050433, "lon": 24.4977964 },
+    { "lat": 42.2050149, "lon": 24.5002130 },
+    { "lat": 42.2050135, "lon": 24.5005470 },
+    { "lat": 42.2049817, "lon": 24.5080748 },
+    { "lat": 42.2049799, "lon": 24.5085148 },
+    { "lat": 42.2049786, "lon": 24.5088157 },
+    { "lat": 42.2049624, "lon": 24.5126495 },
+    { "lat": 42.2049262, "lon": 24.5212003 },
+    { "lat": 42.2049109, "lon": 24.5247551 },
+    { "lat": 42.2048589, "lon": 24.5368496 },
+    { "lat": 42.2048346, "lon": 24.5425060 },
+    { "lat": 42.2047659, "lon": 24.5489608 },
+    { "lat": 42.2047626, "lon": 24.5492720 },
+    { "lat": 42.2047257, "lon": 24.5567396 },
+    { "lat": 42.2047114, "lon": 24.5580212 },
+    { "lat": 42.2046833, "lon": 24.5595669 }
+  ],
+  "tags": {
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "140",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 99873166,
+  "bounds": {
+    "minlat": 42.2047248,
+    "minlon": 24.4116177,
+    "maxlat": 42.2168464,
+    "maxlon": 24.5613422
+  },
+  "geometry": [
+    { "lat": 42.2047248, "lon": 24.5613422 },
+    { "lat": 42.2047350, "lon": 24.5610820 },
+    { "lat": 42.2047622, "lon": 24.5603898 },
+    { "lat": 42.2047958, "lon": 24.5593319 },
+    { "lat": 42.2048215, "lon": 24.5579857 },
+    { "lat": 42.2048352, "lon": 24.5567185 },
+    { "lat": 42.2048792, "lon": 24.5492028 },
+    { "lat": 42.2048816, "lon": 24.5489517 },
+    { "lat": 42.2049444, "lon": 24.5425104 },
+    { "lat": 42.2049708, "lon": 24.5368460 },
+    { "lat": 42.2050272, "lon": 24.5247478 },
+    { "lat": 42.2050437, "lon": 24.5212032 },
+    { "lat": 42.2050794, "lon": 24.5126462 },
+    { "lat": 42.2050964, "lon": 24.5085566 },
+    { "lat": 42.2050970, "lon": 24.5084206 },
+    { "lat": 42.2051298, "lon": 24.5005462 },
+    { "lat": 42.2051312, "lon": 24.5002092 },
+    { "lat": 42.2051556, "lon": 24.4978005 },
+    { "lat": 42.2052122, "lon": 24.4954001 },
+    { "lat": 42.2052678, "lon": 24.4939193 },
+    { "lat": 42.2053364, "lon": 24.4924401 },
+    { "lat": 42.2054218, "lon": 24.4909716 },
+    { "lat": 42.2055109, "lon": 24.4895129 },
+    { "lat": 42.2055863, "lon": 24.4884768 },
+    { "lat": 42.2056135, "lon": 24.4881029 },
+    { "lat": 42.2057228, "lon": 24.4867001 },
+    { "lat": 42.2058500, "lon": 24.4852920 },
+    { "lat": 42.2059832, "lon": 24.4839076 },
+    { "lat": 42.2063208, "lon": 24.4808556 },
+    { "lat": 42.2066854, "lon": 24.4778059 },
+    { "lat": 42.2068414, "lon": 24.4764765 },
+    { "lat": 42.2074010, "lon": 24.4717094 },
+    { "lat": 42.2082444, "lon": 24.4645166 },
+    { "lat": 42.2088319, "lon": 24.4595062 },
+    { "lat": 42.2096543, "lon": 24.4524845 },
+    { "lat": 42.2101104, "lon": 24.4485904 },
+    { "lat": 42.2102612, "lon": 24.4473031 },
+    { "lat": 42.2104270, "lon": 24.4458831 },
+    { "lat": 42.2109543, "lon": 24.4413663 },
+    { "lat": 42.2110447, "lon": 24.4405825 },
+    { "lat": 42.2111350, "lon": 24.4397987 },
+    { "lat": 42.2113226, "lon": 24.4382233 },
+    { "lat": 42.2115151, "lon": 24.4366515 },
+    { "lat": 42.2117224, "lon": 24.4350955 },
+    { "lat": 42.2120505, "lon": 24.4330734 },
+    { "lat": 42.2123913, "lon": 24.4310583 },
+    { "lat": 42.2127812, "lon": 24.4287241 },
+    { "lat": 42.2131710, "lon": 24.4263898 },
+    { "lat": 42.2138232, "lon": 24.4232428 },
+    { "lat": 42.2145312, "lon": 24.4201717 },
+    { "lat": 42.2153140, "lon": 24.4171119 },
+    { "lat": 42.2157851, "lon": 24.4152706 },
+    { "lat": 42.2168464, "lon": 24.4116177 }
+  ],
+  "tags": {
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "140",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt",
+    "turn:lanes": "through|through"
+  }
+},
+{
+  "type": "way",
+  "id": 119832487,
+  "bounds": {
+    "minlat": 42.1513978,
+    "minlon": 24.3085171,
+    "maxlat": 42.1515638,
+    "maxlon": 24.3086532
+  },
+  "geometry": [
+    { "lat": 42.1515638, "lon": 24.3086532 },
+    { "lat": 42.1513978, "lon": 24.3085171 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "1",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 119832489,
+  "bounds": {
+    "minlat": 42.1385793,
+    "minlon": 24.2985164,
+    "maxlat": 42.1387967,
+    "maxlon": 24.2986906
+  },
+  "geometry": [
+    { "lat": 42.1387967, "lon": 24.2986906 },
+    { "lat": 42.1385793, "lon": 24.2985164 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128008409,
+  "bounds": {
+    "minlat": 42.1877457,
+    "minlon": 24.3193263,
+    "maxlat": 42.1890240,
+    "maxlon": 24.3199676
+  },
+  "geometry": [
+    { "lat": 42.1877457, "lon": 24.3193263 },
+    { "lat": 42.1880519, "lon": 24.3194779 },
+    { "lat": 42.1884793, "lon": 24.3196867 },
+    { "lat": 42.1890052, "lon": 24.3199585 },
+    { "lat": 42.1890240, "lon": 24.3199676 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128008422,
+  "bounds": {
+    "minlat": 42.1873277,
+    "minlon": 24.3189830,
+    "maxlat": 42.1873580,
+    "maxlon": 24.3191249
+  },
+  "geometry": [
+    { "lat": 42.1873580, "lon": 24.3189830 },
+    { "lat": 42.1873277, "lon": 24.3191249 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128008433,
+  "bounds": {
+    "minlat": 42.1867911,
+    "minlon": 24.3936275,
+    "maxlat": 42.1869453,
+    "maxlon": 24.3959977
+  },
+  "geometry": [
+    { "lat": 42.1869453, "lon": 24.3936275 },
+    { "lat": 42.1868883, "lon": 24.3945034 },
+    { "lat": 42.1868112, "lon": 24.3956894 },
+    { "lat": 42.1867965, "lon": 24.3958773 },
+    { "lat": 42.1867911, "lon": 24.3959977 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128008434,
+  "bounds": {
+    "minlat": 42.1826305,
+    "minlon": 24.3068756,
+    "maxlat": 42.1828428,
+    "maxlon": 24.3096994
+  },
+  "geometry": [
+    { "lat": 42.1828428, "lon": 24.3068756 },
+    { "lat": 42.1827962, "lon": 24.3076400 },
+    { "lat": 42.1827862, "lon": 24.3077009 },
+    { "lat": 42.1827440, "lon": 24.3083567 },
+    { "lat": 42.1826840, "lon": 24.3091326 },
+    { "lat": 42.1826305, "lon": 24.3096994 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "50",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128213336,
+  "bounds": {
+    "minlat": 42.1890654,
+    "minlon": 24.3198348,
+    "maxlat": 42.1892090,
+    "maxlon": 24.3199036
+  },
+  "geometry": [
+    { "lat": 42.1892090, "lon": 24.3199036 },
+    { "lat": 42.1890654, "lon": 24.3198348 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128213338,
+  "bounds": {
+    "minlat": 42.1891692,
+    "minlon": 24.3200381,
+    "maxlat": 42.1897426,
+    "maxlon": 24.3202227
+  },
+  "geometry": [
+    { "lat": 42.1891692, "lon": 24.3200381 },
+    { "lat": 42.1892030, "lon": 24.3200545 },
+    { "lat": 42.1894796, "lon": 24.3201717 },
+    { "lat": 42.1896016, "lon": 24.3201951 },
+    { "lat": 42.1897426, "lon": 24.3202227 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128213339,
+  "bounds": {
+    "minlat": 42.1877639,
+    "minlon": 24.3192042,
+    "maxlat": 42.1890654,
+    "maxlon": 24.3198348
+  },
+  "geometry": [
+    { "lat": 42.1890654, "lon": 24.3198348 },
+    { "lat": 42.1890455, "lon": 24.3198253 },
+    { "lat": 42.1877639, "lon": 24.3192042 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128213342,
+  "bounds": {
+    "minlat": 42.1855113,
+    "minlon": 24.3220673,
+    "maxlat": 42.1855717,
+    "maxlon": 24.3221194
+  },
+  "geometry": [
+    { "lat": 42.1855113, "lon": 24.3220673 },
+    { "lat": 42.1855717, "lon": 24.3221194 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128213343,
+  "bounds": {
+    "minlat": 42.1835619,
+    "minlon": 24.3203750,
+    "maxlat": 42.1840790,
+    "maxlon": 24.3208074
+  },
+  "geometry": [
+    { "lat": 42.1835619, "lon": 24.3203750 },
+    { "lat": 42.1839046, "lon": 24.3206645 },
+    { "lat": 42.1840790, "lon": 24.3208074 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 128505208,
+  "bounds": {
+    "minlat": 42.1823939,
+    "minlon": 24.3476298,
+    "maxlat": 42.1859106,
+    "maxlon": 24.3514768
+  },
+  "geometry": [
+    { "lat": 42.1823939, "lon": 24.3476298 },
+    { "lat": 42.1824807, "lon": 24.3477130 },
+    { "lat": 42.1825396, "lon": 24.3477729 },
+    { "lat": 42.1826756, "lon": 24.3479115 },
+    { "lat": 42.1827755, "lon": 24.3480269 },
+    { "lat": 42.1832053, "lon": 24.3484979 },
+    { "lat": 42.1838634, "lon": 24.3492192 },
+    { "lat": 42.1840642, "lon": 24.3494392 },
+    { "lat": 42.1845314, "lon": 24.3499512 },
+    { "lat": 42.1853119, "lon": 24.3508066 },
+    { "lat": 42.1859106, "lon": 24.3514768 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 131823179,
+  "bounds": {
+    "minlat": 42.1753648,
+    "minlon": 24.3195394,
+    "maxlat": 42.1755608,
+    "maxlon": 24.3202135
+  },
+  "geometry": [
+    { "lat": 42.1753648, "lon": 24.3195394 },
+    { "lat": 42.1754593, "lon": 24.3196473 },
+    { "lat": 42.1755098, "lon": 24.3197602 },
+    { "lat": 42.1755358, "lon": 24.3198900 },
+    { "lat": 42.1755608, "lon": 24.3202135 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 156900767,
+  "bounds": {
+    "minlat": 42.1864806,
+    "minlon": 24.3523241,
+    "maxlat": 42.1870500,
+    "maxlon": 24.3572742
+  },
+  "geometry": [
+    { "lat": 42.1864806, "lon": 24.3523241 },
+    { "lat": 42.1866015, "lon": 24.3528169 },
+    { "lat": 42.1866632, "lon": 24.3530581 },
+    { "lat": 42.1867149, "lon": 24.3532821 },
+    { "lat": 42.1867585, "lon": 24.3535125 },
+    { "lat": 42.1867924, "lon": 24.3537737 },
+    { "lat": 42.1868095, "lon": 24.3540251 },
+    { "lat": 42.1868277, "lon": 24.3543308 },
+    { "lat": 42.1869744, "lon": 24.3568128 },
+    { "lat": 42.1870500, "lon": 24.3572742 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 157467266,
+  "bounds": {
+    "minlat": 42.1819390,
+    "minlon": 24.3354175,
+    "maxlat": 42.1822442,
+    "maxlon": 24.3362435
+  },
+  "geometry": [
+    { "lat": 42.1819390, "lon": 24.3362435 },
+    { "lat": 42.1820720, "lon": 24.3359449 },
+    { "lat": 42.1821948, "lon": 24.3355737 },
+    { "lat": 42.1822442, "lon": 24.3354175 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 157467276,
+  "bounds": {
+    "minlat": 42.1824603,
+    "minlon": 24.3197018,
+    "maxlat": 42.1827026,
+    "maxlon": 24.3198104
+  },
+  "geometry": [
+    { "lat": 42.1827026, "lon": 24.3198104 },
+    { "lat": 42.1824603, "lon": 24.3197018 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 157467284,
+  "bounds": {
+    "minlat": 42.1668666,
+    "minlon": 24.3149064,
+    "maxlat": 42.1709437,
+    "maxlon": 24.3162306
+  },
+  "geometry": [
+    { "lat": 42.1709437, "lon": 24.3162306 },
+    { "lat": 42.1700507, "lon": 24.3155843 },
+    { "lat": 42.1699823, "lon": 24.3155399 },
+    { "lat": 42.1697740, "lon": 24.3154171 },
+    { "lat": 42.1694882, "lon": 24.3152491 },
+    { "lat": 42.1691966, "lon": 24.3151152 },
+    { "lat": 42.1689402, "lon": 24.3150280 },
+    { "lat": 42.1686215, "lon": 24.3149453 },
+    { "lat": 42.1683798, "lon": 24.3149132 },
+    { "lat": 42.1681581, "lon": 24.3149064 },
+    { "lat": 42.1679101, "lon": 24.3149217 },
+    { "lat": 42.1676396, "lon": 24.3149588 },
+    { "lat": 42.1674305, "lon": 24.3150028 },
+    { "lat": 42.1672469, "lon": 24.3150388 },
+    { "lat": 42.1668666, "lon": 24.3151703 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 157467526,
+  "bounds": {
+    "minlat": 42.1803574,
+    "minlon": 24.3438916,
+    "maxlat": 42.1823939,
+    "maxlon": 24.3476298
+  },
+  "geometry": [
+    { "lat": 42.1803574, "lon": 24.3438916 },
+    { "lat": 42.1804834, "lon": 24.3444947 },
+    { "lat": 42.1805300, "lon": 24.3446698 },
+    { "lat": 42.1805510, "lon": 24.3447449 },
+    { "lat": 42.1806365, "lon": 24.3450503 },
+    { "lat": 42.1807852, "lon": 24.3454309 },
+    { "lat": 42.1809903, "lon": 24.3458598 },
+    { "lat": 42.1812757, "lon": 24.3463491 },
+    { "lat": 42.1816773, "lon": 24.3468798 },
+    { "lat": 42.1822820, "lon": 24.3475127 },
+    { "lat": 42.1823059, "lon": 24.3475377 },
+    { "lat": 42.1823939, "lon": 24.3476298 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160035585,
+  "bounds": {
+    "minlat": 42.1862250,
+    "minlon": 24.3208016,
+    "maxlat": 42.1868346,
+    "maxlon": 24.3225692
+  },
+  "geometry": [
+    { "lat": 42.1862250, "lon": 24.3225692 },
+    { "lat": 42.1862571, "lon": 24.3223307 },
+    { "lat": 42.1862766, "lon": 24.3222644 },
+    { "lat": 42.1862962, "lon": 24.3222078 },
+    { "lat": 42.1868346, "lon": 24.3208016 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160073825,
+  "bounds": {
+    "minlat": 42.1890240,
+    "minlon": 24.3199676,
+    "maxlat": 42.1891692,
+    "maxlon": 24.3200381
+  },
+  "geometry": [
+    { "lat": 42.1890240, "lon": 24.3199676 },
+    { "lat": 42.1891692, "lon": 24.3200381 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160074931,
+  "bounds": {
+    "minlat": 42.1993006,
+    "minlon": 24.3156292,
+    "maxlat": 42.2008197,
+    "maxlon": 24.3195186
+  },
+  "geometry": [
+    { "lat": 42.1993006, "lon": 24.3195186 },
+    { "lat": 42.1993474, "lon": 24.3194040 },
+    { "lat": 42.2005628, "lon": 24.3164394 },
+    { "lat": 42.2007546, "lon": 24.3159749 },
+    { "lat": 42.2008085, "lon": 24.3158485 },
+    { "lat": 42.2008197, "lon": 24.3156292 }
+  ],
+  "tags": {
+    "bicycle": "use_sidepath",
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "lit": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160465800,
+  "bounds": {
+    "minlat": 42.1841825,
+    "minlon": 24.3227073,
+    "maxlat": 42.1858072,
+    "maxlon": 24.3287304
+  },
+  "geometry": [
+    { "lat": 42.1858072, "lon": 24.3227073 },
+    { "lat": 42.1857518, "lon": 24.3229850 },
+    { "lat": 42.1856989, "lon": 24.3231414 },
+    { "lat": 42.1855936, "lon": 24.3233458 },
+    { "lat": 42.1852645, "lon": 24.3239353 },
+    { "lat": 42.1851440, "lon": 24.3241698 },
+    { "lat": 42.1849823, "lon": 24.3245625 },
+    { "lat": 42.1848340, "lon": 24.3249913 },
+    { "lat": 42.1847101, "lon": 24.3255447 },
+    { "lat": 42.1845664, "lon": 24.3264378 },
+    { "lat": 42.1842560, "lon": 24.3283601 },
+    { "lat": 42.1841825, "lon": 24.3287304 }
+  ],
+  "tags": {
+    "destination": "Пловдив",
+    "destination:ref": "8",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160465804,
+  "bounds": {
+    "minlat": 42.1822415,
+    "minlon": 24.3287304,
+    "maxlat": 42.1841825,
+    "maxlon": 24.3350956
+  },
+  "geometry": [
+    { "lat": 42.1841825, "lon": 24.3287304 },
+    { "lat": 42.1840841, "lon": 24.3291244 },
+    { "lat": 42.1834289, "lon": 24.3312570 },
+    { "lat": 42.1822958, "lon": 24.3349201 },
+    { "lat": 42.1822687, "lon": 24.3350076 },
+    { "lat": 42.1822415, "lon": 24.3350956 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160564967,
+  "bounds": {
+    "minlat": 42.1981137,
+    "minlon": 24.3220342,
+    "maxlat": 42.1981916,
+    "maxlon": 24.3221221
+  },
+  "geometry": [
+    { "lat": 42.1981137, "lon": 24.3220342 },
+    { "lat": 42.1981916, "lon": 24.3221221 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160564968,
+  "bounds": {
+    "minlat": 42.1950823,
+    "minlon": 24.3205142,
+    "maxlat": 42.1981563,
+    "maxlon": 24.3219369
+  },
+  "geometry": [
+    { "lat": 42.1981563, "lon": 24.3219369 },
+    { "lat": 42.1964628, "lon": 24.3211101 },
+    { "lat": 42.1953142, "lon": 24.3205834 },
+    { "lat": 42.1951999, "lon": 24.3205366 },
+    { "lat": 42.1950823, "lon": 24.3205142 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160564972,
+  "bounds": {
+    "minlat": 42.2055440,
+    "minlon": 24.3256643,
+    "maxlat": 42.2066068,
+    "maxlon": 24.3282687
+  },
+  "geometry": [
+    { "lat": 42.2066068, "lon": 24.3282687 },
+    { "lat": 42.2063546, "lon": 24.3276210 },
+    { "lat": 42.2061431, "lon": 24.3270979 },
+    { "lat": 42.2055440, "lon": 24.3256643 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160564973,
+  "bounds": {
+    "minlat": 42.1981563,
+    "minlon": 24.3219369,
+    "maxlat": 42.1982381,
+    "maxlon": 24.3220210
+  },
+  "geometry": [
+    { "lat": 42.1982381, "lon": 24.3220210 },
+    { "lat": 42.1981563, "lon": 24.3219369 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160580612,
+  "bounds": {
+    "minlat": 42.1867484,
+    "minlon": 24.3959977,
+    "maxlat": 42.1867911,
+    "maxlon": 24.3966462
+  },
+  "geometry": [
+    { "lat": 42.1867911, "lon": 24.3959977 },
+    { "lat": 42.1867484, "lon": 24.3966462 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160580618,
+  "bounds": {
+    "minlat": 42.1850963,
+    "minlon": 24.3994168,
+    "maxlat": 42.1865423,
+    "maxlon": 24.4186788
+  },
+  "geometry": [
+    { "lat": 42.1865423, "lon": 24.3994168 },
+    { "lat": 42.1861744, "lon": 24.4043185 },
+    { "lat": 42.1861428, "lon": 24.4047392 },
+    { "lat": 42.1857278, "lon": 24.4102672 },
+    { "lat": 42.1857119, "lon": 24.4104791 },
+    { "lat": 42.1856018, "lon": 24.4119454 },
+    { "lat": 42.1855152, "lon": 24.4130990 },
+    { "lat": 42.1851207, "lon": 24.4183534 },
+    { "lat": 42.1850963, "lon": 24.4186788 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160617277,
+  "bounds": {
+    "minlat": 42.2069844,
+    "minlon": 24.3102360,
+    "maxlat": 42.2245746,
+    "maxlon": 24.3282892
+  },
+  "geometry": [
+    { "lat": 42.2245746, "lon": 24.3102440 },
+    { "lat": 42.2241850, "lon": 24.3102360 },
+    { "lat": 42.2235519, "lon": 24.3103114 },
+    { "lat": 42.2230991, "lon": 24.3104455 },
+    { "lat": 42.2225508, "lon": 24.3106936 },
+    { "lat": 42.2223135, "lon": 24.3108210 },
+    { "lat": 42.2222062, "lon": 24.3108907 },
+    { "lat": 42.2217863, "lon": 24.3111790 },
+    { "lat": 42.2215486, "lon": 24.3113649 },
+    { "lat": 42.2212583, "lon": 24.3116200 },
+    { "lat": 42.2209580, "lon": 24.3119343 },
+    { "lat": 42.2206849, "lon": 24.3122612 },
+    { "lat": 42.2199313, "lon": 24.3132618 },
+    { "lat": 42.2194237, "lon": 24.3139686 },
+    { "lat": 42.2174737, "lon": 24.3165958 },
+    { "lat": 42.2165699, "lon": 24.3177572 },
+    { "lat": 42.2156402, "lon": 24.3188676 },
+    { "lat": 42.2133462, "lon": 24.3215976 },
+    { "lat": 42.2126390, "lon": 24.3223361 },
+    { "lat": 42.2122169, "lon": 24.3227264 },
+    { "lat": 42.2114749, "lon": 24.3234177 },
+    { "lat": 42.2109260, "lon": 24.3238941 },
+    { "lat": 42.2106163, "lon": 24.3241973 },
+    { "lat": 42.2104320, "lon": 24.3243777 },
+    { "lat": 42.2090574, "lon": 24.3259117 },
+    { "lat": 42.2077175, "lon": 24.3274716 },
+    { "lat": 42.2075963, "lon": 24.3276068 },
+    { "lat": 42.2069844, "lon": 24.3282892 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "maxspeed": "60",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160617278,
+  "bounds": {
+    "minlat": 42.2067806,
+    "minlon": 24.3102440,
+    "maxlat": 42.2245746,
+    "maxlon": 24.3286864
+  },
+  "geometry": [
+    { "lat": 42.2067806, "lon": 24.3286864 },
+    { "lat": 42.2077209, "lon": 24.3276100 },
+    { "lat": 42.2083857, "lon": 24.3268490 },
+    { "lat": 42.2086215, "lon": 24.3265790 },
+    { "lat": 42.2105025, "lon": 24.3245190 },
+    { "lat": 42.2115049, "lon": 24.3235509 },
+    { "lat": 42.2122182, "lon": 24.3228784 },
+    { "lat": 42.2126938, "lon": 24.3224255 },
+    { "lat": 42.2134780, "lon": 24.3216006 },
+    { "lat": 42.2157316, "lon": 24.3189400 },
+    { "lat": 42.2163059, "lon": 24.3182527 },
+    { "lat": 42.2165542, "lon": 24.3179556 },
+    { "lat": 42.2167371, "lon": 24.3177367 },
+    { "lat": 42.2175395, "lon": 24.3166734 },
+    { "lat": 42.2194539, "lon": 24.3141022 },
+    { "lat": 42.2194966, "lon": 24.3140458 },
+    { "lat": 42.2199169, "lon": 24.3134905 },
+    { "lat": 42.2207628, "lon": 24.3123483 },
+    { "lat": 42.2210556, "lon": 24.3119968 },
+    { "lat": 42.2214835, "lon": 24.3115845 },
+    { "lat": 42.2218264, "lon": 24.3112905 },
+    { "lat": 42.2220250, "lon": 24.3111500 },
+    { "lat": 42.2222378, "lon": 24.3110082 },
+    { "lat": 42.2223396, "lon": 24.3109422 },
+    { "lat": 42.2227896, "lon": 24.3107135 },
+    { "lat": 42.2234280, "lon": 24.3104693 },
+    { "lat": 42.2238047, "lon": 24.3103730 },
+    { "lat": 42.2245746, "lon": 24.3102440 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 160617279,
+  "bounds": {
+    "minlat": 42.2066068,
+    "minlon": 24.3282687,
+    "maxlat": 42.2069844,
+    "maxlon": 24.3283555
+  },
+  "geometry": [
+    { "lat": 42.2069844, "lon": 24.3282892 },
+    { "lat": 42.2068885, "lon": 24.3283363 },
+    { "lat": 42.2068002, "lon": 24.3283555 },
+    { "lat": 42.2067375, "lon": 24.3283359 },
+    { "lat": 42.2067182, "lon": 24.3283299 },
+    { "lat": 42.2066781, "lon": 24.3283102 },
+    { "lat": 42.2066068, "lon": 24.3282687 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 161171969,
+  "bounds": {
+    "minlat": 42.1870500,
+    "minlon": 24.3572742,
+    "maxlat": 42.1873577,
+    "maxlon": 24.3627458
+  },
+  "geometry": [
+    { "lat": 42.1870500, "lon": 24.3572742 },
+    { "lat": 42.1870640, "lon": 24.3575193 },
+    { "lat": 42.1871096, "lon": 24.3584529 },
+    { "lat": 42.1871509, "lon": 24.3591199 },
+    { "lat": 42.1871773, "lon": 24.3595469 },
+    { "lat": 42.1871923, "lon": 24.3597885 },
+    { "lat": 42.1872531, "lon": 24.3608762 },
+    { "lat": 42.1872926, "lon": 24.3615961 },
+    { "lat": 42.1873256, "lon": 24.3622376 },
+    { "lat": 42.1873577, "lon": 24.3627458 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 161171972,
+  "bounds": {
+    "minlat": 42.1868877,
+    "minlon": 24.3523716,
+    "maxlat": 42.1870639,
+    "maxlon": 24.3572742
+  },
+  "geometry": [
+    { "lat": 42.1870500, "lon": 24.3572742 },
+    { "lat": 42.1870639, "lon": 24.3567833 },
+    { "lat": 42.1869059, "lon": 24.3539063 },
+    { "lat": 42.1868924, "lon": 24.3536352 },
+    { "lat": 42.1868877, "lon": 24.3533905 },
+    { "lat": 42.1868947, "lon": 24.3531618 },
+    { "lat": 42.1869183, "lon": 24.3529256 },
+    { "lat": 42.1869501, "lon": 24.3527026 },
+    { "lat": 42.1869937, "lon": 24.3523716 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 161181453,
+  "bounds": {
+    "minlat": 42.2014115,
+    "minlon": 24.3154187,
+    "maxlat": 42.2025713,
+    "maxlon": 24.3171879
+  },
+  "geometry": [
+    { "lat": 42.2014115, "lon": 24.3154187 },
+    { "lat": 42.2015055, "lon": 24.3155506 },
+    { "lat": 42.2020256, "lon": 24.3162078 },
+    { "lat": 42.2020940, "lon": 24.3162941 },
+    { "lat": 42.2022554, "lon": 24.3165036 },
+    { "lat": 42.2023756, "lon": 24.3167097 },
+    { "lat": 42.2024620, "lon": 24.3168888 },
+    { "lat": 42.2025713, "lon": 24.3171879 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lanes": "4",
+    "lit": "yes",
+    "name": "Стоян Ангелов",
+    "oneway": "no",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 161462317,
+  "bounds": {
+    "minlat": 42.1981563,
+    "minlon": 24.3197039,
+    "maxlat": 42.1991057,
+    "maxlon": 24.3219369
+  },
+  "geometry": [
+    { "lat": 42.1991057, "lon": 24.3197039 },
+    { "lat": 42.1990662, "lon": 24.3197998 },
+    { "lat": 42.1989948, "lon": 24.3199425 },
+    { "lat": 42.1988134, "lon": 24.3203709 },
+    { "lat": 42.1985493, "lon": 24.3210013 },
+    { "lat": 42.1981563, "lon": 24.3219369 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lit": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "intermediate",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 161462320,
+  "bounds": {
+    "minlat": 42.2066802,
+    "minlon": 24.3286864,
+    "maxlat": 42.2067806,
+    "maxlon": 24.3287562
+  },
+  "geometry": [
+    { "lat": 42.2066802, "lon": 24.3287562 },
+    { "lat": 42.2067806, "lon": 24.3286864 }
+  ],
+  "tags": {
+    "foot": "no",
+    "highway": "secondary",
+    "name": "Георги Бенковски",
+    "oneway": "yes",
+    "ref": "37"
+  }
+},
+{
+  "type": "way",
+  "id": 163366346,
+  "bounds": {
+    "minlat": 42.1840790,
+    "minlon": 24.3208074,
+    "maxlat": 42.1855113,
+    "maxlon": 24.3220673
+  },
+  "geometry": [
+    { "lat": 42.1840790, "lon": 24.3208074 },
+    { "lat": 42.1855113, "lon": 24.3220673 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "8;37",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 166817421,
+  "bounds": {
+    "minlat": 42.1840799,
+    "minlon": 24.2941606,
+    "maxlat": 42.1841148,
+    "maxlon": 24.2943991
+  },
+  "geometry": [
+    { "lat": 42.1841148, "lon": 24.2941606 },
+    { "lat": 42.1840799, "lon": 24.2943991 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "no",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 182139769,
+  "bounds": {
+    "minlat": 42.1597168,
+    "minlon": 24.4955227,
+    "maxlat": 42.1670191,
+    "maxlon": 24.5477558
+  },
+  "geometry": [
+    { "lat": 42.1670191, "lon": 24.4955227 },
+    { "lat": 42.1669471, "lon": 24.4960475 },
+    { "lat": 42.1667525, "lon": 24.4974500 },
+    { "lat": 42.1661242, "lon": 24.5019395 },
+    { "lat": 42.1659037, "lon": 24.5035246 },
+    { "lat": 42.1655029, "lon": 24.5064069 },
+    { "lat": 42.1653540, "lon": 24.5074657 },
+    { "lat": 42.1653206, "lon": 24.5077027 },
+    { "lat": 42.1642351, "lon": 24.5154193 },
+    { "lat": 42.1636176, "lon": 24.5197921 },
+    { "lat": 42.1630137, "lon": 24.5241054 },
+    { "lat": 42.1622422, "lon": 24.5298461 },
+    { "lat": 42.1620266, "lon": 24.5314501 },
+    { "lat": 42.1616438, "lon": 24.5341609 },
+    { "lat": 42.1613225, "lon": 24.5364360 },
+    { "lat": 42.1611420, "lon": 24.5377145 },
+    { "lat": 42.1610701, "lon": 24.5382232 },
+    { "lat": 42.1605944, "lon": 24.5416012 },
+    { "lat": 42.1601124, "lon": 24.5450235 },
+    { "lat": 42.1597168, "lon": 24.5477558 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 182139771,
+  "bounds": {
+    "minlat": 42.1843474,
+    "minlon": 24.4252056,
+    "maxlat": 42.1846952,
+    "maxlon": 24.4256750
+  },
+  "geometry": [
+    { "lat": 42.1846519, "lon": 24.4255957 },
+    { "lat": 42.1846788, "lon": 24.4255407 },
+    { "lat": 42.1846901, "lon": 24.4254983 },
+    { "lat": 42.1846952, "lon": 24.4254537 },
+    { "lat": 42.1846912, "lon": 24.4253880 },
+    { "lat": 42.1846738, "lon": 24.4253264 },
+    { "lat": 42.1846445, "lon": 24.4252738 },
+    { "lat": 42.1846049, "lon": 24.4252339 },
+    { "lat": 42.1845587, "lon": 24.4252105 },
+    { "lat": 42.1845095, "lon": 24.4252056 },
+    { "lat": 42.1844634, "lon": 24.4252185 },
+    { "lat": 42.1844215, "lon": 24.4252477 },
+    { "lat": 42.1843870, "lon": 24.4252908 },
+    { "lat": 42.1843622, "lon": 24.4253449 },
+    { "lat": 42.1843515, "lon": 24.4253891 },
+    { "lat": 42.1843474, "lon": 24.4254353 },
+    { "lat": 42.1843528, "lon": 24.4254982 },
+    { "lat": 42.1843704, "lon": 24.4255569 },
+    { "lat": 42.1843990, "lon": 24.4256071 },
+    { "lat": 42.1844359, "lon": 24.4256447 },
+    { "lat": 42.1844788, "lon": 24.4256678 },
+    { "lat": 42.1845246, "lon": 24.4256750 },
+    { "lat": 42.1845703, "lon": 24.4256656 },
+    { "lat": 42.1846147, "lon": 24.4256384 },
+    { "lat": 42.1846519, "lon": 24.4255957 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "maxspeed": "30",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 190337070,
+  "bounds": {
+    "minlat": 42.2172057,
+    "minlon": 24.3192522,
+    "maxlat": 42.2602737,
+    "maxlon": 24.4100787
+  },
+  "geometry": [
+    { "lat": 42.2602737, "lon": 24.3192522 },
+    { "lat": 42.2591493, "lon": 24.3220989 },
+    { "lat": 42.2579957, "lon": 24.3250771 },
+    { "lat": 42.2549931, "lon": 24.3328289 },
+    { "lat": 42.2538223, "lon": 24.3357828 },
+    { "lat": 42.2529370, "lon": 24.3380161 },
+    { "lat": 42.2508885, "lon": 24.3431731 },
+    { "lat": 42.2494908, "lon": 24.3464201 },
+    { "lat": 42.2491782, "lon": 24.3471463 },
+    { "lat": 42.2481106, "lon": 24.3494694 },
+    { "lat": 42.2461534, "lon": 24.3531896 },
+    { "lat": 42.2447574, "lon": 24.3558386 },
+    { "lat": 42.2444298, "lon": 24.3564150 },
+    { "lat": 42.2436350, "lon": 24.3578133 },
+    { "lat": 42.2400729, "lon": 24.3639278 },
+    { "lat": 42.2388987, "lon": 24.3660106 },
+    { "lat": 42.2356689, "lon": 24.3715291 },
+    { "lat": 42.2339311, "lon": 24.3744772 },
+    { "lat": 42.2333301, "lon": 24.3754775 },
+    { "lat": 42.2310646, "lon": 24.3793483 },
+    { "lat": 42.2300496, "lon": 24.3810907 },
+    { "lat": 42.2283616, "lon": 24.3840009 },
+    { "lat": 42.2277841, "lon": 24.3850750 },
+    { "lat": 42.2269620, "lon": 24.3866040 },
+    { "lat": 42.2258839, "lon": 24.3886569 },
+    { "lat": 42.2247385, "lon": 24.3909595 },
+    { "lat": 42.2236026, "lon": 24.3933568 },
+    { "lat": 42.2227996, "lon": 24.3951419 },
+    { "lat": 42.2223754, "lon": 24.3960851 },
+    { "lat": 42.2212391, "lon": 24.3988096 },
+    { "lat": 42.2202362, "lon": 24.4013463 },
+    { "lat": 42.2192265, "lon": 24.4040797 },
+    { "lat": 42.2186040, "lon": 24.4058634 },
+    { "lat": 42.2183072, "lon": 24.4067136 },
+    { "lat": 42.2172057, "lon": 24.4100787 }
+  ],
+  "tags": {
+    "highway": "motorway",
+    "int_ref": "E 80",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "140",
+    "name": "Автомагистрала Тракия",
+    "name:en": "Trakia Motorway",
+    "oneway": "yes",
+    "ref": "A 1",
+    "smoothness": "good",
+    "source": "GPS",
+    "source:maxspeed": "BG:motorway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 205107162,
+  "bounds": {
+    "minlat": 42.1802859,
+    "minlon": 24.3416559,
+    "maxlat": 42.1803595,
+    "maxlon": 24.3438916
+  },
+  "geometry": [
+    { "lat": 42.1803595, "lon": 24.3416559 },
+    { "lat": 42.1803196, "lon": 24.3419344 },
+    { "lat": 42.1803009, "lon": 24.3422271 },
+    { "lat": 42.1802868, "lon": 24.3425947 },
+    { "lat": 42.1802859, "lon": 24.3430407 },
+    { "lat": 42.1803005, "lon": 24.3434519 },
+    { "lat": 42.1803574, "lon": 24.3438916 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 225101073,
+  "bounds": {
+    "minlat": 42.1718112,
+    "minlon": 24.3168921,
+    "maxlat": 42.1751892,
+    "maxlon": 24.3193820
+  },
+  "geometry": [
+    { "lat": 42.1751892, "lon": 24.3193820 },
+    { "lat": 42.1718112, "lon": 24.3168921 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 225101074,
+  "bounds": {
+    "minlat": 42.1751892,
+    "minlon": 24.3193820,
+    "maxlat": 42.1753648,
+    "maxlon": 24.3195394
+  },
+  "geometry": [
+    { "lat": 42.1751892, "lon": 24.3193820 },
+    { "lat": 42.1753648, "lon": 24.3195394 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 229823711,
+  "bounds": {
+    "minlat": 42.1657233,
+    "minlon": 24.3151703,
+    "maxlat": 42.1668666,
+    "maxlon": 24.3155559
+  },
+  "geometry": [
+    { "lat": 42.1668666, "lon": 24.3151703 },
+    { "lat": 42.1661132, "lon": 24.3154383 },
+    { "lat": 42.1657233, "lon": 24.3155559 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "maxspeed": "50",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 229823714,
+  "bounds": {
+    "minlat": 42.1638243,
+    "minlon": 24.3156027,
+    "maxlat": 42.1655794,
+    "maxlon": 24.3157946
+  },
+  "geometry": [
+    { "lat": 42.1655794, "lon": 24.3156027 },
+    { "lat": 42.1652425, "lon": 24.3156825 },
+    { "lat": 42.1649919, "lon": 24.3157509 },
+    { "lat": 42.1646640, "lon": 24.3157899 },
+    { "lat": 42.1644869, "lon": 24.3157946 },
+    { "lat": 42.1642693, "lon": 24.3157920 },
+    { "lat": 42.1641750, "lon": 24.3157879 },
+    { "lat": 42.1640713, "lon": 24.3157834 },
+    { "lat": 42.1638243, "lon": 24.3157558 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "maxspeed": "50",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 229823716,
+  "bounds": {
+    "minlat": 42.1655794,
+    "minlon": 24.3155559,
+    "maxlat": 42.1657233,
+    "maxlon": 24.3156027
+  },
+  "geometry": [
+    { "lat": 42.1657233, "lon": 24.3155559 },
+    { "lat": 42.1655794, "lon": 24.3156027 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "maxspeed": "50",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 229823718,
+  "bounds": {
+    "minlat": 42.1555435,
+    "minlon": 24.3114849,
+    "maxlat": 42.1638243,
+    "maxlon": 24.3157558
+  },
+  "geometry": [
+    { "lat": 42.1638243, "lon": 24.3157558 },
+    { "lat": 42.1634710, "lon": 24.3157026 },
+    { "lat": 42.1632775, "lon": 24.3156674 },
+    { "lat": 42.1631410, "lon": 24.3156275 },
+    { "lat": 42.1629998, "lon": 24.3155812 },
+    { "lat": 42.1627268, "lon": 24.3154694 },
+    { "lat": 42.1622835, "lon": 24.3152881 },
+    { "lat": 42.1616950, "lon": 24.3149860 },
+    { "lat": 42.1607226, "lon": 24.3144449 },
+    { "lat": 42.1593578, "lon": 24.3136884 },
+    { "lat": 42.1576216, "lon": 24.3126878 },
+    { "lat": 42.1563734, "lon": 24.3119971 },
+    { "lat": 42.1558767, "lon": 24.3116750 },
+    { "lat": 42.1555435, "lon": 24.3114849 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 230318242,
+  "bounds": {
+    "minlat": 42.1755309,
+    "minlon": 24.3195873,
+    "maxlat": 42.1756507,
+    "maxlon": 24.3202044
+  },
+  "geometry": [
+    { "lat": 42.1756507, "lon": 24.3202044 },
+    { "lat": 42.1756440, "lon": 24.3198644 },
+    { "lat": 42.1756189, "lon": 24.3197518 },
+    { "lat": 42.1755309, "lon": 24.3195873 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 287205888,
+  "bounds": {
+    "minlat": 42.0713879,
+    "minlon": 24.3082587,
+    "maxlat": 42.0777396,
+    "maxlon": 24.3142104
+  },
+  "geometry": [
+    { "lat": 42.0777396, "lon": 24.3082587 },
+    { "lat": 42.0772764, "lon": 24.3085061 },
+    { "lat": 42.0769982, "lon": 24.3085282 },
+    { "lat": 42.0766197, "lon": 24.3084057 },
+    { "lat": 42.0765205, "lon": 24.3083736 },
+    { "lat": 42.0761383, "lon": 24.3083135 },
+    { "lat": 42.0758504, "lon": 24.3083406 },
+    { "lat": 42.0755840, "lon": 24.3084336 },
+    { "lat": 42.0750066, "lon": 24.3088514 },
+    { "lat": 42.0744031, "lon": 24.3093911 },
+    { "lat": 42.0739523, "lon": 24.3100655 },
+    { "lat": 42.0738780, "lon": 24.3101826 },
+    { "lat": 42.0733930, "lon": 24.3109476 },
+    { "lat": 42.0730116, "lon": 24.3115506 },
+    { "lat": 42.0729611, "lon": 24.3116287 },
+    { "lat": 42.0728942, "lon": 24.3117450 },
+    { "lat": 42.0728384, "lon": 24.3118362 },
+    { "lat": 42.0724849, "lon": 24.3124200 },
+    { "lat": 42.0723034, "lon": 24.3127081 },
+    { "lat": 42.0720494, "lon": 24.3131250 },
+    { "lat": 42.0720233, "lon": 24.3131677 },
+    { "lat": 42.0718276, "lon": 24.3134888 },
+    { "lat": 42.0713879, "lon": 24.3142104 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 287205890,
+  "bounds": {
+    "minlat": 42.0463976,
+    "minlon": 24.3020161,
+    "maxlat": 42.0713879,
+    "maxlon": 24.3158322
+  },
+  "geometry": [
+    { "lat": 42.0713879, "lon": 24.3142104 },
+    { "lat": 42.0707866, "lon": 24.3151972 },
+    { "lat": 42.0703406, "lon": 24.3156692 },
+    { "lat": 42.0699138, "lon": 24.3158237 },
+    { "lat": 42.0696591, "lon": 24.3158322 },
+    { "lat": 42.0694062, "lon": 24.3158134 },
+    { "lat": 42.0691729, "lon": 24.3157340 },
+    { "lat": 42.0679832, "lon": 24.3148538 },
+    { "lat": 42.0675372, "lon": 24.3145705 },
+    { "lat": 42.0656894, "lon": 24.3126652 },
+    { "lat": 42.0652433, "lon": 24.3122532 },
+    { "lat": 42.0645615, "lon": 24.3119355 },
+    { "lat": 42.0635229, "lon": 24.3118927 },
+    { "lat": 42.0633211, "lon": 24.3119092 },
+    { "lat": 42.0622675, "lon": 24.3119956 },
+    { "lat": 42.0621035, "lon": 24.3120006 },
+    { "lat": 42.0617580, "lon": 24.3120111 },
+    { "lat": 42.0615529, "lon": 24.3119768 },
+    { "lat": 42.0615197, "lon": 24.3119645 },
+    { "lat": 42.0611651, "lon": 24.3118326 },
+    { "lat": 42.0605400, "lon": 24.3115298 },
+    { "lat": 42.0594115, "lon": 24.3109831 },
+    { "lat": 42.0589858, "lon": 24.3107769 },
+    { "lat": 42.0585843, "lon": 24.3106310 },
+    { "lat": 42.0573097, "lon": 24.3102190 },
+    { "lat": 42.0568445, "lon": 24.3099186 },
+    { "lat": 42.0559937, "lon": 24.3089772 },
+    { "lat": 42.0550602, "lon": 24.3079445 },
+    { "lat": 42.0548660, "lon": 24.3076642 },
+    { "lat": 42.0546141, "lon": 24.3073007 },
+    { "lat": 42.0539513, "lon": 24.3062708 },
+    { "lat": 42.0535306, "lon": 24.3056699 },
+    { "lat": 42.0530589, "lon": 24.3052236 },
+    { "lat": 42.0525108, "lon": 24.3050004 },
+    { "lat": 42.0517894, "lon": 24.3049183 },
+    { "lat": 42.0513958, "lon": 24.3047488 },
+    { "lat": 42.0511855, "lon": 24.3045498 },
+    { "lat": 42.0509059, "lon": 24.3041088 },
+    { "lat": 42.0506459, "lon": 24.3034985 },
+    { "lat": 42.0502356, "lon": 24.3026230 },
+    { "lat": 42.0500926, "lon": 24.3024388 },
+    { "lat": 42.0499256, "lon": 24.3022656 },
+    { "lat": 42.0497622, "lon": 24.3021465 },
+    { "lat": 42.0496276, "lon": 24.3020939 },
+    { "lat": 42.0492870, "lon": 24.3020161 },
+    { "lat": 42.0489854, "lon": 24.3020595 },
+    { "lat": 42.0486736, "lon": 24.3022463 },
+    { "lat": 42.0485158, "lon": 24.3023755 },
+    { "lat": 42.0483486, "lon": 24.3025678 },
+    { "lat": 42.0481800, "lon": 24.3028825 },
+    { "lat": 42.0478595, "lon": 24.3037603 },
+    { "lat": 42.0473675, "lon": 24.3050862 },
+    { "lat": 42.0472217, "lon": 24.3053797 },
+    { "lat": 42.0470087, "lon": 24.3056665 },
+    { "lat": 42.0467279, "lon": 24.3058366 },
+    { "lat": 42.0465927, "lon": 24.3058853 },
+    { "lat": 42.0464767, "lon": 24.3059159 },
+    { "lat": 42.0463976, "lon": 24.3059236 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 618044736,
+  "bounds": {
+    "minlat": 42.1876871,
+    "minlon": 24.3795543,
+    "maxlat": 42.1879274,
+    "maxlon": 24.3829847
+  },
+  "geometry": [
+    { "lat": 42.1879274, "lon": 24.3795543 },
+    { "lat": 42.1877900, "lon": 24.3815275 },
+    { "lat": 42.1876871, "lon": 24.3829847 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 631360195,
+  "bounds": {
+    "minlat": 42.1756507,
+    "minlon": 24.3201320,
+    "maxlat": 42.1763664,
+    "maxlon": 24.3202044
+  },
+  "geometry": [
+    { "lat": 42.1763664, "lon": 24.3201320 },
+    { "lat": 42.1756507, "lon": 24.3202044 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 631360197,
+  "bounds": {
+    "minlat": 42.1755608,
+    "minlon": 24.3202044,
+    "maxlat": 42.1756507,
+    "maxlon": 24.3202135
+  },
+  "geometry": [
+    { "lat": 42.1756507, "lon": 24.3202044 },
+    { "lat": 42.1755608, "lon": 24.3202135 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "name:etymology:wikidata": "Q235168",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 640520546,
+  "bounds": {
+    "minlat": 42.0849226,
+    "minlon": 24.2989175,
+    "maxlat": 42.0987308,
+    "maxlon": 24.3049080
+  },
+  "geometry": [
+    { "lat": 42.0987308, "lon": 24.2989175 },
+    { "lat": 42.0968084, "lon": 24.2995587 },
+    { "lat": 42.0955014, "lon": 24.3000615 },
+    { "lat": 42.0934838, "lon": 24.3008376 },
+    { "lat": 42.0913645, "lon": 24.3018634 },
+    { "lat": 42.0903140, "lon": 24.3023527 },
+    { "lat": 42.0883175, "lon": 24.3033175 },
+    { "lat": 42.0856365, "lon": 24.3045829 },
+    { "lat": 42.0849226, "lon": 24.3049080 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 640520547,
+  "bounds": {
+    "minlat": 42.1387967,
+    "minlon": 24.2986906,
+    "maxlat": 42.1451942,
+    "maxlon": 24.3036732
+  },
+  "geometry": [
+    { "lat": 42.1451942, "lon": 24.3036732 },
+    { "lat": 42.1420933, "lon": 24.3012634 },
+    { "lat": 42.1412504, "lon": 24.3006013 },
+    { "lat": 42.1395340, "lon": 24.2992483 },
+    { "lat": 42.1390128, "lon": 24.2988507 },
+    { "lat": 42.1388888, "lon": 24.2987589 },
+    { "lat": 42.1387967, "lon": 24.2986906 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 657845452,
+  "bounds": {
+    "minlat": 42.1829127,
+    "minlon": 24.3197361,
+    "maxlat": 42.1833644,
+    "maxlon": 24.3203452
+  },
+  "geometry": [
+    { "lat": 42.1829344, "lon": 24.3199102 },
+    { "lat": 42.1829222, "lon": 24.3199529 },
+    { "lat": 42.1829149, "lon": 24.3199976 },
+    { "lat": 42.1829127, "lon": 24.3200433 },
+    { "lat": 42.1829160, "lon": 24.3200921 },
+    { "lat": 42.1829250, "lon": 24.3201395 },
+    { "lat": 42.1829395, "lon": 24.3201844 },
+    { "lat": 42.1829706, "lon": 24.3202474 },
+    { "lat": 42.1830175, "lon": 24.3202977 },
+    { "lat": 42.1830559, "lon": 24.3203241 },
+    { "lat": 42.1831341, "lon": 24.3203452 },
+    { "lat": 42.1831709, "lon": 24.3203422 },
+    { "lat": 42.1832069, "lon": 24.3203311 },
+    { "lat": 42.1832410, "lon": 24.3203122 },
+    { "lat": 42.1832724, "lon": 24.3202861 },
+    { "lat": 42.1832960, "lon": 24.3202592 },
+    { "lat": 42.1833166, "lon": 24.3202283 },
+    { "lat": 42.1833339, "lon": 24.3201939 },
+    { "lat": 42.1833476, "lon": 24.3201566 },
+    { "lat": 42.1833573, "lon": 24.3201171 },
+    { "lat": 42.1833630, "lon": 24.3200762 },
+    { "lat": 42.1833644, "lon": 24.3200268 },
+    { "lat": 42.1833598, "lon": 24.3199778 },
+    { "lat": 42.1833494, "lon": 24.3199304 },
+    { "lat": 42.1833359, "lon": 24.3198917 },
+    { "lat": 42.1833185, "lon": 24.3198559 },
+    { "lat": 42.1832976, "lon": 24.3198237 },
+    { "lat": 42.1832736, "lon": 24.3197958 },
+    { "lat": 42.1832468, "lon": 24.3197727 },
+    { "lat": 42.1832180, "lon": 24.3197549 },
+    { "lat": 42.1831876, "lon": 24.3197427 },
+    { "lat": 42.1831562, "lon": 24.3197364 },
+    { "lat": 42.1831245, "lon": 24.3197361 },
+    { "lat": 42.1830930, "lon": 24.3197417 },
+    { "lat": 42.1830625, "lon": 24.3197533 },
+    { "lat": 42.1830281, "lon": 24.3197745 },
+    { "lat": 42.1829968, "lon": 24.3198030 },
+    { "lat": 42.1829721, "lon": 24.3198344 },
+    { "lat": 42.1829511, "lon": 24.3198704 },
+    { "lat": 42.1829344, "lon": 24.3199102 }
+  ],
+  "tags": {
+    "foot": "no",
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "maxspeed": "50",
+    "oneway": "yes",
+    "ref": "8;37",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 657865700,
+  "bounds": {
+    "minlat": 42.0987308,
+    "minlon": 24.2935167,
+    "maxlat": 42.1385793,
+    "maxlon": 24.2989175
+  },
+  "geometry": [
+    { "lat": 42.1385793, "lon": 24.2985164 },
+    { "lat": 42.1384753, "lon": 24.2984396 },
+    { "lat": 42.1381830, "lon": 24.2982153 },
+    { "lat": 42.1354180, "lon": 24.2960749 },
+    { "lat": 42.1351198, "lon": 24.2958231 },
+    { "lat": 42.1338041, "lon": 24.2948161 },
+    { "lat": 42.1335598, "lon": 24.2946505 },
+    { "lat": 42.1333017, "lon": 24.2944883 },
+    { "lat": 42.1330322, "lon": 24.2943514 },
+    { "lat": 42.1325899, "lon": 24.2941470 },
+    { "lat": 42.1323167, "lon": 24.2940591 },
+    { "lat": 42.1320302, "lon": 24.2939752 },
+    { "lat": 42.1317400, "lon": 24.2939107 },
+    { "lat": 42.1315135, "lon": 24.2938901 },
+    { "lat": 42.1312165, "lon": 24.2938648 },
+    { "lat": 42.1309094, "lon": 24.2938582 },
+    { "lat": 42.1305691, "lon": 24.2938774 },
+    { "lat": 42.1276459, "lon": 24.2941020 },
+    { "lat": 42.1272480, "lon": 24.2940988 },
+    { "lat": 42.1268525, "lon": 24.2940604 },
+    { "lat": 42.1241763, "lon": 24.2935877 },
+    { "lat": 42.1238146, "lon": 24.2935346 },
+    { "lat": 42.1235885, "lon": 24.2935184 },
+    { "lat": 42.1233617, "lon": 24.2935167 },
+    { "lat": 42.1230746, "lon": 24.2935551 },
+    { "lat": 42.1227430, "lon": 24.2936186 },
+    { "lat": 42.1220640, "lon": 24.2937919 },
+    { "lat": 42.1217707, "lon": 24.2938668 },
+    { "lat": 42.1196457, "lon": 24.2944342 },
+    { "lat": 42.1194828, "lon": 24.2944883 },
+    { "lat": 42.1192371, "lon": 24.2945656 },
+    { "lat": 42.1190042, "lon": 24.2946780 },
+    { "lat": 42.1184702, "lon": 24.2949910 },
+    { "lat": 42.1164747, "lon": 24.2961374 },
+    { "lat": 42.1150605, "lon": 24.2969182 },
+    { "lat": 42.1148420, "lon": 24.2970579 },
+    { "lat": 42.1145289, "lon": 24.2972018 },
+    { "lat": 42.1143991, "lon": 24.2972594 },
+    { "lat": 42.1141359, "lon": 24.2973388 },
+    { "lat": 42.1138238, "lon": 24.2973962 },
+    { "lat": 42.1135932, "lon": 24.2974266 },
+    { "lat": 42.1133149, "lon": 24.2974368 },
+    { "lat": 42.1130141, "lon": 24.2974030 },
+    { "lat": 42.1127358, "lon": 24.2973607 },
+    { "lat": 42.1118494, "lon": 24.2970902 },
+    { "lat": 42.1116378, "lon": 24.2970262 },
+    { "lat": 42.1113958, "lon": 24.2969823 },
+    { "lat": 42.1110944, "lon": 24.2969405 },
+    { "lat": 42.1107384, "lon": 24.2969299 },
+    { "lat": 42.1100215, "lon": 24.2969790 },
+    { "lat": 42.1087848, "lon": 24.2971107 },
+    { "lat": 42.1086184, "lon": 24.2971289 },
+    { "lat": 42.1084915, "lon": 24.2971428 },
+    { "lat": 42.1081975, "lon": 24.2972042 },
+    { "lat": 42.1079424, "lon": 24.2972982 },
+    { "lat": 42.1076992, "lon": 24.2973996 },
+    { "lat": 42.1074698, "lon": 24.2975314 },
+    { "lat": 42.1063328, "lon": 24.2982715 },
+    { "lat": 42.1061122, "lon": 24.2983847 },
+    { "lat": 42.1059016, "lon": 24.2984759 },
+    { "lat": 42.1056885, "lon": 24.2985435 },
+    { "lat": 42.1054954, "lon": 24.2985824 },
+    { "lat": 42.1051795, "lon": 24.2986111 },
+    { "lat": 42.1048160, "lon": 24.2985993 },
+    { "lat": 42.1045151, "lon": 24.2985452 },
+    { "lat": 42.1036589, "lon": 24.2982639 },
+    { "lat": 42.1034331, "lon": 24.2981894 },
+    { "lat": 42.1031567, "lon": 24.2981319 },
+    { "lat": 42.1028913, "lon": 24.2980978 },
+    { "lat": 42.1026386, "lon": 24.2980808 },
+    { "lat": 42.1023714, "lon": 24.2980882 },
+    { "lat": 42.1020905, "lon": 24.2981085 },
+    { "lat": 42.1018536, "lon": 24.2981447 },
+    { "lat": 42.1011665, "lon": 24.2983235 },
+    { "lat": 42.0998460, "lon": 24.2986215 },
+    { "lat": 42.0987308, "lon": 24.2989175 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 694546005,
+  "bounds": {
+    "minlat": 42.1833260,
+    "minlon": 24.3197666,
+    "maxlat": 42.1833494,
+    "maxlon": 24.3199304
+  },
+  "geometry": [
+    { "lat": 42.1833494, "lon": 24.3199304 },
+    { "lat": 42.1833260, "lon": 24.3197666 }
+  ],
+  "tags": {
+    "destination": "Велинград",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003169,
+  "bounds": {
+    "minlat": 42.1872527,
+    "minlon": 24.3191741,
+    "maxlat": 42.1874273,
+    "maxlon": 24.3197018
+  },
+  "geometry": [
+    { "lat": 42.1872527, "lon": 24.3197018 },
+    { "lat": 42.1873697, "lon": 24.3193546 },
+    { "lat": 42.1874273, "lon": 24.3191741 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003170,
+  "bounds": {
+    "minlat": 42.1873277,
+    "minlon": 24.3191249,
+    "maxlat": 42.1874273,
+    "maxlon": 24.3191741
+  },
+  "geometry": [
+    { "lat": 42.1873277, "lon": 24.3191249 },
+    { "lat": 42.1874273, "lon": 24.3191741 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003203,
+  "bounds": {
+    "minlat": 42.1831649,
+    "minlon": 24.3169518,
+    "maxlat": 42.1831765,
+    "maxlon": 24.3170819
+  },
+  "geometry": [
+    { "lat": 42.1831765, "lon": 24.3170819 },
+    { "lat": 42.1831649, "lon": 24.3169518 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003204,
+  "bounds": {
+    "minlat": 42.1826305,
+    "minlon": 24.3096994,
+    "maxlat": 42.1831649,
+    "maxlon": 24.3169518
+  },
+  "geometry": [
+    { "lat": 42.1831649, "lon": 24.3169518 },
+    { "lat": 42.1831076, "lon": 24.3163328 },
+    { "lat": 42.1828402, "lon": 24.3133280 },
+    { "lat": 42.1827727, "lon": 24.3127387 },
+    { "lat": 42.1827349, "lon": 24.3122983 },
+    { "lat": 42.1827105, "lon": 24.3119274 },
+    { "lat": 42.1826894, "lon": 24.3115066 },
+    { "lat": 42.1826699, "lon": 24.3110236 },
+    { "lat": 42.1826662, "lon": 24.3108409 },
+    { "lat": 42.1826305, "lon": 24.3096994 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003212,
+  "bounds": {
+    "minlat": 42.1830779,
+    "minlon": 24.3169656,
+    "maxlat": 42.1830896,
+    "maxlon": 24.3170996
+  },
+  "geometry": [
+    { "lat": 42.1830779, "lon": 24.3169656 },
+    { "lat": 42.1830896, "lon": 24.3170996 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 696003214,
+  "bounds": {
+    "minlat": 42.1830625,
+    "minlon": 24.3170996,
+    "maxlat": 42.1832105,
+    "maxlon": 24.3197533
+  },
+  "geometry": [
+    { "lat": 42.1830896, "lon": 24.3170996 },
+    { "lat": 42.1830977, "lon": 24.3171715 },
+    { "lat": 42.1832105, "lon": 24.3184900 },
+    { "lat": 42.1832067, "lon": 24.3187965 },
+    { "lat": 42.1831693, "lon": 24.3194387 },
+    { "lat": 42.1831601, "lon": 24.3194809 },
+    { "lat": 42.1831528, "lon": 24.3195090 },
+    { "lat": 42.1831203, "lon": 24.3196176 },
+    { "lat": 42.1830625, "lon": 24.3197533 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Христо Касабвелев",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 699961430,
+  "bounds": {
+    "minlat": 42.1751892,
+    "minlon": 24.3193820,
+    "maxlat": 42.1755309,
+    "maxlon": 24.3195873
+  },
+  "geometry": [
+    { "lat": 42.1755309, "lon": 24.3195873 },
+    { "lat": 42.1751892, "lon": 24.3193820 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Пещерско шосе",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 700210300,
+  "bounds": {
+    "minlat": 42.1814495,
+    "minlon": 24.4378880,
+    "maxlat": 42.1814810,
+    "maxlon": 24.4380136
+  },
+  "geometry": [
+    { "lat": 42.1814810, "lon": 24.4378880 },
+    { "lat": 42.1814495, "lon": 24.4380136 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 700210301,
+  "bounds": {
+    "minlat": 42.1814810,
+    "minlon": 24.4304153,
+    "maxlat": 42.1833252,
+    "maxlon": 24.4378880
+  },
+  "geometry": [
+    { "lat": 42.1833252, "lon": 24.4304153 },
+    { "lat": 42.1827500, "lon": 24.4327462 },
+    { "lat": 42.1821819, "lon": 24.4350481 },
+    { "lat": 42.1814971, "lon": 24.4378229 },
+    { "lat": 42.1814810, "lon": 24.4378880 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 713114417,
+  "bounds": {
+    "minlat": 42.1990993,
+    "minlon": 24.3194823,
+    "maxlat": 42.1993470,
+    "maxlon": 24.3198160
+  },
+  "geometry": [
+    { "lat": 42.1993258, "lon": 24.3197427 },
+    { "lat": 42.1993416, "lon": 24.3196979 },
+    { "lat": 42.1993470, "lon": 24.3196489 },
+    { "lat": 42.1993415, "lon": 24.3195998 },
+    { "lat": 42.1993255, "lon": 24.3195551 },
+    { "lat": 42.1993006, "lon": 24.3195186 },
+    { "lat": 42.1992686, "lon": 24.3194936 },
+    { "lat": 42.1992327, "lon": 24.3194823 },
+    { "lat": 42.1991958, "lon": 24.3194858 },
+    { "lat": 42.1991614, "lon": 24.3195039 },
+    { "lat": 42.1991323, "lon": 24.3195350 },
+    { "lat": 42.1991113, "lon": 24.3195763 },
+    { "lat": 42.1991012, "lon": 24.3196177 },
+    { "lat": 42.1990993, "lon": 24.3196612 },
+    { "lat": 42.1991057, "lon": 24.3197039 },
+    { "lat": 42.1991198, "lon": 24.3197420 },
+    { "lat": 42.1991405, "lon": 24.3197742 },
+    { "lat": 42.1991665, "lon": 24.3197983 },
+    { "lat": 42.1991962, "lon": 24.3198127 },
+    { "lat": 42.1992331, "lon": 24.3198160 },
+    { "lat": 42.1992690, "lon": 24.3198046 },
+    { "lat": 42.1993008, "lon": 24.3197795 },
+    { "lat": 42.1993258, "lon": 24.3197427 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "junction": "roundabout",
+    "lit": "yes",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 713114418,
+  "bounds": {
+    "minlat": 42.1991614,
+    "minlon": 24.3156292,
+    "maxlat": 42.2008197,
+    "maxlon": 24.3195039
+  },
+  "geometry": [
+    { "lat": 42.2008197, "lon": 24.3156292 },
+    { "lat": 42.2007195, "lon": 24.3157706 },
+    { "lat": 42.1992408, "lon": 24.3193312 },
+    { "lat": 42.1991614, "lon": 24.3195039 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "lit": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "intermediate",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 816793530,
+  "bounds": {
+    "minlat": 42.1840740,
+    "minlon": 24.4256071,
+    "maxlat": 42.1844139,
+    "maxlon": 24.4273813
+  },
+  "geometry": [
+    { "lat": 42.1843990, "lon": 24.4256071 },
+    { "lat": 42.1844139, "lon": 24.4257508 },
+    { "lat": 42.1844080, "lon": 24.4258682 },
+    { "lat": 42.1843906, "lon": 24.4259792 },
+    { "lat": 42.1841460, "lon": 24.4269969 },
+    { "lat": 42.1840740, "lon": 24.4273813 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "90",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 816793531,
+  "bounds": {
+    "minlat": 42.1845095,
+    "minlon": 24.4237985,
+    "maxlat": 42.1847119,
+    "maxlon": 24.4252056
+  },
+  "geometry": [
+    { "lat": 42.1847119, "lon": 24.4237985 },
+    { "lat": 42.1846512, "lon": 24.4241585 },
+    { "lat": 42.1846420, "lon": 24.4242485 },
+    { "lat": 42.1846393, "lon": 24.4243009 },
+    { "lat": 42.1845943, "lon": 24.4247981 },
+    { "lat": 42.1845464, "lon": 24.4250938 },
+    { "lat": 42.1845095, "lon": 24.4252056 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "30",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 816793534,
+  "bounds": {
+    "minlat": 42.1846419,
+    "minlon": 24.4237985,
+    "maxlat": 42.1847119,
+    "maxlon": 24.4252738
+  },
+  "geometry": [
+    { "lat": 42.1846445, "lon": 24.4252738 },
+    { "lat": 42.1846419, "lon": 24.4251797 },
+    { "lat": 42.1846521, "lon": 24.4249917 },
+    { "lat": 42.1846873, "lon": 24.4242891 },
+    { "lat": 42.1847119, "lon": 24.4237985 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "90",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 816793535,
+  "bounds": {
+    "minlat": 42.1840740,
+    "minlon": 24.4256656,
+    "maxlat": 42.1845703,
+    "maxlon": 24.4273813
+  },
+  "geometry": [
+    { "lat": 42.1840740, "lon": 24.4273813 },
+    { "lat": 42.1841859, "lon": 24.4270237 },
+    { "lat": 42.1842496, "lon": 24.4267695 },
+    { "lat": 42.1844178, "lon": 24.4260773 },
+    { "lat": 42.1844651, "lon": 24.4258923 },
+    { "lat": 42.1845003, "lon": 24.4257691 },
+    { "lat": 42.1845703, "lon": 24.4256656 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "30",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1112468924,
+  "bounds": {
+    "minlat": 42.1981137,
+    "minlon": 24.3219369,
+    "maxlat": 42.1981563,
+    "maxlon": 24.3220342
+  },
+  "geometry": [
+    { "lat": 42.1981563, "lon": 24.3219369 },
+    { "lat": 42.1981137, "lon": 24.3220342 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "smoothness": "intermediate",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1112468925,
+  "bounds": {
+    "minlat": 42.1982381,
+    "minlon": 24.3198127,
+    "maxlat": 42.1991962,
+    "maxlon": 24.3220210
+  },
+  "geometry": [
+    { "lat": 42.1982381, "lon": 24.3220210 },
+    { "lat": 42.1990603, "lon": 24.3200039 },
+    { "lat": 42.1991021, "lon": 24.3199230 },
+    { "lat": 42.1991438, "lon": 24.3198687 },
+    { "lat": 42.1991962, "lon": 24.3198127 }
+  ],
+  "tags": {
+    "bicycle": "use_sidepath",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601864,
+  "bounds": {
+    "minlat": 42.1873577,
+    "minlon": 24.3627458,
+    "maxlat": 42.1878569,
+    "maxlon": 24.3711625
+  },
+  "geometry": [
+    { "lat": 42.1873577, "lon": 24.3627458 },
+    { "lat": 42.1874090, "lon": 24.3635873 },
+    { "lat": 42.1874223, "lon": 24.3638261 },
+    { "lat": 42.1875499, "lon": 24.3661028 },
+    { "lat": 42.1878137, "lon": 24.3703903 },
+    { "lat": 42.1878569, "lon": 24.3711625 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601865,
+  "bounds": {
+    "minlat": 42.1869453,
+    "minlon": 24.3829847,
+    "maxlat": 42.1876871,
+    "maxlon": 24.3936275
+  },
+  "geometry": [
+    { "lat": 42.1876871, "lon": 24.3829847 },
+    { "lat": 42.1876660, "lon": 24.3832829 },
+    { "lat": 42.1874688, "lon": 24.3860742 },
+    { "lat": 42.1874333, "lon": 24.3865768 },
+    { "lat": 42.1872438, "lon": 24.3892595 },
+    { "lat": 42.1869453, "lon": 24.3936275 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601866,
+  "bounds": {
+    "minlat": 42.1865423,
+    "minlon": 24.3966462,
+    "maxlat": 42.1867484,
+    "maxlon": 24.3994168
+  },
+  "geometry": [
+    { "lat": 42.1867484, "lon": 24.3966462 },
+    { "lat": 42.1867440, "lon": 24.3967050 },
+    { "lat": 42.1865423, "lon": 24.3994168 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601867,
+  "bounds": {
+    "minlat": 42.1848914,
+    "minlon": 24.4186788,
+    "maxlat": 42.1850963,
+    "maxlon": 24.4214078
+  },
+  "geometry": [
+    { "lat": 42.1850963, "lon": 24.4186788 },
+    { "lat": 42.1848914, "lon": 24.4214078 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601868,
+  "bounds": {
+    "minlat": 42.1847119,
+    "minlon": 24.4214078,
+    "maxlat": 42.1848914,
+    "maxlon": 24.4237985
+  },
+  "geometry": [
+    { "lat": 42.1848914, "lon": 24.4214078 },
+    { "lat": 42.1847926, "lon": 24.4227230 },
+    { "lat": 42.1847368, "lon": 24.4234665 },
+    { "lat": 42.1847119, "lon": 24.4237985 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601869,
+  "bounds": {
+    "minlat": 42.1833252,
+    "minlon": 24.4288817,
+    "maxlat": 42.1837037,
+    "maxlon": 24.4304153
+  },
+  "geometry": [
+    { "lat": 42.1837037, "lon": 24.4288817 },
+    { "lat": 42.1833252, "lon": 24.4304153 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "maxspeed:backward": "70",
+    "maxspeed:forward": "BG:rural",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601870,
+  "bounds": {
+    "minlat": 42.1837037,
+    "minlon": 24.4273813,
+    "maxlat": 42.1840740,
+    "maxlon": 24.4288817
+  },
+  "geometry": [
+    { "lat": 42.1840740, "lon": 24.4273813 },
+    { "lat": 42.1840479, "lon": 24.4274872 },
+    { "lat": 42.1838750, "lon": 24.4281877 },
+    { "lat": 42.1838167, "lon": 24.4284238 },
+    { "lat": 42.1837037, "lon": 24.4288817 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "maxspeed:backward": "50",
+    "maxspeed:forward": "BG:rural",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601871,
+  "bounds": {
+    "minlat": 42.1773333,
+    "minlon": 24.4380136,
+    "maxlat": 42.1814495,
+    "maxlon": 24.4694608
+  },
+  "geometry": [
+    { "lat": 42.1814495, "lon": 24.4380136 },
+    { "lat": 42.1808829, "lon": 24.4403220 },
+    { "lat": 42.1807158, "lon": 24.4410021 },
+    { "lat": 42.1797975, "lon": 24.4447136 },
+    { "lat": 42.1793693, "lon": 24.4464568 },
+    { "lat": 42.1787968, "lon": 24.4487873 },
+    { "lat": 42.1786501, "lon": 24.4493899 },
+    { "lat": 42.1786279, "lon": 24.4494809 },
+    { "lat": 42.1786120, "lon": 24.4495566 },
+    { "lat": 42.1785467, "lon": 24.4498672 },
+    { "lat": 42.1784789, "lon": 24.4502610 },
+    { "lat": 42.1784237, "lon": 24.4506591 },
+    { "lat": 42.1783822, "lon": 24.4510823 },
+    { "lat": 42.1783214, "lon": 24.4520918 },
+    { "lat": 42.1781690, "lon": 24.4547768 },
+    { "lat": 42.1780801, "lon": 24.4563420 },
+    { "lat": 42.1778071, "lon": 24.4612661 },
+    { "lat": 42.1777303, "lon": 24.4626506 },
+    { "lat": 42.1775732, "lon": 24.4653450 },
+    { "lat": 42.1773333, "lon": 24.4694608 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1178601872,
+  "bounds": {
+    "minlat": 42.1675131,
+    "minlon": 24.4930602,
+    "maxlat": 42.1676572,
+    "maxlon": 24.4933863
+  },
+  "geometry": [
+    { "lat": 42.1676572, "lon": 24.4930602 },
+    { "lat": 42.1675131, "lon": 24.4933863 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190774763,
+  "bounds": {
+    "minlat": 42.1981916,
+    "minlon": 24.3220210,
+    "maxlat": 42.1982381,
+    "maxlon": 24.3221221
+  },
+  "geometry": [
+    { "lat": 42.1981916, "lon": 24.3221221 },
+    { "lat": 42.1982381, "lon": 24.3220210 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190786050,
+  "bounds": {
+    "minlat": 42.1897560,
+    "minlon": 24.3200803,
+    "maxlat": 42.1926182,
+    "maxlon": 24.3203175
+  },
+  "geometry": [
+    { "lat": 42.1926182, "lon": 24.3203175 },
+    { "lat": 42.1913053, "lon": 24.3202040 },
+    { "lat": 42.1900771, "lon": 24.3200925 },
+    { "lat": 42.1898152, "lon": 24.3200803 },
+    { "lat": 42.1897560, "lon": 24.3200836 }
+  ],
+  "tags": {
+    "bicycle": "use_sidepath",
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190786051,
+  "bounds": {
+    "minlat": 42.1926031,
+    "minlon": 24.3204435,
+    "maxlat": 42.1950738,
+    "maxlon": 24.3206478
+  },
+  "geometry": [
+    { "lat": 42.1926031, "lon": 24.3204437 },
+    { "lat": 42.1926482, "lon": 24.3204435 },
+    { "lat": 42.1929875, "lon": 24.3204731 },
+    { "lat": 42.1938857, "lon": 24.3205581 },
+    { "lat": 42.1939561, "lon": 24.3205634 },
+    { "lat": 42.1948627, "lon": 24.3206316 },
+    { "lat": 42.1950738, "lon": 24.3206478 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190794689,
+  "bounds": {
+    "minlat": 42.1868346,
+    "minlon": 24.3197018,
+    "maxlat": 42.1872527,
+    "maxlon": 24.3208016
+  },
+  "geometry": [
+    { "lat": 42.1868346, "lon": 24.3208016 },
+    { "lat": 42.1872527, "lon": 24.3197018 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190794690,
+  "bounds": {
+    "minlat": 42.1860166,
+    "minlon": 24.3207506,
+    "maxlat": 42.1867423,
+    "maxlon": 24.3223665
+  },
+  "geometry": [
+    { "lat": 42.1867423, "lon": 24.3207506 },
+    { "lat": 42.1863396, "lon": 24.3218212 },
+    { "lat": 42.1862106, "lon": 24.3221442 },
+    { "lat": 42.1861787, "lon": 24.3222169 },
+    { "lat": 42.1861386, "lon": 24.3222747 },
+    { "lat": 42.1860829, "lon": 24.3223324 },
+    { "lat": 42.1860166, "lon": 24.3223665 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190815957,
+  "bounds": {
+    "minlat": 42.1926182,
+    "minlon": 24.3203175,
+    "maxlat": 42.1950823,
+    "maxlon": 24.3205142
+  },
+  "geometry": [
+    { "lat": 42.1950823, "lon": 24.3205142 },
+    { "lat": 42.1948694, "lon": 24.3204975 },
+    { "lat": 42.1939688, "lon": 24.3204271 },
+    { "lat": 42.1938966, "lon": 24.3204205 },
+    { "lat": 42.1929985, "lon": 24.3203486 },
+    { "lat": 42.1926507, "lon": 24.3203185 },
+    { "lat": 42.1926182, "lon": 24.3203175 }
+  ],
+  "tags": {
+    "bicycle": "use_sidepath",
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1190815958,
+  "bounds": {
+    "minlat": 42.1950738,
+    "minlon": 24.3206478,
+    "maxlat": 42.1981137,
+    "maxlon": 24.3220342
+  },
+  "geometry": [
+    { "lat": 42.1950738, "lon": 24.3206478 },
+    { "lat": 42.1951726, "lon": 24.3206660 },
+    { "lat": 42.1952788, "lon": 24.3207094 },
+    { "lat": 42.1964251, "lon": 24.3212565 },
+    { "lat": 42.1981137, "lon": 24.3220342 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1191353413,
+  "bounds": {
+    "minlat": 42.2025713,
+    "minlon": 24.3171879,
+    "maxlat": 42.2050199,
+    "maxlon": 24.3246322
+  },
+  "geometry": [
+    { "lat": 42.2025713, "lon": 24.3171879 },
+    { "lat": 42.2027328, "lon": 24.3178129 },
+    { "lat": 42.2030561, "lon": 24.3192146 },
+    { "lat": 42.2030789, "lon": 24.3193276 },
+    { "lat": 42.2032332, "lon": 24.3199721 },
+    { "lat": 42.2032860, "lon": 24.3201741 },
+    { "lat": 42.2034212, "lon": 24.3206382 },
+    { "lat": 42.2034972, "lon": 24.3209163 },
+    { "lat": 42.2035558, "lon": 24.3211205 },
+    { "lat": 42.2036346, "lon": 24.3213723 },
+    { "lat": 42.2037360, "lon": 24.3216483 },
+    { "lat": 42.2039111, "lon": 24.3221470 },
+    { "lat": 42.2042718, "lon": 24.3230087 },
+    { "lat": 42.2046456, "lon": 24.3238283 },
+    { "lat": 42.2050199, "lon": 24.3246322 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "4",
+    "lit": "yes",
+    "name": "Стоян Ангелов",
+    "oneway": "no",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1191858098,
+  "bounds": {
+    "minlat": 42.2054896,
+    "minlon": 24.3257134,
+    "maxlat": 42.2065964,
+    "maxlon": 24.3285264
+  },
+  "geometry": [
+    { "lat": 42.2054896, "lon": 24.3257134 },
+    { "lat": 42.2060703, "lon": 24.3271541 },
+    { "lat": 42.2065964, "lon": 24.3285264 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192016571,
+  "bounds": {
+    "minlat": 42.1874273,
+    "minlon": 24.3190391,
+    "maxlat": 42.1874549,
+    "maxlon": 24.3191741
+  },
+  "geometry": [
+    { "lat": 42.1874273, "lon": 24.3191741 },
+    { "lat": 42.1874549, "lon": 24.3190391 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192016572,
+  "bounds": {
+    "minlat": 42.1874273,
+    "minlon": 24.3191741,
+    "maxlat": 42.1877457,
+    "maxlon": 24.3193263
+  },
+  "geometry": [
+    { "lat": 42.1874273, "lon": 24.3191741 },
+    { "lat": 42.1877457, "lon": 24.3193263 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192016573,
+  "bounds": {
+    "minlat": 42.1867423,
+    "minlon": 24.3191249,
+    "maxlat": 42.1873277,
+    "maxlon": 24.3207506
+  },
+  "geometry": [
+    { "lat": 42.1873277, "lon": 24.3191249 },
+    { "lat": 42.1872835, "lon": 24.3193006 },
+    { "lat": 42.1871852, "lon": 24.3196207 },
+    { "lat": 42.1867423, "lon": 24.3207506 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Любен Боянов",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192016574,
+  "bounds": {
+    "minlat": 42.1873580,
+    "minlon": 24.3189830,
+    "maxlat": 42.1874549,
+    "maxlon": 24.3190391
+  },
+  "geometry": [
+    { "lat": 42.1874549, "lon": 24.3190391 },
+    { "lat": 42.1873580, "lon": 24.3189830 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192016575,
+  "bounds": {
+    "minlat": 42.1874549,
+    "minlon": 24.3190391,
+    "maxlat": 42.1877639,
+    "maxlon": 24.3192042
+  },
+  "geometry": [
+    { "lat": 42.1877639, "lon": 24.3192042 },
+    { "lat": 42.1874549, "lon": 24.3190391 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192033714,
+  "bounds": {
+    "minlat": 42.1892090,
+    "minlon": 24.3199036,
+    "maxlat": 42.1897560,
+    "maxlon": 24.3200836
+  },
+  "geometry": [
+    { "lat": 42.1897560, "lon": 24.3200836 },
+    { "lat": 42.1896147, "lon": 24.3200647 },
+    { "lat": 42.1895326, "lon": 24.3200428 },
+    { "lat": 42.1892457, "lon": 24.3199211 },
+    { "lat": 42.1892090, "lon": 24.3199036 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1192033715,
+  "bounds": {
+    "minlat": 42.1897426,
+    "minlon": 24.3202205,
+    "maxlat": 42.1926031,
+    "maxlon": 24.3204437
+  },
+  "geometry": [
+    { "lat": 42.1897426, "lon": 24.3202227 },
+    { "lat": 42.1898052, "lon": 24.3202205 },
+    { "lat": 42.1913007, "lon": 24.3203335 },
+    { "lat": 42.1926031, "lon": 24.3204437 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "бул. Христо Ботев",
+    "oneway": "yes",
+    "ref": "37",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1199464052,
+  "bounds": {
+    "minlat": 42.1804930,
+    "minlon": 24.3408956,
+    "maxlat": 42.1805244,
+    "maxlon": 24.3410118
+  },
+  "geometry": [
+    { "lat": 42.1805244, "lon": 24.3408956 },
+    { "lat": 42.1804930, "lon": 24.3410118 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1199464053,
+  "bounds": {
+    "minlat": 42.1803595,
+    "minlon": 24.3415400,
+    "maxlat": 42.1803811,
+    "maxlon": 24.3416559
+  },
+  "geometry": [
+    { "lat": 42.1803811, "lon": 24.3415400 },
+    { "lat": 42.1803595, "lon": 24.3416559 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1199464054,
+  "bounds": {
+    "minlat": 42.1803811,
+    "minlon": 24.3410118,
+    "maxlat": 42.1804930,
+    "maxlon": 24.3415400
+  },
+  "geometry": [
+    { "lat": 42.1804930, "lon": 24.3410118 },
+    { "lat": 42.1804685, "lon": 24.3411228 },
+    { "lat": 42.1804235, "lon": 24.3413270 },
+    { "lat": 42.1803811, "lon": 24.3415400 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1199464056,
+  "bounds": {
+    "minlat": 42.1806265,
+    "minlon": 24.3362435,
+    "maxlat": 42.1819390,
+    "maxlon": 24.3405080
+  },
+  "geometry": [
+    { "lat": 42.1819390, "lon": 24.3362435 },
+    { "lat": 42.1806265, "lon": 24.3405080 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "cycleway": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "sidewalk:left": "separate",
+    "sidewalk:right": "yes",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1199464057,
+  "bounds": {
+    "minlat": 42.1805244,
+    "minlon": 24.3405080,
+    "maxlat": 42.1806265,
+    "maxlon": 24.3408956
+  },
+  "geometry": [
+    { "lat": 42.1806265, "lon": 24.3405080 },
+    { "lat": 42.1805244, "lon": 24.3408956 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1214767125,
+  "bounds": {
+    "minlat": 42.2008197,
+    "minlon": 24.3149437,
+    "maxlat": 42.2010985,
+    "maxlon": 24.3156292
+  },
+  "geometry": [
+    { "lat": 42.2010985, "lon": 24.3149437 },
+    { "lat": 42.2010268, "lon": 24.3151199 },
+    { "lat": 42.2008197, "lon": 24.3156292 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "4",
+    "lit": "yes",
+    "name": "бул. Александър Стамболийски",
+    "oneway": "no",
+    "ref": "37",
+    "smoothness": "intermediate",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1214831938,
+  "bounds": {
+    "minlat": 42.2010268,
+    "minlon": 24.3151199,
+    "maxlat": 42.2014115,
+    "maxlon": 24.3154187
+  },
+  "geometry": [
+    { "lat": 42.2010268, "lon": 24.3151199 },
+    { "lat": 42.2010990, "lon": 24.3151826 },
+    { "lat": 42.2012004, "lon": 24.3152562 },
+    { "lat": 42.2014115, "lon": 24.3154187 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1214831939,
+  "bounds": {
+    "minlat": 42.2010985,
+    "minlon": 24.3149437,
+    "maxlat": 42.2014115,
+    "maxlon": 24.3154187
+  },
+  "geometry": [
+    { "lat": 42.2014115, "lon": 24.3154187 },
+    { "lat": 42.2012835, "lon": 24.3151544 },
+    { "lat": 42.2011926, "lon": 24.3150193 },
+    { "lat": 42.2010985, "lon": 24.3149437 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1214831940,
+  "bounds": {
+    "minlat": 42.2050199,
+    "minlon": 24.3246322,
+    "maxlat": 42.2055440,
+    "maxlon": 24.3256643
+  },
+  "geometry": [
+    { "lat": 42.2055440, "lon": 24.3256643 },
+    { "lat": 42.2051207, "lon": 24.3247088 },
+    { "lat": 42.2050199, "lon": 24.3246322 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37"
+  }
+},
+{
+  "type": "way",
+  "id": 1214831941,
+  "bounds": {
+    "minlat": 42.2050199,
+    "minlon": 24.3246322,
+    "maxlat": 42.2054896,
+    "maxlon": 24.3257134
+  },
+  "geometry": [
+    { "lat": 42.2050199, "lon": 24.3246322 },
+    { "lat": 42.2050564, "lon": 24.3247642 },
+    { "lat": 42.2054896, "lon": 24.3257134 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37"
+  }
+},
+{
+  "type": "way",
+  "id": 1242485619,
+  "bounds": {
+    "minlat": 42.0827886,
+    "minlon": 24.3064482,
+    "maxlat": 42.0832708,
+    "maxlon": 24.3066984
+  },
+  "geometry": [
+    { "lat": 42.0832708, "lon": 24.3064482 },
+    { "lat": 42.0827886, "lon": 24.3066984 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1242485620,
+  "bounds": {
+    "minlat": 42.0802830,
+    "minlon": 24.3068440,
+    "maxlat": 42.0824991,
+    "maxlon": 24.3077794
+  },
+  "geometry": [
+    { "lat": 42.0824991, "lon": 24.3068440 },
+    { "lat": 42.0813884, "lon": 24.3073261 },
+    { "lat": 42.0812779, "lon": 24.3073760 },
+    { "lat": 42.0811625, "lon": 24.3074200 },
+    { "lat": 42.0806423, "lon": 24.3076182 },
+    { "lat": 42.0802830, "lon": 24.3077794 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1242485621,
+  "bounds": {
+    "minlat": 42.0832708,
+    "minlon": 24.3049080,
+    "maxlat": 42.0849226,
+    "maxlon": 24.3064482
+  },
+  "geometry": [
+    { "lat": 42.0849226, "lon": 24.3049080 },
+    { "lat": 42.0846732, "lon": 24.3050445 },
+    { "lat": 42.0844053, "lon": 24.3052540 },
+    { "lat": 42.0838295, "lon": 24.3058935 },
+    { "lat": 42.0834157, "lon": 24.3063498 },
+    { "lat": 42.0832708, "lon": 24.3064482 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1242485622,
+  "bounds": {
+    "minlat": 42.0797756,
+    "minlon": 24.3077794,
+    "maxlat": 42.0802830,
+    "maxlon": 24.3081031
+  },
+  "geometry": [
+    { "lat": 42.0802830, "lon": 24.3077794 },
+    { "lat": 42.0800156, "lon": 24.3079296 },
+    { "lat": 42.0799404, "lon": 24.3079762 },
+    { "lat": 42.0798617, "lon": 24.3080251 },
+    { "lat": 42.0797756, "lon": 24.3081031 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1242485623,
+  "bounds": {
+    "minlat": 42.0824991,
+    "minlon": 24.3066984,
+    "maxlat": 42.0827886,
+    "maxlon": 24.3068440
+  },
+  "geometry": [
+    { "lat": 42.0827886, "lon": 24.3066984 },
+    { "lat": 42.0826358, "lon": 24.3067739 },
+    { "lat": 42.0825731, "lon": 24.3068061 },
+    { "lat": 42.0825342, "lon": 24.3068260 },
+    { "lat": 42.0824991, "lon": 24.3068440 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1273123340,
+  "bounds": {
+    "minlat": 42.1763664,
+    "minlon": 24.3196109,
+    "maxlat": 42.1815182,
+    "maxlon": 24.3201320
+  },
+  "geometry": [
+    { "lat": 42.1815182, "lon": 24.3196109 },
+    { "lat": 42.1808919, "lon": 24.3196743 },
+    { "lat": 42.1808064, "lon": 24.3196829 },
+    { "lat": 42.1794040, "lon": 24.3198248 },
+    { "lat": 42.1774571, "lon": 24.3200218 },
+    { "lat": 42.1774162, "lon": 24.3200259 },
+    { "lat": 42.1763664, "lon": 24.3201320 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1273123341,
+  "bounds": {
+    "minlat": 42.1815182,
+    "minlon": 24.3195665,
+    "maxlat": 42.1823251,
+    "maxlon": 24.3196461
+  },
+  "geometry": [
+    { "lat": 42.1823251, "lon": 24.3196461 },
+    { "lat": 42.1821428, "lon": 24.3195903 },
+    { "lat": 42.1819549, "lon": 24.3195665 },
+    { "lat": 42.1815182, "lon": 24.3196109 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1273123342,
+  "bounds": {
+    "minlat": 42.1823251,
+    "minlon": 24.3196461,
+    "maxlat": 42.1824603,
+    "maxlon": 24.3197018
+  },
+  "geometry": [
+    { "lat": 42.1824603, "lon": 24.3197018 },
+    { "lat": 42.1823251, "lon": 24.3196461 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "int_name": "Tsaritsa Yoanna",
+    "lanes": "4",
+    "name": "Царица Йоанна",
+    "name:en": "Tsaritsa Yoanna",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1288762024,
+  "bounds": {
+    "minlat": 42.2067331,
+    "minlon": 24.3282892,
+    "maxlat": 42.2069844,
+    "maxlon": 24.3285625
+  },
+  "geometry": [
+    { "lat": 42.2069844, "lon": 24.3282892 },
+    { "lat": 42.2067331, "lon": 24.3285625 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "maxspeed": "60",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1288762025,
+  "bounds": {
+    "minlat": 42.2066068,
+    "minlon": 24.3282687,
+    "maxlat": 42.2066852,
+    "maxlon": 24.3284510
+  },
+  "geometry": [
+    { "lat": 42.2066852, "lon": 24.3284510 },
+    { "lat": 42.2066068, "lon": 24.3282687 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1333547190,
+  "bounds": {
+    "minlat": 42.2065964,
+    "minlon": 24.3285264,
+    "maxlat": 42.2066802,
+    "maxlon": 24.3287562
+  },
+  "geometry": [
+    { "lat": 42.2065964, "lon": 24.3285264 },
+    { "lat": 42.2066376, "lon": 24.3286340 },
+    { "lat": 42.2066802, "lon": 24.3287562 }
+  ],
+  "tags": {
+    "foot": "no",
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes",
+    "ref": "37"
+  }
+},
+{
+  "type": "way",
+  "id": 1333547191,
+  "bounds": {
+    "minlat": 42.2066852,
+    "minlon": 24.3284510,
+    "maxlat": 42.2067331,
+    "maxlon": 24.3285625
+  },
+  "geometry": [
+    { "lat": 42.2067331, "lon": 24.3285625 },
+    { "lat": 42.2066852, "lon": 24.3284510 }
+  ],
+  "tags": {
+    "foot": "no",
+    "highway": "secondary",
+    "name": "Стоян Ангелов",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1511636498,
+  "bounds": {
+    "minlat": 42.1859106,
+    "minlon": 24.3514768,
+    "maxlat": 42.1865780,
+    "maxlon": 24.3517083
+  },
+  "geometry": [
+    { "lat": 42.1865780, "lon": 24.3517083 },
+    { "lat": 42.1864506, "lon": 24.3516954 },
+    { "lat": 42.1863809, "lon": 24.3516850 },
+    { "lat": 42.1863019, "lon": 24.3516681 },
+    { "lat": 42.1862196, "lon": 24.3516394 },
+    { "lat": 42.1861141, "lon": 24.3515900 },
+    { "lat": 42.1859106, "lon": 24.3514768 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1512530733,
+  "bounds": {
+    "minlat": 42.1451942,
+    "minlon": 24.3036732,
+    "maxlat": 42.1513978,
+    "maxlon": 24.3085171
+  },
+  "geometry": [
+    { "lat": 42.1513978, "lon": 24.3085171 },
+    { "lat": 42.1473939, "lon": 24.3053815 },
+    { "lat": 42.1451942, "lon": 24.3036732 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1545136513,
+  "bounds": {
+    "minlat": 42.0777396,
+    "minlon": 24.3081731,
+    "maxlat": 42.0779563,
+    "maxlon": 24.3082587
+  },
+  "geometry": [
+    { "lat": 42.0779563, "lon": 24.3081731 },
+    { "lat": 42.0777396, "lon": 24.3082587 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lanes": "2",
+    "level": "1",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1545136514,
+  "bounds": {
+    "minlat": 42.0779563,
+    "minlon": 24.3081031,
+    "maxlat": 42.0797756,
+    "maxlon": 24.3082614
+  },
+  "geometry": [
+    { "lat": 42.0797756, "lon": 24.3081031 },
+    { "lat": 42.0793217, "lon": 24.3082614 },
+    { "lat": 42.0786488, "lon": 24.3082255 },
+    { "lat": 42.0784252, "lon": 24.3081461 },
+    { "lat": 42.0782823, "lon": 24.3081064 },
+    { "lat": 42.0781278, "lon": 24.3081053 },
+    { "lat": 42.0779563, "lon": 24.3081731 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1545136829,
+  "bounds": {
+    "minlat": 42.1545330,
+    "minlon": 24.3108576,
+    "maxlat": 42.1550288,
+    "maxlon": 24.3111912
+  },
+  "geometry": [
+    { "lat": 42.1550288, "lon": 24.3111912 },
+    { "lat": 42.1545330, "lon": 24.3108576 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1545136830,
+  "bounds": {
+    "minlat": 42.1550288,
+    "minlon": 24.3111912,
+    "maxlat": 42.1555435,
+    "maxlon": 24.3114849
+  },
+  "geometry": [
+    { "lat": 42.1555435, "lon": 24.3114849 },
+    { "lat": 42.1550288, "lon": 24.3111912 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:forward": "2",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1545136831,
+  "bounds": {
+    "minlat": 42.1515638,
+    "minlon": 24.3086532,
+    "maxlat": 42.1545330,
+    "maxlon": 24.3108576
+  },
+  "geometry": [
+    { "lat": 42.1545330, "lon": 24.3108576 },
+    { "lat": 42.1539024, "lon": 24.3104333 },
+    { "lat": 42.1533548, "lon": 24.3100851 },
+    { "lat": 42.1532446, "lon": 24.3100011 },
+    { "lat": 42.1531225, "lon": 24.3099081 },
+    { "lat": 42.1528251, "lon": 24.3096815 },
+    { "lat": 42.1526257, "lon": 24.3095295 },
+    { "lat": 42.1521701, "lon": 24.3091701 },
+    { "lat": 42.1520018, "lon": 24.3090328 },
+    { "lat": 42.1519325, "lon": 24.3089766 },
+    { "lat": 42.1516631, "lon": 24.3087251 },
+    { "lat": 42.1515638, "lon": 24.3086532 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "name": "Пещерско шосе",
+    "ref": "37",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739175,
+  "bounds": {
+    "minlat": 42.1671637,
+    "minlon": 24.4941806,
+    "maxlat": 42.1672324,
+    "maxlon": 24.4945065
+  },
+  "geometry": [
+    { "lat": 42.1672324, "lon": 24.4941806 },
+    { "lat": 42.1671637, "lon": 24.4945065 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739176,
+  "bounds": {
+    "minlat": 42.1674056,
+    "minlon": 24.4933863,
+    "maxlat": 42.1675131,
+    "maxlon": 24.4936300
+  },
+  "geometry": [
+    { "lat": 42.1675131, "lon": 24.4933863 },
+    { "lat": 42.1674056, "lon": 24.4936300 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739177,
+  "bounds": {
+    "minlat": 42.1672324,
+    "minlon": 24.4936300,
+    "maxlat": 42.1674056,
+    "maxlon": 24.4941806
+  },
+  "geometry": [
+    { "lat": 42.1674056, "lon": 24.4936300 },
+    { "lat": 42.1673077, "lon": 24.4938966 },
+    { "lat": 42.1672324, "lon": 24.4941806 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt",
+    "turn:lanes:backward": "left|through"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739179,
+  "bounds": {
+    "minlat": 42.1670191,
+    "minlon": 24.4945065,
+    "maxlat": 42.1671637,
+    "maxlon": 24.4955227
+  },
+  "geometry": [
+    { "lat": 42.1671637, "lon": 24.4945065 },
+    { "lat": 42.1671058, "lon": 24.4948909 },
+    { "lat": 42.1670191, "lon": 24.4955227 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "ref": "8",
+    "smoothness": "good",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739455,
+  "bounds": {
+    "minlat": 42.1676572,
+    "minlon": 24.4749305,
+    "maxlat": 42.1759012,
+    "maxlon": 24.4930602
+  },
+  "geometry": [
+    { "lat": 42.1759012, "lon": 24.4749305 },
+    { "lat": 42.1756993, "lon": 24.4753767 },
+    { "lat": 42.1726210, "lon": 24.4821420 },
+    { "lat": 42.1724441, "lon": 24.4825307 },
+    { "lat": 42.1715483, "lon": 24.4844994 },
+    { "lat": 42.1698724, "lon": 24.4881872 },
+    { "lat": 42.1694701, "lon": 24.4890725 },
+    { "lat": 42.1679443, "lon": 24.4924190 },
+    { "lat": 42.1676572, "lon": 24.4930602 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739456,
+  "bounds": {
+    "minlat": 42.1772794,
+    "minlon": 24.4694608,
+    "maxlat": 42.1773333,
+    "maxlon": 24.4703728
+  },
+  "geometry": [
+    { "lat": 42.1773333, "lon": 24.4694608 },
+    { "lat": 42.1772850, "lon": 24.4702895 },
+    { "lat": 42.1772794, "lon": 24.4703728 }
+  ],
+  "tags": {
+    "hazard": "curve",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556739457,
+  "bounds": {
+    "minlat": 42.1759012,
+    "minlon": 24.4703728,
+    "maxlat": 42.1772794,
+    "maxlon": 24.4749305
+  },
+  "geometry": [
+    { "lat": 42.1772794, "lon": 24.4703728 },
+    { "lat": 42.1772439, "lon": 24.4708968 },
+    { "lat": 42.1771995, "lon": 24.4714035 },
+    { "lat": 42.1771331, "lon": 24.4718394 },
+    { "lat": 42.1770389, "lon": 24.4722376 },
+    { "lat": 42.1769102, "lon": 24.4726471 },
+    { "lat": 42.1767457, "lon": 24.4730642 },
+    { "lat": 42.1759012, "lon": 24.4749305 }
+  ],
+  "tags": {
+    "hazard": "curve",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "90",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "good",
+    "source:maxspeed": "BG:rural",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556745261,
+  "bounds": {
+    "minlat": 42.1878569,
+    "minlon": 24.3711625,
+    "maxlat": 42.1879352,
+    "maxlon": 24.3726975
+  },
+  "geometry": [
+    { "lat": 42.1878569, "lon": 24.3711625 },
+    { "lat": 42.1879024, "lon": 24.3720500 },
+    { "lat": 42.1879133, "lon": 24.3722621 },
+    { "lat": 42.1879352, "lon": 24.3726975 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556745262,
+  "bounds": {
+    "minlat": 42.1879579,
+    "minlon": 24.3732217,
+    "maxlat": 42.1879877,
+    "maxlon": 24.3737628
+  },
+  "geometry": [
+    { "lat": 42.1879579, "lon": 24.3732217 },
+    { "lat": 42.1879877, "lon": 24.3737628 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt",
+    "turn:lanes:backward": "through|right"
+  }
+},
+{
+  "type": "way",
+  "id": 1556745263,
+  "bounds": {
+    "minlat": 42.1879877,
+    "minlon": 24.3737628,
+    "maxlat": 42.1881243,
+    "maxlon": 24.3777936
+  },
+  "geometry": [
+    { "lat": 42.1879877, "lon": 24.3737628 },
+    { "lat": 42.1880125, "lon": 24.3742119 },
+    { "lat": 42.1881200, "lon": 24.3761608 },
+    { "lat": 42.1881243, "lon": 24.3768021 },
+    { "lat": 42.1880516, "lon": 24.3777936 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556745264,
+  "bounds": {
+    "minlat": 42.1879274,
+    "minlon": 24.3777936,
+    "maxlat": 42.1880516,
+    "maxlon": 24.3795543
+  },
+  "geometry": [
+    { "lat": 42.1880516, "lon": 24.3777936 },
+    { "lat": 42.1880216, "lon": 24.3782027 },
+    { "lat": 42.1879274, "lon": 24.3795543 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "overtaking": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556745265,
+  "bounds": {
+    "minlat": 42.1879352,
+    "minlon": 24.3726975,
+    "maxlat": 42.1879586,
+    "maxlon": 24.3732217
+  },
+  "geometry": [
+    { "lat": 42.1879352, "lon": 24.3726975 },
+    { "lat": 42.1879586, "lon": 24.3731613 },
+    { "lat": 42.1879579, "lon": 24.3732217 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lane_markings": "yes",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:forward": "2",
+    "maxspeed": "60",
+    "overtaking": "no",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt",
+    "turn:lanes:forward": "left|through"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758056,
+  "bounds": {
+    "minlat": 42.1823315,
+    "minlon": 24.3349317,
+    "maxlat": 42.1823983,
+    "maxlon": 24.3351490
+  },
+  "geometry": [
+    { "lat": 42.1823315, "lon": 24.3351490 },
+    { "lat": 42.1823588, "lon": 24.3350601 },
+    { "lat": 42.1823983, "lon": 24.3349317 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758058,
+  "bounds": {
+    "minlat": 42.1843398,
+    "minlon": 24.3229482,
+    "maxlat": 42.1860126,
+    "maxlon": 24.3284357
+  },
+  "geometry": [
+    { "lat": 42.1843398, "lon": 24.3284357 },
+    { "lat": 42.1846716, "lon": 24.3264343 },
+    { "lat": 42.1848102, "lon": 24.3255625 },
+    { "lat": 42.1848920, "lon": 24.3251658 },
+    { "lat": 42.1850110, "lon": 24.3247829 },
+    { "lat": 42.1851318, "lon": 24.3244597 },
+    { "lat": 42.1852358, "lon": 24.3242180 },
+    { "lat": 42.1854259, "lon": 24.3238514 },
+    { "lat": 42.1858862, "lon": 24.3230850 },
+    { "lat": 42.1859372, "lon": 24.3230174 },
+    { "lat": 42.1860126, "lon": 24.3229482 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758059,
+  "bounds": {
+    "minlat": 42.1822442,
+    "minlon": 24.3351490,
+    "maxlat": 42.1823315,
+    "maxlon": 24.3354175
+  },
+  "geometry": [
+    { "lat": 42.1822442, "lon": 24.3354175 },
+    { "lat": 42.1822983, "lon": 24.3352512 },
+    { "lat": 42.1823315, "lon": 24.3351490 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt",
+    "turn:lanes": "left;through|through"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758061,
+  "bounds": {
+    "minlat": 42.1819390,
+    "minlon": 24.3350956,
+    "maxlat": 42.1822415,
+    "maxlon": 24.3362435
+  },
+  "geometry": [
+    { "lat": 42.1822415, "lon": 24.3350956 },
+    { "lat": 42.1820029, "lon": 24.3358931 },
+    { "lat": 42.1819390, "lon": 24.3362435 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758062,
+  "bounds": {
+    "minlat": 42.1823983,
+    "minlon": 24.3300017,
+    "maxlat": 42.1839280,
+    "maxlon": 24.3349317
+  },
+  "geometry": [
+    { "lat": 42.1823983, "lon": 24.3349317 },
+    { "lat": 42.1834644, "lon": 24.3314656 },
+    { "lat": 42.1839280, "lon": 24.3300017 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758063,
+  "bounds": {
+    "minlat": 42.1839280,
+    "minlon": 24.3293005,
+    "maxlat": 42.1841352,
+    "maxlon": 24.3300017
+  },
+  "geometry": [
+    { "lat": 42.1839280, "lon": 24.3300017 },
+    { "lat": 42.1841352, "lon": 24.3293005 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758064,
+  "bounds": {
+    "minlat": 42.1841352,
+    "minlon": 24.3287659,
+    "maxlat": 42.1842766,
+    "maxlon": 24.3293005
+  },
+  "geometry": [
+    { "lat": 42.1841352, "lon": 24.3293005 },
+    { "lat": 42.1842766, "lon": 24.3287659 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "20",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556758065,
+  "bounds": {
+    "minlat": 42.1842766,
+    "minlon": 24.3284357,
+    "maxlat": 42.1843398,
+    "maxlon": 24.3287659
+  },
+  "geometry": [
+    { "lat": 42.1842766, "lon": 24.3287659 },
+    { "lat": 42.1843316, "lon": 24.3284849 },
+    { "lat": 42.1843398, "lon": 24.3284357 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "20",
+    "name": "бул. Стефан Стамболов",
+    "oneway": "yes",
+    "ref": "8",
+    "smoothness": "excellent",
+    "source": "Bing calibrated by GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556772049,
+  "bounds": {
+    "minlat": 42.1837291,
+    "minlon": 24.2943991,
+    "maxlat": 42.1840799,
+    "maxlon": 24.2966552
+  },
+  "geometry": [
+    { "lat": 42.1840799, "lon": 24.2943991 },
+    { "lat": 42.1840629, "lon": 24.2944975 },
+    { "lat": 42.1840514, "lon": 24.2945639 },
+    { "lat": 42.1837951, "lon": 24.2962271 },
+    { "lat": 42.1837339, "lon": 24.2966239 },
+    { "lat": 42.1837291, "lon": 24.2966552 }
+  ],
+  "tags": {
+    "cycleway:both": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "90",
+    "ref": "8",
+    "sidewalk:both": "no",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1556772050,
+  "bounds": {
+    "minlat": 42.1841148,
+    "minlon": 24.2783026,
+    "maxlat": 42.1864442,
+    "maxlon": 24.2941606
+  },
+  "geometry": [
+    { "lat": 42.1864442, "lon": 24.2783026 },
+    { "lat": 42.1853847, "lon": 24.2854724 },
+    { "lat": 42.1851274, "lon": 24.2872105 },
+    { "lat": 42.1850703, "lon": 24.2875814 },
+    { "lat": 42.1847291, "lon": 24.2900188 },
+    { "lat": 42.1846512, "lon": 24.2905443 },
+    { "lat": 42.1842565, "lon": 24.2932056 },
+    { "lat": 42.1841608, "lon": 24.2938502 },
+    { "lat": 42.1841287, "lon": 24.2940667 },
+    { "lat": 42.1841148, "lon": 24.2941606 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "90",
+    "ref": "8",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381020,
+  "lat": 42.2186040,
+  "lon": 24.4058634,
+  "tags": {
+    "direction": "forward",
+    "distance": "99",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381021,
+  "lat": 42.2187033,
+  "lon": 24.4059122,
+  "tags": {
+    "direction": "forward",
+    "distance": "99",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381022,
+  "lat": 42.2152078,
+  "lon": 24.4170783,
+  "tags": {
+    "direction": "forward",
+    "distance": "100",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381023,
+  "lat": 42.2153140,
+  "lon": 24.4171119,
+  "tags": {
+    "direction": "forward",
+    "distance": "100",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381028,
+  "lat": 42.2126665,
+  "lon": 24.4286993,
+  "tags": {
+    "direction": "forward",
+    "distance": "101",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381029,
+  "lat": 42.2127812,
+  "lon": 24.4287241,
+  "tags": {
+    "direction": "forward",
+    "distance": "101",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381034,
+  "lat": 42.2109347,
+  "lon": 24.4405683,
+  "tags": {
+    "direction": "forward",
+    "distance": "102",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381035,
+  "lat": 42.2110447,
+  "lon": 24.4405825,
+  "tags": {
+    "direction": "forward",
+    "distance": "102",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381036,
+  "lat": 42.2095443,
+  "lon": 24.4524685,
+  "tags": {
+    "direction": "forward",
+    "distance": "103",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381037,
+  "lat": 42.2096543,
+  "lon": 24.4524845,
+  "tags": {
+    "direction": "forward",
+    "distance": "103",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381043,
+  "lat": 42.2067280,
+  "lon": 24.4764541,
+  "tags": {
+    "direction": "forward",
+    "distance": "105",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381044,
+  "lat": 42.2068414,
+  "lon": 24.4764765,
+  "tags": {
+    "direction": "forward",
+    "distance": "105",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381046,
+  "lat": 42.2054735,
+  "lon": 24.4884540,
+  "tags": {
+    "direction": "forward",
+    "distance": "106",
+    "highway": "milestone",
+    "mapillary": "512976860067984",
+    "note": "estimated position from Mapillary photo and billboard on the right, and according to Road Agency data"
+  }
+},
+{
+  "type": "node",
+  "id": 12110381047,
+  "lat": 42.2055863,
+  "lon": 24.4884768,
+  "tags": {
+    "direction": "forward",
+    "distance": "106",
+    "highway": "milestone",
+    "mapillary": "512976860067984",
+    "note": "estimated position from Mapillary photo and billboard on the right, and according to Road Agency data"
+  }
+},
+{
+  "type": "node",
+  "id": 12110382631,
+  "lat": 42.2081312,
+  "lon": 24.4645034,
+  "tags": {
+    "direction": "forward",
+    "distance": "104",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110382632,
+  "lat": 42.2082444,
+  "lon": 24.4645166,
+  "tags": {
+    "direction": "forward",
+    "distance": "104",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110643543,
+  "lat": 42.2050135,
+  "lon": 24.5005470,
+  "tags": {
+    "direction": "forward",
+    "distance": "107",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110643544,
+  "lat": 42.2051298,
+  "lon": 24.5005462,
+  "tags": {
+    "direction": "forward",
+    "distance": "107",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110643545,
+  "lat": 42.2049624,
+  "lon": 24.5126495,
+  "tags": {
+    "direction": "forward",
+    "distance": "108",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 12110643546,
+  "lat": 42.2050794,
+  "lon": 24.5126462,
+  "tags": {
+    "direction": "forward",
+    "distance": "108",
+    "highway": "milestone"
+  }
+},
+{
+  "type": "node",
+  "id": 14159285390,
+  "lat": 42.1855152,
+  "lon": 24.4130990,
+  "tags": {
+    "direction": "both",
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 287624960,
+  "lat": 42.1865985,
+  "lon": 24.3576707,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil",
+    "operator": "Лукойл България ЕООД",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 1856202112,
+  "lat": 42.1877630,
+  "lon": 24.3618459,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "fuel:adblue": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "fuel:octane_98": "yes",
+    "name": "Shell",
+    "phone": "+359 88 481 6049",
+    "website": "https://find.shell.com/bg/fuel/12304255-1037-shell-pazardjik-iztok"
+  }
+},
+{
+  "type": "node",
+  "id": 1858918567,
+  "lat": 42.1863717,
+  "lon": 24.3510594,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "OMV",
+    "brand:wikidata": "Q168238",
+    "name": "OMV",
+    "opening_hours": "24/7",
+    "operator": "OMV",
+    "phone": "+359 2 93298116",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 2861312786,
+  "lat": 42.1017829,
+  "lon": 24.5093538,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 3155878692,
+  "lat": 42.1824196,
+  "lon": 24.3133754,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 4438984918,
+  "lat": 42.1055568,
+  "lon": 24.4892119,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "Тин Груп Ойл"
+  }
+},
+{
+  "type": "node",
+  "id": 7317901082,
+  "lat": 42.1880657,
+  "lon": 24.3521508,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "name": "ЕК"
+  }
+},
+{
+  "type": "node",
+  "id": 9909326824,
+  "lat": 42.1847008,
+  "lon": 24.4261533,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Fast Oil",
+    "payment:cash": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9909330484,
+  "lat": 42.1827193,
+  "lon": 24.3191975,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "EKO",
+    "brand:wikidata": "Q111603199",
+    "name": "EKO",
+    "name:bg": "ЕКО",
+    "operator": "Eko"
+  }
+},
+{
+  "type": "node",
+  "id": 10045076189,
+  "lat": 42.2081992,
+  "lon": 24.3276584,
+  "tags": {
+    "addr:city": "Пазарджик",
+    "addr:housenumber": "142",
+    "addr:postcode": "4400",
+    "addr:street": "Георги Бенковски",
+    "amenity": "fuel",
+    "brand": "Круиз",
+    "brand:wikidata": "Q113433516",
+    "name": "Круиз"
+  }
+},
+{
+  "type": "node",
+  "id": 11217775122,
+  "lat": 42.2010382,
+  "lon": 24.3412419,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Rompetrol",
+    "brand:wikidata": "Q1788862",
+    "name": "Rompetrol",
+    "name:bg": "Ромпетрол"
+  }
+},
+{
+  "type": "node",
+  "id": 11254832158,
+  "lat": 42.2016422,
+  "lon": 24.3163498,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "name": "Петрол",
+    "name:en": "Petrol",
+    "opening_hours": "24/7",
+    "phone": "+359 88 955 0515"
+  }
+},
+{
+  "type": "node",
+  "id": 11254832174,
+  "lat": 42.2011392,
+  "lon": 24.3156826,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:lpg": "yes",
+    "self_service": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 11937050793,
+  "lat": 42.0629601,
+  "lon": 24.4222562,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 11937072525,
+  "lat": 42.0693433,
+  "lon": 24.3999834,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Light",
+    "compressed_air": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Бензиностанция Light",
+    "opening_hours": "Mo-Su 06:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12169801316,
+  "lat": 42.1838313,
+  "lon": 24.3201604,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Рачев",
+    "check_date": "2026-09-06",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 13665217801,
+  "lat": 42.1908239,
+  "lon": 24.3246451,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "way",
+  "id": 131823181,
+  "center": {
+    "lat": 42.1521946,
+    "lon": 24.3095661
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "yes",
+    "layer": "3"
+  }
+},
+{
+  "type": "way",
+  "id": 160492019,
+  "center": {
+    "lat": 42.1860156,
+    "lon": 24.3218694
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "check_date": "2026-09-06",
+    "fuel:HGV_diesel": "yes",
+    "fuel:adblue": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Shell",
+    "opening_hours": "24/7",
+    "phone": "+359 89 443 0543",
+    "website": "https://find.shell.com/bg/fuel/10032152-3029-pazarjik-hebros"
+  }
+},
+{
+  "type": "way",
+  "id": 161181454,
+  "center": {
+    "lat": 42.1853492,
+    "lon": 24.3236348
+  },
+  "tags": {
+    "amenity": "fuel",
+    "fuel:cng": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 162442153,
+  "center": {
+    "lat": 42.1825386,
+    "lon": 24.3355451
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Петрол",
+    "brand:bg": "Петрол",
+    "brand:en": "Petrol",
+    "brand:wikidata": "Q24315",
+    "building": "yes",
+    "fuel:diesel": "yes",
+    "fuel:gas": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes",
+    "name": "Петрол",
+    "name:bg": "Петрол",
+    "name:en": "Petrol",
+    "operator": "Петрол АД"
+  }
+},
+{
+  "type": "way",
+  "id": 163366309,
+  "center": {
+    "lat": 42.1836292,
+    "lon": 24.3192565
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Лукойл",
+    "brand:bg": "Лукойл",
+    "brand:en": "Lukoil",
+    "brand:wikidata": "Q329347",
+    "int_name": "Lukoil",
+    "name": "Лукойл",
+    "name:bg": "Лукойл",
+    "name:en": "Lukoil",
+    "ref": "B 118",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 183178245,
+  "center": {
+    "lat": 42.2040566,
+    "lon": 24.3217844
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "EKO",
+    "brand:wikidata": "Q111603199",
+    "building": "yes",
+    "height": "9",
+    "name": "EKO",
+    "name:bg": "ЕКО",
+    "phone": "+359 89 444 2179"
+  }
+},
+{
+  "type": "way",
+  "id": 230338755,
+  "center": {
+    "lat": 42.1658270,
+    "lon": 24.3153135
+  },
+  "tags": {
+    "amenity": "fuel",
+    "name": "Алпи ойл"
+  }
+},
+{
+  "type": "way",
+  "id": 443580601,
+  "center": {
+    "lat": 42.1493586,
+    "lon": 24.4069268
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Енерджи",
+    "building": "yes",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_98": "yes",
+    "shop": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1270314326,
+  "center": {
+    "lat": 42.1762315,
+    "lon": 24.3312489
+  },
+  "tags": {
+    "amenity": "fuel",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_95": "yes",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1272967117,
+  "center": {
+    "lat": 42.1735647,
+    "lon": 24.3210023
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Energy",
+    "check_date": "2026-08-28",
+    "fuel:diesel": "yes",
+    "fuel:lpg": "yes",
+    "fuel:octane_100": "yes",
+    "fuel:octane_95": "yes"
+  }
+}
+
+  ]
+}
