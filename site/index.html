@@ -772,7 +772,118 @@ function osmTiles() {
   document.documentElement.classList.remove("vector");
   return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: OSM_ATTR }).addTo(map);
 }
+// TEST (app 1.79+, only with ?gl=1 from the app): the same map file drawn by MapLibre, which writes many more street names
+// (along the curve of the street). Older apps and the website keep the map below unchanged. Without WebGL, or if
+// MapLibre cannot be loaded, the map below is used.
+var GL_WANTED = /[?&]gl=1/.test(location.search) && !/[?&]test=1/.test(location.search);
+var GL_LIBS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js",
+  "https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js",
+  "https://cdn.jsdelivr.net/npm/@protomaps/basemaps@5.7.2/dist/basemaps.js"];
+function glSupported() {
+  try { var c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")) || !!(c.getContext("webgl") || c.getContext("experimental-webgl")); } catch (e) { return false; }
+}
+function loadScript(src) {
+  return new Promise(function (ok, bad) { var t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = function () { bad(new Error(src)); }; document.head.appendChild(t); });
+}
+// a size given by the style, made k times bigger (zoom curves keep their shape: only their values grow)
+function glScale(v, k) {
+  if (typeof v === "number") return Math.round(v * k * 10) / 10;
+  if (Array.isArray(v) && (v[0] === "interpolate" || v[0] === "step")) {
+    var o = v.slice(), i = v[0] === "interpolate" ? 4 : 3;
+    if (v[0] === "step") o[2] = glScale(v[2], k);
+    for (; i < o.length; i += 2) o[i] = glScale(o[i], k);
+    return o;
+  }
+  return v == null ? v : ["*", k, v];
+}
+function glStyle() {
+  var dark = MAP_FLAVOR === "dark", flavor = basemaps.namedFlavor(dark ? "dark" : "light");
+  var FILL = dark ? "#F1F3F5" : "#111418", HALO = dark ? "#0B0D12" : "#FFFFFF";
+  function fix(l, region) {
+    if (l.id === "pois" || l.id === "places_subplace") return null;        // no shops, no town quarters / махали (as in the app since 1.72)
+    if (l.type === "symbol") {
+      l.paint = l.paint || {}; l.layout = l.layout || {};
+      l.paint["text-color"] = FILL; l.paint["text-halo-color"] = HALO; l.paint["text-halo-width"] = 1.6;
+      if (l["source-layer"] === "roads" && /labels/.test(l.id)) l.layout["text-size"] = 13;
+      else if (l["source-layer"] === "places") l.layout["text-size"] = glScale(l.layout["text-size"], 1.5);
+      if (l.id === "roads_labels_minor") {                                   // small streets one step earlier (Leaflet zoom 14), footpaths as before
+        l.minzoom = 13;
+        l.filter = ["any", ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]], ["all", [">=", ["zoom"], 15], ["==", ["get", "kind"], "path"]]];
+      }
+    }
+    // the overview of the neighbours up to Leaflet zoom 8, the map of Bulgaria from 9 (MapLibre counts one lower)
+    if (region) { l.id = "r_" + l.id; l.maxzoom = Math.min(l.maxzoom == null ? 24 : l.maxzoom, 8); }
+    else if (l.type !== "background") l.minzoom = Math.max(l.minzoom || 0, 8);
+    return l;
+  }
+  var layers = [];
+  basemaps.layers("region", flavor, { lang: "bg" }).forEach(function (l) { if (l.type !== "background") { l = fix(l, true); if (l) layers.push(l); } });
+  basemaps.layers("protomaps", flavor, { lang: "bg" }).forEach(function (l) { l = fix(l, false); if (l) layers.push(l); });
+  return { version: 8,
+    glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
+    sprite: "https://protomaps.github.io/basemaps-assets/sprites/v4/" + (dark ? "dark" : "light"),
+    sources: { protomaps: { type: "vector", url: "pmtiles://" + MAP_FILE }, region: { type: "vector", url: "pmtiles://" + REGION_FILE } },
+    layers: layers };
+}
+// MapLibre under Leaflet: its own pane below every other one, kept still on the screen while Leaflet pans, and turned by MapLibre
+// itself while driving (so the names stay upright). Leaflet's markers, roads and popups stay exactly as they were.
+var GLBase = L.Layer.extend({
+  onAdd: function (m) {
+    var pane = m.getPane("glPane") || m.createPane("glPane", m._mapPane);
+    m._mapPane.insertBefore(pane, m._mapPane.firstChild);
+    pane.style.zIndex = 100; pane.style.pointerEvents = "none";
+    this._div = L.DomUtil.create("div", "gl-base", pane);
+    this._div.style.position = "absolute";
+    this._place();
+    var c = m.getCenter();
+    this._gl = new maplibregl.Map({ container: this._div, style: glStyle(), interactive: false, attributionControl: false, fadeDuration: 0,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2), center: [c.lng, c.lat], zoom: m.getZoom() - 1, maxZoom: 22 });
+    window.glMap = this._gl;
+    m.on("move zoom rotate resize viewreset", this._sync, this);
+    m.on("zoomanim", this._anim, this);
+    this._sync();
+    return this;
+  },
+  onRemove: function (m) {
+    m.off("move zoom rotate resize viewreset", this._sync, this); m.off("zoomanim", this._anim, this);
+    try { this._gl.remove(); } catch (e) {}
+    L.DomUtil.remove(this._div); window.glMap = null;
+  },
+  getAttribution: function () { return OSM_ATTR + ' · <a href="https://protomaps.com">Protomaps</a>'; },
+  _place: function () {
+    var m = this._map, s = m.getSize();
+    L.DomUtil.setPosition(this._div, m._getMapPanePos().multiplyBy(-1));
+    if (this._w !== s.x || this._h !== s.y) {
+      this._w = s.x; this._h = s.y; this._div.style.width = s.x + "px"; this._div.style.height = s.y + "px";
+      if (this._gl) this._gl.resize();
+    }
+  },
+  _sync: function () {
+    if (!this._map || !this._gl) return;
+    this._place();
+    var m = this._map, c = m.getCenter();
+    this._gl.jumpTo({ center: [c.lng, c.lat], zoom: m.getZoom() - 1, bearing: m.getBearing ? -m.getBearing() : 0 });
+  },
+  _anim: function (e) {           // Leaflet's zoom animation: MapLibre glides to the same place in the same time
+    if (!this._gl) return;
+    this._gl.easeTo({ center: [e.center.lng, e.center.lat], zoom: e.zoom - 1, duration: 250 });
+  }
+});
+function glBaseMap() {
+  Promise.all([loadScript(GL_LIBS[0]), loadScript(GL_LIBS[1]), loadScript(GL_LIBS[2])]).then(function () {
+    var pm = new pmtiles.Protocol(); maplibregl.addProtocol("pmtiles", pm.tile);
+    document.documentElement.classList.add("vector");
+    var gl = new GLBase().addTo(map);
+    // the file must answer a small range request; otherwise back to the old map (which itself falls back to the tiles)
+    fetch(MAP_FILE, { headers: { Range: "bytes=0-15" } }).then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .catch(function () { map.removeLayer(gl); protoBaseMap(); });
+  }).catch(function () { protoBaseMap(); });
+}
 function baseMap() {
+  if (GL_WANTED && window.Promise && glSupported()) { glBaseMap(); return; }
+  protoBaseMap();
+}
+function protoBaseMap() {
   if (/[?&]test=1/.test(location.search) || !window.protomapsL) { osmTiles(); return; }
   var layer, region;
   try {
