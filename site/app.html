@@ -33,6 +33,11 @@ h2 { font: 700 15px/1.2 var(--f-display); letter-spacing: .06em; text-transform:
 .dl { display: block; text-align: center; background: var(--ok); color: #fff; text-decoration: none; border-radius: 14px;
   padding: 18px; font: 700 22px/1 var(--f-display); letter-spacing: .02em; }
 .dl[aria-disabled="true"] { background: var(--line); color: var(--muted); pointer-events: none; }
+.dl-off { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  text-align: center; font: 600 17px/1.45 var(--f-body); overflow-wrap: anywhere; }
+.dl-off a { color: var(--blue); font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dl-off a { color: #8AB4F8; } }
+:root[data-theme="dark"] .dl-off a { color: #8AB4F8; }
 .small { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
 ul.feat { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
@@ -52,8 +57,8 @@ q { quotes: "„" "“"; font-weight: 600; }
   </div>
   <p class="lead">Гласови предупреждения за мъгла, вятър, сняг, поледица и сигнали от шофьори по пътя пред вас. Тестова версия, безплатна.</p>
 
-  <a class="dl" id="dl" href="#" aria-disabled="true">Изтегли приложението</a>
-  <p class="small" id="dl-note">Връзката за изтегляне ще бъде добавена скоро. За телефони с Android 8 или по-нов. За iPhone засега няма версия.</p>
+  <div class="dl-off" id="dl">Предстои публикуване на приложението в Google Play и в момента тук не е налично. Обърнете се към: <a href="mailto:multiserviceshalle@gmail.com">multiserviceshalle@gmail.com</a></div>
+  <p class="small" id="dl-note">За телефони с Android 8 или по-нов. За iPhone засега няма версия.</p>
 
   <h2>Какво прави</h2>
   <div class="card">
@@ -86,14 +91,5 @@ q { quotes: "„" "“"; font-weight: 600; }
   <p class="small">Не пипайте телефона, докато карате. При произшествие: <b>112</b>.</p>
   <p class="small">© 2026 Avtoban Alert BG. Всички права запазени. · <a href="privacy.html">Поверителност</a> · <a href="terms.html">Условия за ползване</a></p>
 </div>
-<script>
-// Download link: set when the test version is published (e.g. a shared Google Drive link)
-var DOWNLOAD_URL = "https://drive.google.com/file/d/1XGrCWcYGxwKTbH1fQceKvTUFTjm2gCVs/view?usp=drivesdk";
-if (DOWNLOAD_URL) {
-  var a = document.getElementById("dl");
-  a.href = DOWNLOAD_URL; a.removeAttribute("aria-disabled"); a.target = "_blank"; a.rel = "noopener";
-  document.getElementById("dl-note").textContent = "За телефони с Android 8 или по-нов. За iPhone засега няма версия.";
-}
-</script>
 </body>
 </html>
