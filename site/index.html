@@ -731,6 +731,44 @@ window.insets = function (top, bottom, cover) {
   if (DRIVE.on && follow && DRIVE.last) window.drive.apply(null, DRIVE.last);
 };
 var APP_INSET = { top: 0, bottom: 0, cover: 0 };
+// Old app versions are covered by a notice (3.12.2026, Anima): only the newest build works.
+// 1.81+ open the page with &v=<versionCode>: stopped when v < "min" in minver.json (the app also checks that file itself).
+// Older apps send no v. 1.65–1.80 are told apart by what they put into the page: AvtobanApp.camVote (1.70+) and
+// <style id="ctrleft"> (1.65+, within about half a second after the page loads). 1.59–1.64 have neither: they keep
+// working (1.59 is on Google Play). The Germany probes (?gl=1&test=1, their own package) are left alone.
+var OLD_APP_TEXT = "Предстои публикуване на приложението в Google Play и в момента тук не е налично. Обърнете се към: multiserviceshalle@gmail.com";
+function oldAppStop() {
+  var q = location.search, shown = false;
+  function show() {
+    if (shown) return;
+    shown = true;
+    var d = document.createElement("div");
+    d.id = "old-app";
+    d.setAttribute("role", "alertdialog");
+    d.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;"
+      + "padding:24px;background:#141820;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;touch-action:none";
+    var p = document.createElement("p");
+    p.style.cssText = "max-width:420px;margin:0;user-select:text;-webkit-user-select:text";
+    p.textContent = OLD_APP_TEXT;
+    d.appendChild(p);
+    ["click", "touchstart", "touchmove", "wheel", "dblclick"].forEach(function (t) { d.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+    document.body.appendChild(d);
+  }
+  var v = /[?&]v=(\d+)/.exec(q);
+  if (v) {
+    fetch("minver.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && +v[1] < +j.min) show(); }).catch(function () { /* no file: works */ });
+    return;
+  }
+  if (/[?&]gl=1/.test(q) && /[?&]test=1/.test(q)) return;
+  function isOld() {
+    try { if (window.AvtobanApp && typeof AvtobanApp.camVote === "function") return true; } catch (e) { /* older app */ }
+    return !!document.getElementById("ctrleft");
+  }
+  if (isOld()) { show(); return; }
+  var n = 0, iv = setInterval(function () { if (isOld()) show(); if (shown || ++n > 40) clearInterval(iv); }, 250);   // look for 10 s
+  try { new MutationObserver(function (m, o) { if (isOld()) { show(); o.disconnect(); } }).observe(document.head, { childList: true }); } catch (e) { /* no observer */ }
+}
 function appMode() {
   document.documentElement.classList.add("app");
   setTimeout(function () { map.invalidateSize(); }, 50);
@@ -954,7 +992,7 @@ function start() {
       document.getElementById("upd").innerHTML = "<b>Няма достъп до местоположението.</b> Разрешете го в браузъра.";
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 });
   });
-  if (/[?&]app=1/.test(location.search)) appMode();
+  if (/[?&]app=1/.test(location.search)) { appMode(); oldAppStop(); }
   load();
   loadReports();
   setInterval(load, 10 * 60000);
