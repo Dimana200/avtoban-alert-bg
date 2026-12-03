@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проба MapLibre</title>
+<!-- TEST ONLY (Anima, 3.12.2026): the same map of Bulgaria (bg.pmtiles from R2) drawn with MapLibre instead of protomaps-leaflet,
+     to see whether more street names appear. Not linked from anywhere; the live map in index.html is not changed. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@protomaps/basemaps@5.7.2/dist/basemaps.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1f26; }
+  #map { position: absolute; inset: 0; }
+  #z { position: absolute; left: 8px; top: 8px; z-index: 2; background: rgba(0,0,0,.7); color: #fff; font: 600 13px sans-serif; padding: 4px 8px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="z"></div>
+<script>
+var q = new URLSearchParams(location.search);
+var FLAVOR = q.get("flavor") === "light" ? "light" : "dark";
+var protocol = new pmtiles.Protocol();
+maplibregl.addProtocol("pmtiles", protocol.tile);
+var layers = basemaps.layers("protomaps", basemaps.namedFlavor(FLAVOR), { lang: "bg" });
+// names of small streets one step earlier than the ready-made style (the same as the app since 1.78); footpaths keep their own zoom
+layers.forEach(function (l) { if (l.id === "roads_labels_minor") l.minzoom = 13; });
+// MapLibre counts zoom one lower than Leaflet (512 px tiles): ?z= is given in Leaflet's numbers, as in the app
+var LZ = parseFloat(q.get("z") || "17");
+var map = new maplibregl.Map({
+  container: "map",
+  center: [parseFloat(q.get("lon") || "27.7340"), parseFloat(q.get("lat") || "42.6596")],
+  zoom: LZ - 1,
+  maxZoom: 19,
+  attributionControl: { compact: true, customAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>' },
+  style: {
+    version: 8,
+    glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
+    sprite: "https://protomaps.github.io/basemaps-assets/sprites/v4/" + FLAVOR,
+    sources: { protomaps: { type: "vector", url: "pmtiles://https://pub-c6b1176858a7454780f1fd9cd784b107.r2.dev/bg.pmtiles" } },
+    layers: layers
+  }
+});
+function showZ() { document.getElementById("z").textContent = "MapLibre · приближение " + (map.getZoom() + 1).toFixed(1); }
+map.on("zoom", showZ); showZ();
+map.on("error", function (e) { console.error("map error", e && e.error && e.error.message); });
+</script>
+</body>
+</html>
