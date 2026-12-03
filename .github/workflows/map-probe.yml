@@ -19,8 +19,7 @@ jobs:
           from playwright.async_api import async_playwright
           BASE = "https://dimana200.github.io/avtoban-alert-bg/"
           MT = open("tests/map_text-app.js", encoding="utf-8").read()
-          VIEWS = [("varna-16", 43.2141, 27.9147, 16), ("varna-18", 43.2100, 27.9150, 18), ("nesebar-16", 42.6596, 27.7340, 16),
-                   ("sofia-15", 42.6977, 23.3219, 15), ("bg-7", 42.7, 25.3, 7), ("plovdiv-11", 42.1446, 24.7496, 11)]
+          VIEWS = [("bg-7", 42.7, 25.3, 7), ("bg-8", 42.7, 25.3, 8), ("plovdiv-11", 42.1446, 24.7496, 11), ("varna-16", 43.2141, 27.9147, 16)]
           async def local(route):
               path = route.request.url.split("/avtoban-alert-bg/", 1)[1].split("?")[0] or "index.html"
               f = os.path.join("site", path)

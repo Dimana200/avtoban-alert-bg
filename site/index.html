@@ -816,9 +816,10 @@ function glStyle() {
     else if (l.type !== "background") l.minzoom = Math.max(l.minzoom || 0, 8);
     return l;
   }
-  var layers = [];
+  // the background first, then the overview, then Bulgaria (a background after the overview would cover it)
+  var main = basemaps.layers("protomaps", flavor, { lang: "bg" }), layers = main.filter(function (l) { return l.type === "background"; });
   basemaps.layers("region", flavor, { lang: "bg" }).forEach(function (l) { if (l.type !== "background") { l = fix(l, true); if (l) layers.push(l); } });
-  basemaps.layers("protomaps", flavor, { lang: "bg" }).forEach(function (l) { l = fix(l, false); if (l) layers.push(l); });
+  main.forEach(function (l) { if (l.type !== "background") { l = fix(l, false); if (l) layers.push(l); } });
   return { version: 8,
     glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
     sprite: "https://protomaps.github.io/basemaps-assets/sprites/v4/" + (dark ? "dark" : "light"),
