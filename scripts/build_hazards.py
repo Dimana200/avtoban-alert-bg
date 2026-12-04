@@ -11,6 +11,7 @@ from common import http
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 API = "https://api.open-meteo.com/v1/forecast"
+ICE_MM = 0.3                              # mm/h of rain/drizzle below +1 °C for "Опасно"
 VARS = "wind_gusts_10m,snowfall,temperature_2m,precipitation,weather_code"
 METEOALARM = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-bulgaria"
 BATCH = 50
@@ -37,7 +38,9 @@ def rate(h):
     if code in (56, 57, 66, 67):
         out.append(("ice", 3, temp))
     elif temp is not None and prec > 0 and -6 <= temp <= 1 and not snow:
-        out.append(("ice", 2, temp))
+        # 04.12: a trace of rain at -1 °C made a whole road "Опасно" while NIMH had no warning;
+        # orange only from ICE_MM mm/h, a trace is "Внимание"
+        out.append(("ice", 2 if prec >= ICE_MM else 1, temp))
     if code in (95, 96, 99):
         out.append(("storm", 2, prec))
     elif prec >= 5:
