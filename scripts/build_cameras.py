@@ -5,7 +5,8 @@ Sources (both free to reuse):
   - OpenStreetMap: highway=speed_camera nodes and the "device" members of enforcement=maxspeed relations (ODbL);
   - Столична община, map „Безопасност СО - 2025“: places where speed cameras are being designed (data/cameras_sofia_2025.tsv);
   - MapAtlas European Camera Index, CC BY 4.0, "MapAtlas / MapMetrics driver reports", https://mapatlas.eu/camera-index
-    (data/mapatlas-camera-index-BG.csv): class spot = speed camera, signal = traffic-light camera.
+    (data/mapatlas-camera-index-BG.csv): class spot = speed camera, signal = traffic-light camera;
+  - our own finds in Google Street View (data/cameras_nashi.tsv), src "nashi", shown without a source.
 Each camera: {lat, lon, limit, t: "speed" | "red", src}.
 Average-speed cameras of BG TOLL are in avgspeed.json, not here.
 """
@@ -16,6 +17,7 @@ from common import km
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "site", "cameras.json")
 SOFIA = os.path.join(HERE, "..", "data", "cameras_sofia_2025.tsv")
+NASHI = os.path.join(HERE, "..", "data", "cameras_nashi.tsv")
 MAPATLAS = os.path.join(HERE, "..", "data", "mapatlas-camera-index-BG.csv")
 
 
@@ -42,6 +44,11 @@ def main():
             continue
         lon, lat, name = line.rstrip("\n").split("\t")
         cams.append({"lat": float(lat), "lon": float(lon), "limit": 0, "t": "speed", "src": "sofia", "name": name})
+    for line in open(NASHI, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        lon, lat, t, limit, name = line.rstrip("\n").split("\t")
+        cams.append({"lat": float(lat), "lon": float(lon), "limit": int(limit), "t": t, "src": "nashi", "name": name})
     import csv
     for r in csv.DictReader(open(MAPATLAS, encoding="utf-8")):
         red = r["class"] == "signal"
