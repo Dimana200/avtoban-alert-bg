@@ -37,9 +37,12 @@ jobs:
             curl -fsS "$LIVE/alerts.json" -o site/alerts.json || true
             curl -fsS "$LIVE/rivers.json" -o site/rivers.json || true
             curl -fsS "$LIVE/air.json" -o site/air.json || true
+            curl -fsS "$LIVE/nimh_now.json" -o site/nimh_now.json || true
           else
             # a weather service down must not stop the map: keep the last good file then
             (cd scripts && python3 build_hazards.py) || curl -fsS "$LIVE/hazards.json" -o site/hazards.json
+            # „Моят район“ "Сега": NIMH stations, written by build_hazards.py; if the page failed, keep the last good file
+            test -f site/nimh_now.json || curl -fsS "$LIVE/nimh_now.json" -o site/nimh_now.json || true
             # "Моят район": NIMH warnings for today and tomorrow by municipality
             (cd scripts && python3 build_alerts.py) || curl -fsS "$LIVE/alerts.json" -o site/alerts.json || true
             # rivers: NIMH measures once a day at 8:00, an hourly look is plenty

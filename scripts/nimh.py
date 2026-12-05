@@ -50,7 +50,10 @@ def parse(page):
             continue
         hour = re.match(r"\d{1,2}", cells[di + 1] or "")
         wind = next((int(c) for c in cells[pi + 1:] if re.fullmatch(r"\d{1,2}", c)), None)
-        out[name] = {"date": cells[di], "hour": hour.group(0) if hour else "", "phen": cells[pi].lower(), "wind_ms": wind}
+        # 5.12: the air temperature is the column after the hour (seen in the run log: name, date, hour, temp, phenomenon, wind...)
+        tc = cells[di + 2] if di + 2 < pi else ""
+        temp = float(tc.replace(",", ".")) if re.fullmatch(r"-?\d{1,2}([.,]\d)?", tc) else None
+        out[name] = {"date": cells[di], "hour": hour.group(0) if hour else "", "phen": cells[pi].lower(), "wind_ms": wind, "t": temp}
         if len(out) == 1:
             print("first row cells:", cells, flush=True)
     return out
@@ -80,6 +83,17 @@ def hazards(obs):
         if w is not None and w >= 15:
             res.append((name, lat, lon, "windobs", 3 if w >= 20 else 2, f"{round(w * 3.6)} km/h, {where}"))
     return res
+
+
+def now_json(obs):
+    """5.12 (Anima): every station's current observation for „Моят район“ ("Сега"): site/nimh_now.json."""
+    st = []
+    for name, o in obs.items():
+        lat, lon = STATIONS[name]
+        st.append({"n": name, "lat": lat, "lon": lon, "date": o["date"], "hour": o["hour"], "phen": o["phen"],
+                   "wind_ms": o["wind_ms"], "t": None if o.get("t") is None else round(o["t"])})
+    return {"source": "НИМХ (weather.bg, Текущи данни)",
+            "updated": datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"), "stations": st}
 
 
 def fetch():
