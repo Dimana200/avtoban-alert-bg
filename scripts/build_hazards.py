@@ -136,7 +136,11 @@ def main():
     measured = [(name, lat, lon, "fogobs", 3 if v < 200 else 2, {"v": v, "s": name})
                 for name, lat, lon, v in measured_fog().values()]
     try:
-        measured += [(n, la, lo, t, lv, {"v": None, "s": txt}) for n, la, lo, t, lv, txt in nimh.hazards(nimh.fetch())]
+        obs = nimh.fetch()
+        measured += [(n, la, lo, t, lv, {"v": None, "s": txt}) for n, la, lo, t, lv, txt in nimh.hazards(obs)]
+        if len(obs) >= 10:   # 5.12: „Моят район“ "Сега" from the nearest station; a broken page keeps the last good file
+            json.dump(nimh.now_json(obs), open(os.path.join(ROOT, "nimh_now.json"), "w", encoding="utf-8"),
+                      ensure_ascii=False, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001 - observations are a bonus, never block the forecast
         print("NIMH observations unavailable:", e)
     # official NIMH warnings for today: municipalities (wind, rain, snow/ice) and regions (fog, storms)

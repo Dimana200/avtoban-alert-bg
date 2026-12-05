@@ -16,18 +16,20 @@ OUT = os.path.join(HERE, "..", "site", "air.json")
 
 
 def temps(part):
-    """Current model temperature for each municipality of the batch, or Nones if the weather service fails."""
+    """Current model temperature for each municipality of the batch, or Nones if the weather service fails.
+    5.12 (Anima): also the lowest/highest of today and tomorrow (daily min/max), returned as (t, [min0, min1], [max0, max1], [day0, day1])."""
     try:
         js = http("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(m["c"][0]) for m in part)
                   + "&longitude=" + ",".join(str(m["c"][1]) for m in part)
-                  + "&current=temperature_2m&timezone=Europe%2FSofia", timeout=120)
+                  + "&current=temperature_2m&daily=temperature_2m_min,temperature_2m_max&forecast_days=2&timezone=Europe%2FSofia", timeout=120)
     except RuntimeError as e:
         print(f"temperature skipped: {e}", flush=True)
-        return [None] * len(part)
+        return [(None, None, None, None)] * len(part)
     if isinstance(js, dict):
         js = [js]
-    out = [(r.get("current") or {}).get("temperature_2m") for r in js]
-    return (out + [None] * len(part))[:len(part)]
+    out = [((r.get("current") or {}).get("temperature_2m"), (r.get("daily") or {}).get("temperature_2m_min"),
+            (r.get("daily") or {}).get("temperature_2m_max"), (r.get("daily") or {}).get("time")) for r in js]
+    return (out + [(None, None, None, None)] * len(part))[:len(part)]
 
 
 def main():
@@ -50,8 +52,12 @@ def main():
                 continue
             out[m["r"] + "|" + m["n"]] = {"aqi": round(cur["european_aqi"]), "pm10": cur.get("pm10"), "pm25": cur.get("pm2_5"),
                                           "max24": round(max(nxt)) if nxt else None}
+            t, tmin, tmax, days = t
             if t is not None:
                 out[m["r"] + "|" + m["n"]]["t"] = round(t)
+            # 5.12: today/tomorrow forecast, as [[date, min, max], ...]; older apps ignore the field
+            if tmin and tmax and days and all(v is not None for v in tmin + tmax):
+                out[m["r"] + "|" + m["n"]]["d"] = [[d, round(lo), round(hi)] for d, lo, hi in zip(days, tmin, tmax)]
     if len(out) < 100:
         raise RuntimeError(f"air quality for only {len(out)} municipalities")
     json.dump({"source": "Copernicus CAMS / Open-Meteo", "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "m": out},
