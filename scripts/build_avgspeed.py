@@ -7,15 +7,20 @@ Each end of a section is given only as "place (km N+NNN)" on a numbered road. It
   3. then snapped to the nearest toll gantry (OSM highway=toll_gantry) on the road, where the cameras are.
 Ends where this fails are placed by hand in data/avgspeed_manual.tsv (with how each was found).
 Writes site/avgspeed.json: [{id, road, ref, from, to, km_from, km_to, len_km, a, b, cert, limit, how}].
+5.12.2026 (Anima): the limits are the official ones of BG TOLL (data/avgspeed_limits_bgtoll.tsv, from their map), per
+category in "cat": car (А,А2,В), b1 (0 = forbidden), bus (BE,C1,C1E,D,D1,D1E,DE: also a car with a trailer and a truck up
+to 7.5 t), truck (C,CE: over 7.5 t). "limit" is the car one and "limits" is {car: length}, so the older apps (which take
+the limit on most of the km from "limits") use it too. Where BG TOLL gives no usable value, OpenStreetMap as before.
+`python3 build_avgspeed.py --limits-only` puts the official limits into the existing site/avgspeed.json (no network).
 """
-import json, math, os, re
-from build_roads import fetch, AREA
+import json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "data", "avgspeed_sections.tsv")
 ROADS = os.path.join(HERE, "..", "site", "roads.json")
 OUT = os.path.join(HERE, "..", "site", "avgspeed.json")
 MANUAL = os.path.join(HERE, "..", "data", "avgspeed_manual.tsv")
+OFFICIAL = os.path.join(HERE, "..", "data", "avgspeed_limits_bgtoll.tsv")
 MOTORWAYS = {"Тракия": "A1", "Хемус": "A2", "Струма": "A3", "Марица": "A4", "Черно море": "A5", "Европа": "A6"}
 ON_ROAD_M = 60          # a km post or gantry this close to the road belongs to it
 PLACE_ALIAS = {"яз. Дяково": "Дяково", 'Тунел "Мало Бучино"': "Мало Бучино", "м/у 18 и п.в.Илиянци": "Илиянци"}
@@ -88,7 +93,43 @@ def section_limits(a, b, ls):
     return out
 
 
+def official_limits():
+    """{(road, place, place) sorted: {car, b1, bus, truck}} from the BG TOLL map; rows with "-" are left out."""
+    out = {}
+    for l in open(OFFICIAL, encoding="utf-8"):
+        if not l.strip() or l.startswith("#"):
+            continue
+        c = l.rstrip("\n").split("\t")
+        if "-" in c[3:7]:
+            continue
+        out[(c[0],) + tuple(sorted(c[1:3]))] = dict(zip(("car", "b1", "bus", "truck"), map(int, c[3:7])))
+    return out
+
+
+def apply_official(sec, official):
+    """The official limits on one section of site/avgspeed.json (in place); the OSM ones are kept in "osm"."""
+    o = official.get((sec["road"],) + tuple(sorted((sec["from"], sec["to"]))))
+    if not o:
+        return
+    if sec.get("limit_src") != "bgtoll":
+        sec["osm"] = {"limit": sec.get("limit"), "limits": sec.get("limits", {})}
+    sec["limit"], sec["limit_src"], sec["cat"] = o["car"], "bgtoll", o
+    sec["limits"] = {str(o["car"]): sec["len_km"]}
+
+
+def limits_only():
+    data = json.load(open(OUT, encoding="utf-8"))
+    official = official_limits()
+    for sec in data["sections"]:
+        apply_official(sec, official)
+    json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    n = sum(1 for sec in data["sections"] if sec.get("limit_src") == "bgtoll")
+    print(f"official limits on {n} of {len(data['sections'])} sections")
+
+
 def main():
+    from build_roads import fetch, AREA
+    official = official_limits()
     rows = [l.rstrip("\n").split("\t") for l in open(SRC, encoding="utf-8") if l.strip() and not l.startswith("#")]
     roads = json.load(open(ROADS, encoding="utf-8"))
     lines = {}
@@ -180,9 +221,10 @@ def main():
                     "len_km": round(length, 3), "a": a, "b": b, "cert": cert == "1",
                     "limit": limit, "limit_src": src,
                     "limits": {str(v): round(k, 2) for v, k in sorted(lims.items(), reverse=True)}})
+        apply_official(out[-1], official)
     json.dump({"source": "bgtoll.bg", "sections": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"placed {len(out)} of {len(rows)} sections")
 
 
 if __name__ == "__main__":
-    main()
+    limits_only() if "--limits-only" in sys.argv else main()
