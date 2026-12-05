@@ -21,15 +21,34 @@ def temps(part):
     try:
         js = http("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(m["c"][0]) for m in part)
                   + "&longitude=" + ",".join(str(m["c"][1]) for m in part)
-                  + "&current=temperature_2m&daily=temperature_2m_min,temperature_2m_max&forecast_days=2&timezone=Europe%2FSofia", timeout=120)
+                  + "&current=temperature_2m&daily=temperature_2m_min,temperature_2m_max," + DAILY + "&hourly=weather_code"
+                  + "&forecast_days=4&timezone=Europe%2FSofia", timeout=120)   # 4 days: also for „Четиридневна прогноза“
     except RuntimeError as e:
         print(f"temperature skipped: {e}", flush=True)
-        return [(None, None, None, None)] * len(part)
+        return [(None, None, None, None, None)] * len(part)
     if isinstance(js, dict):
         js = [js]
     out = [((r.get("current") or {}).get("temperature_2m"), (r.get("daily") or {}).get("temperature_2m_min"),
-            (r.get("daily") or {}).get("temperature_2m_max"), (r.get("daily") or {}).get("time")) for r in js]
-    return (out + [(None, None, None, None)] * len(part))[:len(part)]
+            (r.get("daily") or {}).get("temperature_2m_max"), (r.get("daily") or {}).get("time"), extra(r)) for r in js]
+    return (out + [(None, None, None, None, None)] * len(part))[:len(part)]
+
+
+# 5.12 (Anima): "it matters whether it will rain or snow, hail, wind, fog": per day the most severe WMO weather code,
+# precipitation (mm), snow (cm), strongest gust (km/h), and fog (1 when any hour of the day has code 45/48)
+DAILY = "weather_code,precipitation_sum,snowfall_sum,wind_gusts_10m_max"
+
+
+def extra(r):
+    d, h = r.get("daily") or {}, r.get("hourly") or {}
+    fog = {t[:10] for t, c in zip(h.get("time", []), h.get("weather_code", [])) if c in (45, 48)}
+    out = []
+    for i, day in enumerate(d.get("time", [])):
+        def v(k, nd=0):
+            a = d.get(k) or []
+            x = a[i] if i < len(a) else None
+            return None if x is None else round(x, nd) if nd else round(x)
+        out.append([v("weather_code"), v("precipitation_sum", 1), v("snowfall_sum", 1), v("wind_gusts_10m_max"), 1 if day in fog else 0])
+    return out
 
 
 def main():
@@ -52,12 +71,14 @@ def main():
                 continue
             out[m["r"] + "|" + m["n"]] = {"aqi": round(cur["european_aqi"]), "pm10": cur.get("pm10"), "pm25": cur.get("pm2_5"),
                                           "max24": round(max(nxt)) if nxt else None}
-            t, tmin, tmax, days = t
+            t, tmin, tmax, days, ex = t
             if t is not None:
                 out[m["r"] + "|" + m["n"]]["t"] = round(t)
             # 5.12: today/tomorrow forecast, as [[date, min, max], ...]; older apps ignore the field
             if tmin and tmax and days and all(v is not None for v in tmin + tmax):
-                out[m["r"] + "|" + m["n"]]["d"] = [[d, round(lo), round(hi)] for d, lo, hi in zip(days, tmin, tmax)]
+                # [date, min, max, WMO code, precipitation mm, snow cm, gust km/h, fog 0/1]; older apps read only the first three
+                out[m["r"] + "|" + m["n"]]["d"] = [[d, round(lo), round(hi)] + (ex[i] if ex and i < len(ex) else [])
+                                                   for i, (d, lo, hi) in enumerate(zip(days, tmin, tmax))]
     if len(out) < 100:
         raise RuntimeError(f"air quality for only {len(out)} municipalities")
     json.dump({"source": "Copernicus CAMS / Open-Meteo", "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "m": out},
