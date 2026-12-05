@@ -1,0 +1,10 @@
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public/RoadNetwork/MapServer/layers?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public/RoadNetwork/MapServer/layers?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public/RoadsideObjects/MapServer/layers?f=json
+ERR HTTP Error 403: Forbidden https://spp.api.bg/arcgis/rest/services/Public/RoadsideObjects/MapServer/layers?f=json
+ERR <urlopen error timed out> https://datasheet.api.bg/
+ERR <urlopen error timed out> https://datasheet.api.bg/
