@@ -1,0 +1,32 @@
+name: Camera candidates - OSM data (temporary)
+on:
+  push:
+    branches: [claude/kameri-kandidati-osm]
+    paths: ["q/**", ".github/workflows/kameri-osm.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Overpass
+        run: |
+          mkdir -p out
+          git config user.name "avtoban-bot"; git config user.email "avtoban-bot@users.noreply.github.com"
+          for f in q/*.ql; do
+            n=$(basename "$f" .ql); ok=0
+            if [ -s "out/$n.json" ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('out/$n.json'))['elements'] else 1)"; then echo "skip $n"; continue; fi
+            for i in 1 2 3; do
+              for ep in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+                if curl -sS -f -m 320 --data-urlencode "data@$f" "$ep" -o "out/$n.json" && python3 -c "import json,sys;d=json.load(open('out/$n.json'));print('$n',len(d['elements']),d.get('remark',''))"; then ok=1; break 2; fi
+              done
+              sleep $((30*i))
+            done
+            [ $ok = 1 ] || echo "FAILED $n"
+          done
+      - if: always()
+        run: |
+          git config user.name "avtoban-bot"; git config user.email "avtoban-bot@users.noreply.github.com"
+          git add out; git diff --cached --quiet || (git commit -m "OSM camera data" && git pull -q --rebase && git push)

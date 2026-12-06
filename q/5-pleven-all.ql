@@ -1,0 +1,1 @@
+[out:json][timeout:200];(node["man_made"="surveillance"](42.95,24.1,43.75,25.3);node["highway"="speed_camera"](42.95,24.1,43.75,25.3);node["enforcement"](42.95,24.1,43.75,25.3);node["highway"="traffic_signals"](42.95,24.1,43.75,25.3););out tags;
