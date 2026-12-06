@@ -576,7 +576,7 @@ function loadAir() {
         L.marker(m.c, { icon: dot(b[0], v.aqi, 22, m.n), sev: v.aqi > 60 ? 2 : 1 }).addTo(layer)
           .bindPopup("<b>Въздух – " + esc(m.n.charAt(0).toUpperCase() + m.n.slice(1)) + "</b><br>" + b[1] + " (индекс " + v.aqi + ")" +
             (v.pm10 != null ? "<br>PM10: " + v.pm10 + " µg/m³" : "") + (v.pm25 != null ? "<br>PM2.5: " + v.pm25 + " µg/m³" : "") +
-            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза CAMS (Copernicus) / Open-Meteo, не измерване.</small>");
+            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus) / Open-Meteo, а не измерено от станция.</small>");
       });
       setLayer("air", layer);
     }).catch(function () { /* optional */ });
@@ -886,7 +886,7 @@ function weatherHtml(m) {
     var s = WMO[day[3]] || "";
     out.push("днес " + (s ? esc(s) + ", " : "") + day[1] + "…" + day[2] + " °C" + (day[6] >= 55 ? ", пориви до " + day[6] + " km/h" : ""));
   }
-  return '<div class="ar-sec">' + out.join(" · ") + '<br><small>Модел Open-Meteo за центъра на ' + esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община")) + ", не измерване.</small></div>";
+  return '<div class="ar-sec">' + out.join(" · ") + '<br><small>Данни от модел на Open-Meteo за центъра на ' + esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община")) + ", а не измерени от станция.</small></div>";
 }
 // official NIMH warnings for today: the municipality's own and the region's text (fog, storms)
 function nimhWarn(m) {
