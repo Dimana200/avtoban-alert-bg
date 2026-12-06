@@ -1,0 +1,339 @@
+[
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 560635648,
+  "lat": 42.911706,
+  "lon": 27.836159,
+  "tags": {
+   "camera:type": "fixed",
+   "man_made": "surveillance",
+   "surveillance": "traffic",
+   "surveillance:type": "camera"
+  },
+  "near_m": 9428,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 801118880,
+  "lat": 43.216176,
+  "lon": 27.955992,
+  "tags": {
+   "camera:mount": "gantry",
+   "man_made": "surveillance",
+   "surveillance": "traffic"
+  },
+  "near_m": 2035,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 801118964,
+  "lat": 43.21609,
+  "lon": 27.956054,
+  "tags": {
+   "camera:mount": "gantry",
+   "man_made": "surveillance",
+   "surveillance": "traffic"
+  },
+  "near_m": 2040,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1137500594,
+  "lat": 43.212488,
+  "lon": 27.92451,
+  "tags": {
+   "camera:type": "dome",
+   "man_made": "surveillance",
+   "surveillance": "outdoor",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 38,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1137500598,
+  "lat": 43.212705,
+  "lon": 27.924185,
+  "tags": {
+   "camera:type": "fixed",
+   "check_date": "2022-09-26",
+   "man_made": "surveillance",
+   "surveillance": "outdoor",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 39,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1243235824,
+  "lat": 43.224652,
+  "lon": 27.866472,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 699,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1270802962,
+  "lat": 43.224381,
+  "lon": 27.941499,
+  "tags": {
+   "camera:mount": "ceiling",
+   "man_made": "surveillance",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 1210,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1270803110,
+  "lat": 43.224553,
+  "lon": 27.866363,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 702,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 1270803144,
+  "lat": 43.224453,
+  "lon": 27.941365,
+  "tags": {
+   "camera:mount": "ceiling",
+   "man_made": "surveillance",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 1208,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 3945270070,
+  "lat": 43.209892,
+  "lon": 27.92085,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "fixed",
+   "check_date": "2023-08-02",
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 231,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 4915574824,
+  "lat": 43.239491,
+  "lon": 27.839315,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 2111,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 4915574825,
+  "lat": 43.239673,
+  "lon": 27.839382,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 2122,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "burgas",
+  "kind": "traffic-cctv",
+  "id": 5659304590,
+  "lat": 42.580111,
+  "lon": 27.605703,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "traffic",
+   "surveillance:type": "camera"
+  },
+  "near_m": 3405,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 7553604056,
+  "lat": 43.217012,
+  "lon": 27.931263,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "dome",
+   "check_date": "2025-01-30",
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 44,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 8521507604,
+  "lat": 43.21113,
+  "lon": 27.919089,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "dome",
+   "man_made": "surveillance",
+   "operator": "Община Варна",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 422,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "pleven",
+  "kind": "traffic-cctv",
+  "id": 9664500224,
+  "lat": 43.033048,
+  "lon": 25.011575,
+  "tags": {
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 5758,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "pleven",
+  "kind": "traffic-cctv",
+  "id": 10314873425,
+  "lat": 43.418559,
+  "lon": 24.607452,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "fixed",
+   "man_made": "surveillance",
+   "operator": "Enigma Guard",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 115,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "pleven",
+  "kind": "traffic-cctv",
+  "id": 10314873426,
+  "lat": 43.418532,
+  "lon": 24.607663,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "fixed",
+   "man_made": "surveillance",
+   "surveillance": "public",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 98,
+  "near_src": "mapatlas",
+  "near_t": "red"
+ },
+ {
+  "city": "varna",
+  "kind": "traffic-cctv",
+  "id": 13418818836,
+  "lat": 43.31256,
+  "lon": 27.422606,
+  "tags": {
+   "camera:mount": "pole",
+   "man_made": "surveillance",
+   "surveillance": "traffic",
+   "surveillance:type": "camera"
+  },
+  "near_m": 32952,
+  "near_src": "osm",
+  "near_t": "speed"
+ },
+ {
+  "city": "burgas",
+  "kind": "traffic-cctv",
+  "id": 9036854772,
+  "lat": 41.9596,
+  "lon": 26.608437,
+  "tags": {
+   "camera:mount": "pole",
+   "camera:type": "fixed",
+   "contact:webcam": "http://trakyagumruk.gov.tr/canli_trakya_gtb/pazarkule/pazarkule_kamera1.aspx",
+   "man_made": "surveillance",
+   "surveillance": "outdoor",
+   "surveillance:type": "camera",
+   "surveillance:zone": "traffic"
+  },
+  "near_m": 16443,
+  "near_src": "mapatlas",
+  "near_t": "speed"
+ }
+]

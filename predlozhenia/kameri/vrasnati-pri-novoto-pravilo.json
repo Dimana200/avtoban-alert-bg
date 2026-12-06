@@ -1,0 +1,254 @@
+[
+{
+"lat": 42.42675,
+"lon": 23.85433,
+"limit": 140,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 42.83164,
+"lon": 23.79672,
+"limit": 80,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 42.65506,
+"lon": 27.67564,
+"limit": 80,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 42.60069,
+"lon": 23.11961,
+"limit": 80,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 42.20694,
+"lon": 24.73272,
+"limit": 60,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 43.211627,
+"lon": 27.859874,
+"limit": 50,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 43.031806,
+"lon": 25.082441,
+"limit": 50,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 43.031883,
+"lon": 25.082487,
+"limit": 50,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 42.138721,
+"lon": 24.772789,
+"limit": 50,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 43.18508,
+"lon": 23.58575,
+"limit": 50,
+"t": "speed",
+"src": "mapatlas"
+},
+{
+"lat": 42.665214,
+"lon": 23.373036,
+"limit": 0,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 42.024132,
+"lon": 25.572683,
+"limit": 0,
+"t": "speed",
+"src": "osm"
+},
+{
+"lat": 43.41817,
+"lon": 24.62336,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69561,
+"lon": 23.33503,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69544,
+"lon": 23.33497,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69556,
+"lon": 23.33483,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.68578,
+"lon": 23.35017,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69322,
+"lon": 23.33411,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69303,
+"lon": 23.3345,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.69297,
+"lon": 23.33431,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.68711,
+"lon": 23.31028,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.65969,
+"lon": 23.34786,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.65953,
+"lon": 23.34767,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.65947,
+"lon": 23.34783,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.5105,
+"lon": 27.46733,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.20472,
+"lon": 27.90822,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.20447,
+"lon": 27.90833,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.66542,
+"lon": 23.2875,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.66519,
+"lon": 23.28814,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.66322,
+"lon": 23.35775,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.41058,
+"lon": 24.61931,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.41211,
+"lon": 24.63603,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.41783,
+"lon": 24.61536,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.41761,
+"lon": 24.61547,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 43.41214,
+"lon": 24.62769,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+},
+{
+"lat": 42.65192,
+"lon": 23.37944,
+"limit": 0,
+"t": "red",
+"src": "mapatlas"
+}
+]

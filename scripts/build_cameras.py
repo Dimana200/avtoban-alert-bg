@@ -55,10 +55,13 @@ def main():
         # the limit on traffic-light cameras in this file is not reliable (140 in city centres), so it is left out
         cams.append({"lat": float(r["latitude"]), "lon": float(r["longitude"]), "limit": 0 if red else int(r["limit_kph"] or 0),
                      "t": "red" if red else "speed", "src": "mapatlas"})
-    # the same camera from two sources: keep one (the one with a speed limit)
+    # the same camera from two sources: keep one (the one with a speed limit).
+    # Within one source two points are two cameras (e.g. one per approach of a junction, often < 30 m apart),
+    # so only exact repeats (< 5 m, e.g. an OSM node that is also a relation device) are merged there.
     out = []
     for c in sorted(cams, key=lambda c: -c["limit"]):
-        if all(km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > 0.03 or c["t"] != o["t"] for o in out):
+        if all(c["t"] != o["t"] or km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > (0.03 if c["src"] != o["src"] else 0.005)
+               for o in out):
             out.append(c)
     json.dump({"cameras": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
