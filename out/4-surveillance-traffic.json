@@ -1,0 +1,1921 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-06T10:03:06Z",
+    "timestamp_areas_base": "2026-12-06T08:33:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 176362293,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2025-04-21",
+    "man_made": "surveillance",
+    "operator": "Национално тол управление",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 277258281,
+  "tags": {
+    "camera:type": "fixed",
+    "highway": "speed_camera",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 560635648,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 801118880,
+  "tags": {
+    "camera:mount": "gantry",
+    "man_made": "surveillance",
+    "surveillance": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 801118964,
+  "tags": {
+    "camera:mount": "gantry",
+    "man_made": "surveillance",
+    "surveillance": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500594,
+  "tags": {
+    "camera:type": "dome",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500598,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2022-09-26",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500599,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500600,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1243235824,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802029,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802612,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802962,
+  "tags": {
+    "camera:mount": "ceiling",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803110,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803144,
+  "tags": {
+    "camera:mount": "ceiling",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803213,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803391,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1455381643,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 3161813475,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 3945270070,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2023-08-02",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4388444862,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4417390914,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4915574824,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4915574825,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 5044748857,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 5659304590,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 6304087985,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6426579571,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6426880724,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6531575542,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222195572,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222243784,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222259285,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231007093,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2024-04-20",
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance": "public",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231007094,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2024-04-20",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231023666,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7553604056,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "dome",
+    "check_date": "2025-01-30",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 8521507604,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "dome",
+    "man_made": "surveillance",
+    "operator": "Община Варна",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 8806126642,
+  "tags": {
+    "camera:direction": "50",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 9664500224,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10314873425,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "operator": "Enigma Guard",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10314873426,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10610604958,
+  "tags": {
+    "camera:mount": "gantry",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10610604959,
+  "tags": {
+    "camera:mount": "gantry",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 11216159250,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12041899694,
+  "tags": {
+    "camera:direction": "301",
+    "camera:mount": "building",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 12041899695,
+  "tags": {
+    "camera:direction": "94",
+    "camera:mount": "building",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 12092008627,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12137713016,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12180552297,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12794116901,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2025-03",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13055659554,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621742,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621743,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621744,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621745,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621746,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621747,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621748,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621749,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621750,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621751,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621752,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621753,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13371720838,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13418818836,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 13711964903,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "name": "Кричим",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608187,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608188,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608189,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608190,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608191,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608192,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608193,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608194,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608195,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608196,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608197,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608198,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608199,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608200,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624001,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624002,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624003,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624004,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624005,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624006,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624007,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624008,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624009,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624010,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808426996,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808426997,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808427000,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574301,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574304,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574305,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574308,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574309,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574310,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574311,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574312,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574313,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574314,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574315,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574316,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574317,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574318,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574319,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574320,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593416,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593417,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593418,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593419,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593420,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593421,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593422,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593423,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593424,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593425,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593426,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13813258618,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR"
+  }
+},
+{
+  "type": "node",
+  "id": 13813258619,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13927162420,
+  "tags": {
+    "camera:direction": "114",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "height": "3",
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14049620077,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14049620078,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306467,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306468,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306469,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306470,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442376,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442377,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442378,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442379,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442380,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882969,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882970,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882971,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882972,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882973,
+  "tags": {
+    "camera:direction": "both",
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882974,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882975,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882976,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882977,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882978,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882979,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882980,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882981,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882982,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882983,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882984,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882985,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882986,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226158,
+  "tags": {
+    "camera:direction": "both",
+    "camera:mount": "pole",
+    "check_date": "2026-08-05",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226159,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226160,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250902,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250903,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250904,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250905,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074919863,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074919864,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14078111759,
+  "tags": {
+    "direction": "120",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14107985555,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14108034295,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14108068132,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14110456373,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14110456374,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14130017220,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14130017222,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14135035433,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14135061528,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178467784,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178467785,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178485684,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+}
+
+  ]
+}
