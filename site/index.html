@@ -149,6 +149,21 @@ html.app .leaflet-top { z-index: 1001; }
 .chip { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 11px; font: 600 13px/1 var(--f-body); cursor: pointer; }
 .chip[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
 .chip:focus-visible { outline: 3px solid var(--lv2); outline-offset: 2px; }
+.ar-card { position: absolute; z-index: 1000; top: 10px; left: 56px; width: 320px; max-height: calc(100% - 20px); overflow-y: auto; box-sizing: border-box;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); font: 14px/1.4 var(--f-body); }
+.ar-card[hidden] { display: none; }
+.ar-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 4px; }
+.ar-t { padding-right: 24px; }
+@media (max-width: 820px) { .ar-card { top: auto; left: 8px; right: 8px; bottom: 22px; width: auto; max-height: 55%; } }
+.ar-t { font: 700 16px/1.2 var(--f-display); }
+.ar-sec { margin: 8px 0; }
+.ar-h { font: 700 12px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
+.ar-i { margin: 4px 0; }
+.ar-i .tag { display: inline-block; font: 700 11px/1 var(--f-display); padding: 3px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.ar-ok { color: var(--ok); }
+.ar-f { margin-top: 10px; }
+.ar-tip { background: var(--surface); color: var(--fg); border-color: var(--line); font: 600 13px/1.3 var(--f-body); }
+.ar-tip small { font-weight: 400; color: var(--muted); }
 .getapp { display: block; text-align: center; text-decoration: none; background: var(--ok); color: #fff; border-color: transparent; font-weight: 700; }
 @media (max-width: 820px) {
   main { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(0, 46%); }
@@ -487,6 +502,7 @@ function loadReports() {
   return fetch("reports.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
     if (reportLayer) map.removeLayer(reportLayer);
     reportLayer = LAYERS.rep = new ClusterLayer();
+    RAW.reports = js.reports || [];
     (js.reports || []).forEach(function (f) {
       var t = f.t, up = f.up || 0, down = f.down || 0;
       var exp = new Date(f.exp);
@@ -529,6 +545,7 @@ window.apiEvents = function (list, at) {
 function loadUkptp() {
   fetch("ukptp.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
     var layer = L.layerGroup(), tris = new ClusterLayer();
+    RAW.ukptp = js.sections || [];
     layer.addLayer(tris);
     var tri = L.divIcon({ className: "", iconSize: [26, 24], iconAnchor: [13, 12],
       html: '<svg width="26" height="24" viewBox="0 0 26 24"><path d="M13 1 25 23H1Z" fill="#fff" stroke="#E03131" stroke-width="3" stroke-linejoin="round"/>' +
@@ -548,6 +565,7 @@ function loadUkptp() {
 function loadRivers() {
   fetch("rivers.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
     var layer = new ClusterLayer(), C = ["#1C7ED6", "#FAB005", "#F76707", "#E03131"];
+    RAW.rivers = js.stations || [];
     (js.stations || []).forEach(function (s) {
       L.marker([s.lat, s.lon], { icon: dot(C[s.level], "≈", s.level ? 24 : 16, s.river), zIndexOffset: s.level * 100, sev: s.level >= 3 ? 3 : s.level >= 2 ? 2 : 1, pin: s.level >= 3 }).addTo(layer)
         .bindPopup("<b>р. " + esc(s.river) + " – " + esc(s.place) + "</b><br>Отток: " + s.q + " m³/s" +
@@ -563,6 +581,7 @@ function loadRivers() {
 function loadFires() {
   fetch("fires.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
     var layer = new ClusterLayer();
+    RAW.fires = js.fires || [];
     (js.fires || []).forEach(function (f) {
       L.marker([f.lat, f.lon], { icon: dot(f.n >= 3 ? "#E03131" : "#F76707", "🔥", f.n >= 3 ? 24 : 18, "Пожар"), sev: f.n >= 3 ? 2 : 1 }).addTo(layer)
         .bindPopup("<b>Пожар, засечен от сателит</b><br>Засичания: " + f.n + "<br>Последно: " +
@@ -799,6 +818,230 @@ function oldAppStop() {
   var n = 0, iv = setInterval(function () { if (isOld()) show(); if (shown || ++n > 40) clearInterval(iv); }, 250);   // look for 10 s
   try { new MutationObserver(function (m, o) { if (isOld()) { show(); o.disconnect(); } }).observe(document.head, { childList: true }); } catch (e) { /* no observer */ }
 }
+// 6.12 (Anima): a tap on the map (not on a road or a mark) outlines the municipality under it, or the whole region when
+// the map is zoomed out, and tells what is there: the weather (model for the municipality centre), the official NIMH warnings,
+// and the hazards and driver reports up to 10 km from the tapped point. Only our own files; not in the app (?app=1).
+// Towns and villages have no boundary in our data: a tap on one outlines its municipality.
+var AREA_KM = 10, AREA_REGION_ZOOM = 8;
+var REGIONS = { BGS: "Бургас", BLG: "Благоевград", DOB: "Добрич", GAB: "Габрово", HKV: "Хасково", JAM: "Ямбол", KNL: "Кюстендил",
+  KRZ: "Кърджали", LOV: "Ловеч", MON: "Монтана", PAZ: "Пазарджик", PDV: "Пловдив", PER: "Перник", PVN: "Плевен", RAZ: "Разград",
+  RSE: "Русе", SFO: "София", SHU: "Шумен", SLS: "Силистра", SLV: "Сливен", SML: "Смолян", SOF: "София (столица)", SZR: "Стара Загора",
+  TGV: "Търговище", VAR: "Варна", VID: "Видин", VRC: "Враца", VTR: "Велико Търново" };
+var WMO = { 0: "ясно", 1: "предимно ясно", 2: "разкъсана облачност", 3: "облачно", 45: "мъгла", 48: "мъгла със скреж",
+  51: "слаб ръмеж", 53: "ръмеж", 55: "силен ръмеж", 56: "замръзващ ръмеж", 57: "замръзващ ръмеж", 61: "слаб дъжд", 63: "дъжд",
+  65: "силен дъжд", 66: "замръзващ дъжд", 67: "замръзващ дъжд", 71: "слаб сняг", 73: "сняг", 75: "силен сняг", 77: "снежни зърна",
+  80: "превалявания", 81: "превалявания", 82: "силни превалявания", 85: "снеговалежи", 86: "силни снеговалежи",
+  95: "гръмотевици", 96: "гръмотевици с градушка", 99: "гръмотевици с градушка" };
+var NIMH_KIND = { hot: "Висока температура", cold: "Ниска температура", wind: "Силен вятър", rain: "Обилен дъжд", snow: "Сняг/поледица" };
+var RAW = {};          // the last reports, fires, rivers and accident sections, as the loaders read them
+var AREA = { munis: null, wait: null, air: null, alerts: null, got: 0, shape: null, ring: null, card: null };
+// names in munis.json are in small letters: "стара загора" -> "Стара Загора", but "Две могили", "Долна баня"
+var LOWER2 = { "дол": 1, "могили": 1, "баня": 1, "чифлик": 1, "бани": 1, "пазар": 1, "село": 1, "поле": 1, "бряг": 1 };
+function muniName(m) {
+  if (m.r === "SOF") return "Столична община";
+  return "Община " + m.n.split(" ").map(function (w, i) { return i && LOWER2[w] ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+}
+function regionName(r) { return r === "SOF" ? "София-град" : r === "SFO" ? "Софийска област" : "област " + (REGIONS[r] || r); }
+function areaData() {
+  if (AREA.munis) return Promise.resolve(AREA.munis);
+  if (!AREA.wait) AREA.wait = fetch("munis.json").then(function (r) { return r.json(); }).then(function (list) {
+    list.forEach(function (m) {
+      var b = [90, 180, -90, -180];
+      m.w.forEach(function (w) { for (var i = 0; i < w.length; i += 2) {
+        b[0] = Math.min(b[0], w[i]); b[1] = Math.min(b[1], w[i + 1]); b[2] = Math.max(b[2], w[i]); b[3] = Math.max(b[3], w[i + 1]); } });
+      m.b = b;
+    });
+    return (AREA.munis = list);
+  }).catch(function (e) { AREA.wait = null; throw e; });
+  return AREA.wait;
+}
+// weather and NIMH warnings: read again at most every 10 minutes
+function areaExtra() {
+  if (AREA.got && Date.now() - AREA.got < 10 * 60000) return Promise.resolve();
+  AREA.got = Date.now();
+  return Promise.all([
+    fetch("air.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.air = j; }).catch(function () { AREA.air = null; }),
+    fetch("alerts.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.alerts = j; }).catch(function () { AREA.alerts = null; })
+  ]);
+}
+// the boundary lines of a municipality close into rings: a point is inside when a line to the east crosses them an odd number of times
+function inMuni(m, lat, lon) {
+  if (lat < m.b[0] || lat > m.b[2] || lon < m.b[1] || lon > m.b[3]) return false;
+  var n = 0;
+  m.w.forEach(function (w) {
+    for (var i = 0; i + 3 < w.length; i += 2) {
+      var a = w[i], b = w[i + 1], c = w[i + 2], d = w[i + 3];
+      if ((a > lat) !== (c > lat) && lon < b + (lat - a) * (d - b) / (c - a)) n++;
+    }
+  });
+  return n % 2 === 1;
+}
+function muniAt(lat, lon) {
+  var list = AREA.munis || [];
+  for (var i = 0; i < list.length; i++) if (inMuni(list[i], lat, lon)) return list[i];
+  return null;
+}
+function wayLatLngs(w) { var o = []; for (var i = 0; i < w.length; i += 2) o.push([w[i], w[i + 1]]); return o; }
+// a region's outline: the lines of its municipalities, without those two of them share (they are inside the region)
+function regionWays(r) {
+  var seen = {};
+  AREA.munis.forEach(function (m) {
+    if (m.r !== r) return;
+    m.w.forEach(function (w) {
+      var back = []; for (var i = w.length - 2; i >= 0; i -= 2) back.push(w[i], w[i + 1]);
+      var a = w.join(","), b = back.join(","), k = a < b ? a : b;
+      seen[k] = seen[k] ? null : w;
+    });
+  });
+  return Object.keys(seen).filter(function (k) { return seen[k]; }).map(function (k) { return seen[k]; });
+}
+function areaClear() {
+  if (AREA.shape) { map.removeLayer(AREA.shape); AREA.shape = null; }
+  if (AREA.ring) { map.removeLayer(AREA.ring); AREA.ring = null; }
+}
+function areaDraw(ways, at) {
+  areaClear();
+  // on the roads' canvas: a second canvas on top would take the taps from the roads
+  AREA.shape = L.polyline(ways.map(wayLatLngs), { renderer: canvas, color: "#1E66F5", weight: 4, opacity: 0.9, interactive: false }).addTo(map);
+  AREA.ring = L.circle(at, { renderer: canvas, radius: AREA_KM * 1000, color: css("--muted") || "#5A616E", weight: 1.5, opacity: 0.8, dashArray: "4 6", fill: false, interactive: false }).addTo(map);
+}
+function todayISO() { return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" }); }
+function weatherHtml(m) {
+  var v = AREA.air && AREA.air.m ? AREA.air.m[m.r + "|" + m.n] : null;
+  if (!v || (v.t == null && !v.d)) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
+  var t = todayISO(), day = (v.d || []).filter(function (x) { return x[0] === t; })[0] || null, out = [];
+  if (v.t != null) out.push("<b>" + v.t + " °C</b> сега");
+  if (day) {
+    var s = WMO[day[3]] || "";
+    out.push("днес " + (s ? esc(s) + ", " : "") + day[1] + "…" + day[2] + " °C" + (day[6] >= 55 ? ", пориви до " + day[6] + " km/h" : ""));
+  }
+  return '<div class="ar-sec">' + out.join(" · ") + '<br><small>Модел Open-Meteo за центъра на ' + esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община")) + ", не измерване.</small></div>";
+}
+// official NIMH warnings for today: the municipality's own and the region's text (fog, storms)
+function nimhWarn(m) {
+  var a = AREA.alerts, out = [];
+  if (!a || !a.days) return out;
+  var d = a.days.filter(function (x) { return x.date === todayISO(); })[0];
+  if (!d) return out;
+  var mine = d.m[m.r + "|" + m.n] || {};
+  Object.keys(mine).forEach(function (k) { if (mine[k] > 0) out.push([mine[k], (NIMH_KIND[k] || k) + " (за общината, днес)"]); });
+  var r = d.r[m.r];
+  if (r && r.level > 0 && r.text) out.push([r.level, r.text + " (" + regionName(m.r) + ", днес)"]);
+  out.sort(function (x, y) { return y[0] - x[0]; });
+  return out.map(function (x) { return [Math.min(x[0], 3), "НИМХ: " + x[1]]; });
+}
+function near(lat, lon) {
+  var out = [];        // [level 1..3, text, km]
+  if (haz && roads) {
+    var best = {};      // one line per place and hazard, with the roads through it (a crossroads is one point of many roads)
+    roads.roads.forEach(function (r) {
+      r.cells.forEach(function (c) {
+        var lv = level(c), p = pts[c]; if (!lv || !p) return;
+        var d = km(lat, lon, p.lat, p.lon); if (d > AREA_KM) return;
+        var txt = describe(c).join(" · "), k = (p.near || c) + "|" + txt, b = best[k];
+        if (!b) b = best[k] = { lv: lv, txt: txt, near: p.near, d: d, roads: [] };
+        b.d = Math.min(b.d, d);
+        var name = r.cls === 0 ? r.ref.replace("A", "А") : r.ref;
+        if (b.roads.indexOf(name) < 0) b.roads.push(name);
+      });
+    });
+    Object.keys(best).forEach(function (k) {
+      var b = best[k], rs = b.roads.length > 3 ? b.roads.slice(0, 3).join(", ") + " и още " + (b.roads.length - 3) : b.roads.join(", ");
+      out.push([b.lv, b.txt + (b.near ? " край " + b.near : "") + " (" + (b.roads.length > 1 ? "пътища " : "път ") + rs + ")", b.d]);
+    });
+  }
+  (RAW.reports || []).forEach(function (f) {
+    var up = f.up || 0, down = f.down || 0;
+    if (!REPORT_NAMES[f.t] || new Date(f.exp) < new Date() || (down >= 2 && down > up)) return;
+    var d = km(lat, lon, f.lat, f.lon); if (d > AREA_KM) return;
+    out.push([(f.t === "accident" || f.t === "closed") ? 3 : 2, "Сигнал от шофьор: " + REPORT_NAMES[f.t] + (up >= 1 ? "" : " (непотвърден)"), d]);
+  });
+  (RAW.fires || []).forEach(function (f) {
+    var d = km(lat, lon, f.lat, f.lon); if (d <= AREA_KM) out.push([f.n >= 3 ? 2 : 1, "Пожар, засечен от сателит", d]);
+  });
+  (RAW.rivers || []).forEach(function (s) {
+    if (s.level < 2) return;
+    var d = km(lat, lon, s.lat, s.lon); if (d <= AREA_KM) out.push([s.level, "Висока вода: р. " + s.river + " – " + s.place, d]);
+  });
+  (RAW.ukptp || []).forEach(function (s) {
+    var d = Math.min.apply(null, s.c.map(function (p) { return km(lat, lon, p[0], p[1]); }));
+    if (d <= AREA_KM) out.push([1, "Участък с концентрация на ПТП: път " + s.road + ", км " + s.from + "–" + s.to, d]);
+  });
+  out.sort(function (a, b) { return b[0] - a[0] || a[2] - b[2]; });
+  return out;
+}
+function areaShow(at, m, whole) {
+  if (m.r === "SOF") whole = false;                                      // Sofia city is one municipality
+  var title = whole ? regionName(m.r) : muniName(m), sub = whole ? "" : regionName(m.r);
+  areaDraw(whole ? regionWays(m.r) : m.w, at);
+  var warn = nimhWarn(m), list = near(at.lat, at.lng), rows = warn.map(function (w) { return [w[0], w[1], null]; }).concat(list);
+  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<br><small>' + esc(sub) + "</small>" : "") + weatherHtml(m) +
+    '<div class="ar-h">Опасности до ' + AREA_KM + " km от точката</div>" +
+    (rows.length ? rows.slice(0, 12).map(function (x) {
+      return '<div class="ar-i"><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span> " + esc(x[1]) + (x[2] != null ? ' <small>' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") + "</div>";
+    }).join("") + (rows.length > 12 ? "<small>и още " + (rows.length - 12) + "</small>" : "")
+      : '<div class="ar-i ar-ok"><b>Няма опасности</b></div>') +
+    (m.r === "SOF" ? "" : '<div class="ar-f">' + (whole ? '<button class="chip" data-ar="m">Само ' + esc(muniName(m).replace("Община", "община")) + "</button>"
+      : '<button class="chip" data-ar="r">Цялата ' + esc(m.r === "SFO" ? "Софийска област" : regionName(m.r)) + "</button>") + "</div>") + "</div>";
+  var card = areaCard();
+  card.innerHTML = '<button class="ar-x" aria-label="Затвори">×</button>' + html;
+  card.hidden = false;
+  card.scrollTop = 0;
+  card.querySelector(".ar-x").addEventListener("click", areaClose);
+  var b = card.querySelector("[data-ar]");
+  // the card is drawn anew, so this button leaves the page: the map would then take the click as a tap on the map
+  if (b) b.addEventListener("click", function (e) { e.stopPropagation(); areaShow(at, m, b.getAttribute("data-ar") === "r"); });
+  // the whole outline in view, beside the card (never zoomed in further than the viewer had it)
+  var wide = !(window.matchMedia && matchMedia("(max-width: 820px)").matches);
+  map.fitBounds(AREA.shape.getBounds().extend(AREA.ring.getBounds()), { maxZoom: map.getZoom(),
+    paddingTopLeft: wide ? [card.offsetWidth + 70, 20] : [20, 20], paddingBottomRight: wide ? [20, 20] : [20, card.offsetHeight + 30] });
+}
+// the card with the area's information: in the map's corner on a computer, along the map's bottom on a phone
+function areaCard() {
+  if (AREA.card) return AREA.card;
+  var c = AREA.card = L.DomUtil.create("div", "ar-card", map.getContainer());
+  c.hidden = true;
+  c.setAttribute("role", "dialog");
+  L.DomEvent.disableClickPropagation(c);
+  L.DomEvent.disableScrollPropagation(c);
+  return c;
+}
+function areaClose() { if (AREA.card) AREA.card.hidden = true; areaClear(); }
+function areaTap(e) {
+  if (e.sourceTarget && e.sourceTarget !== map) return;    // a road, a mark or its popup answered the tap itself
+  if (AREA.skip || AREA.busy) return;                       // the tap only closed the layer list / a road opened its own popup
+  var at = e.latlng, whole = map.getZoom() <= AREA_REGION_ZOOM;
+  Promise.all([areaData(), areaExtra()]).then(function () {
+    var m = muniAt(at.lat, at.lng);
+    if (!m) { areaClose(); return; }      // outside Bulgaria
+    areaShow(at, m, whole);
+  }).catch(function () { /* no municipality file: the tap does nothing, as before */ });
+}
+// a hint with the name under the mouse (computers only; phones have no pointer that rests)
+function areaHover() {
+  if (!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+  var tip = L.tooltip({ direction: "top", offset: [0, -10], className: "ar-tip", opacity: 0.95 }), t = 0;
+  map.on("mousemove", function (e) {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      areaData().then(function () {
+        var m = muniAt(e.latlng.lat, e.latlng.lng);
+        if (!m) { map.closeTooltip(tip); return; }
+        var whole = map.getZoom() <= AREA_REGION_ZOOM, txt = whole ? regionName(m.r) : muniName(m);
+        tip.setLatLng(e.latlng).setContent(esc(txt) + '<br><small>Докоснете за времето и опасностите</small>');
+        if (!map.hasLayer(tip)) tip.addTo(map);
+      }).catch(function () {});
+    }, 150);
+  });
+  map.on("mouseout movestart", function () { clearTimeout(t); map.closeTooltip(tip); });
+}
+function areaInfo() {
+  map.on("preclick", function () { AREA.skip = !!document.querySelector(".lyr-box:not([hidden])"); });
+  // a road (canvas) passes its tap on to the map as well: when it has just opened its own popup, the tap is the road's
+  map.on("popupopen", function () { AREA.busy = true; setTimeout(function () { AREA.busy = false; }, 0); });
+  map.on("click", areaTap);
+  areaHover();
+}
 function appMode() {
   document.documentElement.classList.add("app");
   setTimeout(function () { map.invalidateSize(); }, 50);
@@ -1034,6 +1277,7 @@ function start() {
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();   // air needs the big municipality file: only when asked for
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
   setInterval(stamp, 60000);
+  if (!/[?&]app=1/.test(location.search)) areaInfo();      // the app has its own taps on the map
 }
 document.addEventListener("DOMContentLoaded", start);
 </script>
