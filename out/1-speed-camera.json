@@ -1,15 +1,829 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
-<head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8" lang="en"/>
-  <title>OSM3S Response</title>
-</head>
-<body>
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-06T10:49:43Z",
+    "timestamp_areas_base": "2026-12-06T08:33:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
 
-<p>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</p>
-<p><strong style="color:#FF0000">Error</strong>: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 </p>
+{
+  "type": "node",
+  "id": 277258281,
+  "lat": 43.0430175,
+  "lon": 24.5980079,
+  "tags": {
+    "camera:type": "fixed",
+    "highway": "speed_camera",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1066808752,
+  "lat": 42.1431084,
+  "lon": 24.7474726,
+  "tags": {
+    "direction": "280",
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 1119777378,
+  "lat": 42.5320907,
+  "lon": 26.0809801,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 1705480144,
+  "lat": 42.6508936,
+  "lon": 23.2899099,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "80"
+  }
+},
+{
+  "type": "node",
+  "id": 1943230427,
+  "lat": 43.2584160,
+  "lon": 27.8228495,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 1995903301,
+  "lat": 42.0087796,
+  "lon": 23.0748019,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 1995912806,
+  "lat": 41.9474437,
+  "lon": 23.0968099,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 2597479074,
+  "lat": 41.8726741,
+  "lon": 24.6909024,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 2700934155,
+  "lat": 42.1980567,
+  "lon": 24.6337943,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 2774582423,
+  "lat": 42.9909112,
+  "lon": 27.7948032,
+  "tags": {
+    "direction": "160",
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 3027994873,
+  "lat": 42.3563219,
+  "lon": 25.6570330,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 3449043679,
+  "lat": 42.5614182,
+  "lon": 27.5727642,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 3453952687,
+  "lat": 42.4159700,
+  "lon": 24.2723124,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 3502478284,
+  "lat": 43.0403399,
+  "lon": 24.5293241,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 3502605551,
+  "lat": 43.0474830,
+  "lon": 24.8873739,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 3552858144,
+  "lat": 43.2545727,
+  "lon": 26.5578569,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 3774626926,
+  "lat": 42.3852286,
+  "lon": 25.6489079,
+  "tags": {
+    "direction": "320",
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 3812298282,
+  "lat": 42.0637979,
+  "lon": 24.8180225,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 3882466899,
+  "lat": 43.0537945,
+  "lon": 25.6345728,
+  "tags": {
+    "enforcement": "maxspeed",
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 4204413889,
+  "lat": 42.4318646,
+  "lon": 23.8522192,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 4204418593,
+  "lat": 42.2781154,
+  "lon": 24.2775792,
+  "tags": {
+    "direction": "130",
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 4319115242,
+  "lat": 43.1585063,
+  "lon": 25.8816780,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 4389779740,
+  "lat": 43.4388969,
+  "lon": 24.5945365,
+  "tags": {
+    "direction": "270",
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 4390246589,
+  "lat": 42.1984275,
+  "lon": 24.6375717,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 4397017175,
+  "lat": 42.4645927,
+  "lon": 26.0695654,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 4407307655,
+  "lat": 43.8412931,
+  "lon": 25.9759860,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 4428346558,
+  "lat": 42.8263485,
+  "lon": 27.8768590,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 4498783471,
+  "lat": 42.6713183,
+  "lon": 23.9947782,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 4562350822,
+  "lat": 42.6946916,
+  "lon": 24.0756275,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 4887870998,
+  "lat": 41.9389236,
+  "lon": 24.2083008,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 4915574823,
+  "lat": 43.2260822,
+  "lon": 27.8577628,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 4915594097,
+  "lat": 43.2117317,
+  "lon": 27.8599206,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 4915594098,
+  "lat": 43.2116275,
+  "lon": 27.8598744,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 4915601536,
+  "lat": 43.3153993,
+  "lon": 26.9230297,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 4915617773,
+  "lat": 43.0751562,
+  "lon": 25.6821969,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 5002962629,
+  "lat": 42.4865743,
+  "lon": 27.4429704,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "80"
+  }
+},
+{
+  "type": "node",
+  "id": 5112263952,
+  "lat": 42.5555935,
+  "lon": 27.4272931,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 5233071391,
+  "lat": 42.6697696,
+  "lon": 23.4563254,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 5347959791,
+  "lat": 42.6037265,
+  "lon": 23.0797718,
+  "tags": {
+    "highway": "speed_camera",
+    "ref": "Traffic police",
+    "traffic_signals": "signal"
+  }
+},
+{
+  "type": "node",
+  "id": 5360271350,
+  "lat": 43.2133620,
+  "lon": 27.8943477,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 5365077846,
+  "lat": 42.1256406,
+  "lon": 26.5375173,
+  "tags": {
+    "direction": "45",
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 5502503224,
+  "lat": 42.6791352,
+  "lon": 23.3437384,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 5502503225,
+  "lat": 42.6652841,
+  "lon": 23.3731870,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 5502503226,
+  "lat": 42.6652141,
+  "lon": 23.3730361,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 5570669734,
+  "lat": 42.6889630,
+  "lon": 23.3399464,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 5670712124,
+  "lat": 42.6944174,
+  "lon": 27.7014344,
+  "tags": {
+    "direction": "45",
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 5670741964,
+  "lat": 42.4436939,
+  "lon": 27.5862904,
+  "tags": {
+    "direction": "245",
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 5795455336,
+  "lat": 42.1205033,
+  "lon": 24.7747652,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 6417637008,
+  "lat": 42.8789369,
+  "lon": 23.8034177,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 7696121657,
+  "lat": 43.0894624,
+  "lon": 25.4833835,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 7740010487,
+  "lat": 43.0571338,
+  "lon": 27.8608573,
+  "tags": {
+    "direction": "270",
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 8098936783,
+  "lat": 42.5889252,
+  "lon": 26.3718135,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 8612823086,
+  "lat": 41.7205572,
+  "lon": 23.1607103,
+  "tags": {
+    "direction": "100",
+    "highway": "speed_camera",
+    "maxspeed": "30"
+  }
+},
+{
+  "type": "node",
+  "id": 9538436288,
+  "lat": 42.9004725,
+  "lon": 25.3289538,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538468994,
+  "lat": 42.5307236,
+  "lon": 26.0781117,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538472835,
+  "lat": 42.4318057,
+  "lon": 25.6837110,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "60"
+  }
+},
+{
+  "type": "node",
+  "id": 9538478100,
+  "lat": 43.0317145,
+  "lon": 25.0823950,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538478101,
+  "lat": 43.0318060,
+  "lon": 25.0824412,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538478102,
+  "lat": 43.0318835,
+  "lon": 25.0824874,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538482687,
+  "lat": 42.4756047,
+  "lon": 25.8738104,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538502443,
+  "lat": 42.4977636,
+  "lon": 25.9936475,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 9538507998,
+  "lat": 42.4636512,
+  "lon": 26.0683293,
+  "tags": {
+    "fixme": "exact position",
+    "highway": "speed_camera",
+    "maxspeed": "140"
+  }
+},
+{
+  "type": "node",
+  "id": 9583029537,
+  "lat": 42.1432153,
+  "lon": 24.7505110,
+  "tags": {
+    "direction": "60",
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 11105830144,
+  "lat": 42.7125821,
+  "lon": 27.2544864,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 11545433892,
+  "lat": 43.1905004,
+  "lon": 27.0033183,
+  "tags": {
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 11799934177,
+  "lat": 42.5474748,
+  "lon": 24.8264596,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 12593613080,
+  "lat": 42.6841366,
+  "lon": 23.3466996,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "80"
+  }
+},
+{
+  "type": "node",
+  "id": 12593613092,
+  "lat": 42.7096799,
+  "lon": 23.2941025,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 12650321662,
+  "lat": 42.6760939,
+  "lon": 23.3219558,
+  "tags": {
+    "direction": "155",
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 12691985237,
+  "lat": 42.6258961,
+  "lon": 23.3511540,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "80"
+  }
+},
+{
+  "type": "node",
+  "id": 13261352210,
+  "lat": 42.6438086,
+  "lon": 23.3742258,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 13904206435,
+  "lat": 42.1386357,
+  "lon": 24.7728466,
+  "tags": {
+    "direction": "forward",
+    "enforcement": "maxspeed",
+    "highway": "speed_camera",
+    "man_made": "surveillance",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 13904206436,
+  "lat": 42.1387210,
+  "lon": 24.7727890,
+  "tags": {
+    "direction": "forward",
+    "enforcement": "maxspeed",
+    "highway": "speed_camera",
+    "man_made": "surveillance",
+    "maxspeed": "50"
+  }
+},
+{
+  "type": "node",
+  "id": 14159285390,
+  "lat": 42.1855152,
+  "lon": 24.4130990,
+  "tags": {
+    "direction": "both",
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 14298735306,
+  "lat": 42.6507683,
+  "lon": 23.2178766,
+  "tags": {
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 14301533975,
+  "lat": 42.6511407,
+  "lon": 23.2194993,
+  "tags": {
+    "direction": "45",
+    "highway": "speed_camera",
+    "maxspeed": "40"
+  }
+},
+{
+  "type": "node",
+  "id": 14318953859,
+  "lat": 41.9946069,
+  "lon": 24.8734226,
+  "tags": {
+    "direction": "both",
+    "highway": "speed_camera",
+    "maxspeed": "90"
+  }
+},
+{
+  "type": "node",
+  "id": 14383631130,
+  "lat": 42.1478040,
+  "lon": 24.6759203,
+  "tags": {
+    "direction": "both",
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14384464240,
+  "lat": 42.0240205,
+  "lon": 25.5726610,
+  "tags": {
+    "direction": "forward",
+    "highway": "speed_camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14384464241,
+  "lat": 42.0241316,
+  "lon": 25.5726832,
+  "tags": {
+    "direction": "forward",
+    "highway": "speed_camera"
+  }
+}
 
-</body>
-</html>
+  ]
+}
