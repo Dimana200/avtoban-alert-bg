@@ -576,7 +576,7 @@ function loadAir() {
         L.marker(m.c, { icon: dot(b[0], v.aqi, 22, m.n), sev: v.aqi > 60 ? 2 : 1 }).addTo(layer)
           .bindPopup("<b>Въздух – " + esc(m.n.charAt(0).toUpperCase() + m.n.slice(1)) + "</b><br>" + b[1] + " (индекс " + v.aqi + ")" +
             (v.pm10 != null ? "<br>PM10: " + v.pm10 + " µg/m³" : "") + (v.pm25 != null ? "<br>PM2.5: " + v.pm25 + " µg/m³" : "") +
-            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза CAMS (Copernicus) / Open-Meteo, не измерване.</small>");
+            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus) / Open-Meteo, а не измерено от станция.</small>");
       });
       setLayer("air", layer);
     }).catch(function () { /* optional */ });
@@ -832,7 +832,8 @@ function areaExtra() {
   AREA.got = Date.now();
   return Promise.all([
     fetch("air.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.air = j; }).catch(function () { AREA.air = null; }),
-    fetch("alerts.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.alerts = j; }).catch(function () { AREA.alerts = null; })
+    fetch("alerts.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.alerts = j; }).catch(function () { AREA.alerts = null; }),
+    fetch("nimh_now.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { AREA.now = j; }).catch(function () { AREA.now = null; })
   ]);
 }
 // the boundary lines of a municipality close into rings: a point is inside when a line to the east crosses them an odd number of times
@@ -877,16 +878,44 @@ function areaDraw(ways, at) {
   AREA.ring = L.circle(at, { renderer: canvas, radius: AREA_KM * 1000, color: css("--muted") || "#5A616E", weight: 1.5, opacity: 0.8, dashArray: "4 6", fill: false, interactive: false }).addTo(map);
 }
 function todayISO() { return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" }); }
-function weatherHtml(m) {
-  var v = AREA.air && AREA.air.m ? AREA.air.m[m.r + "|" + m.n] : null;
-  if (!v || (v.t == null && !v.d)) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
-  var t = todayISO(), day = (v.d || []).filter(function (x) { return x[0] === t; })[0] || null, out = [];
-  if (v.t != null) out.push("<b>" + v.t + " °C</b> сега");
+// 6.12 (Anima): the temperature "now" measured by a NIMH station when one is near the tapped point and its report is fresh;
+// otherwise the model value for the municipality centre, saying so. The day's forecast is always the model's.
+var STATION_KM = 25;
+function sofiaNowHours() {
+  var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour) / 3600000;
+}
+function nearStation(at) {
+  var js = AREA.now, best = null, now = sofiaNowHours();
+  if (!js || !js.stations) return null;
+  js.stations.forEach(function (st) {
+    if (st.t == null || !/^\d{2}\.\d{2}\.\d{4}$/.test(st.date || "") || !/^\d{1,2}$/.test(String(st.hour))) return;
+    var d = st.date.split("."), age = now - Date.UTC(+d[2], +d[1] - 1, +d[0], +st.hour) / 3600000;
+    if (age < -1 || age > 3) return;                         // an old report is not "now"
+    var dist = km(at.lat, at.lng, st.lat, st.lon);
+    if (dist <= STATION_KM && (!best || dist < best.dist)) best = { st: st, dist: dist };
+  });
+  return best;
+}
+function weatherHtml(m, at) {
+  var v = AREA.air && AREA.air.m ? AREA.air.m[m.r + "|" + m.n] : null, near = nearStation(at);
+  var where = esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община"));
+  if (!near && (!v || (v.t == null && !v.d))) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
+  var t = todayISO(), day = v ? (v.d || []).filter(function (x) { return x[0] === t; })[0] || null : null, out = [], notes = [];
+  if (near) {
+    out.push("<b>" + near.st.t + " °C</b> сега");
+    notes.push("Температурата сега е измерена от станция " + esc(near.st.n) + " на НИМХ в " + esc(near.st.hour) + " ч. (на " + Math.round(near.dist) + " km).");
+  } else if (v && v.t != null) {
+    out.push("<b>" + v.t + " °C</b> сега");
+    notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е от модел на Open-Meteo за центъра на " + where + ", а не измерена от станция.");
+  }
   if (day) {
     var s = WMO[day[3]] || "";
     out.push("днес " + (s ? esc(s) + ", " : "") + day[1] + "…" + day[2] + " °C" + (day[6] >= 55 ? ", пориви до " + day[6] + " km/h" : ""));
+    notes.push("Прогнозата за днес е от модел на Open-Meteo за центъра на " + where + ".");
   }
-  return '<div class="ar-sec">' + out.join(" · ") + '<br><small>Модел Open-Meteo за центъра на ' + esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община")) + ", не измерване.</small></div>";
+  return '<div class="ar-sec">' + out.join(" · ") + "<br><small>" + notes.join(" ") + "</small></div>";
 }
 // official NIMH warnings for today: the municipality's own and the region's text (fog, storms)
 function nimhWarn(m) {
@@ -946,7 +975,7 @@ function areaShow(at, m, whole) {
   var title = whole ? regionName(m.r) : muniName(m), sub = whole ? "" : regionName(m.r);
   areaDraw(whole ? regionWays(m.r) : m.w, at);
   var warn = nimhWarn(m), list = near(at.lat, at.lng), rows = warn.map(function (w) { return [w[0], w[1], null]; }).concat(list);
-  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<br><small>' + esc(sub) + "</small>" : "") + weatherHtml(m) +
+  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<br><small>' + esc(sub) + "</small>" : "") + weatherHtml(m, at) +
     '<div class="ar-h">Опасности до ' + AREA_KM + " km от точката</div>" +
     (rows.length ? rows.slice(0, 12).map(function (x) {
       return '<div class="ar-i"><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span> " + esc(x[1]) + (x[2] != null ? ' <small>' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") + "</div>";
