@@ -937,7 +937,7 @@ var GLBase = L.Layer.extend({
     if (!this._map || !this._gl) return;
     this._place();
     var m = this._map, c = m.getCenter();
-    this._gl.jumpTo({ center: [c.lng, c.lat], zoom: m.getZoom() - 1, bearing: m.getBearing ? -m.getBearing() : 0 });
+    this._gl.jumpTo({ center: [c.lng, c.lat], zoom: m.getZoom() - 1, bearing: -((m.getBearing && m.getBearing()) || 0) });   // the website does not turn: no bearing there
   },
   _anim: function (e) {           // Leaflet's zoom animation: MapLibre glides to the same place in the same time
     if (!this._gl) return;
