@@ -810,10 +810,33 @@ function osmTiles() {
   document.documentElement.classList.remove("vector");
   return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: OSM_ATTR }).addTo(map);
 }
-// TEST (app 1.79+, only with ?gl=1 from the app): the same map file drawn by MapLibre, which writes many more street names
-// (along the curve of the street). Older apps and the website keep the map below unchanged. Without WebGL, or if
-// MapLibre cannot be loaded, the map below is used.
-var GL_WANTED = /[?&]gl=1/.test(location.search) && !/[?&]test=1/.test(location.search);
+// The same map file drawn by MapLibre, which writes many more street names (along the curve of the street): the app from 1.79
+// (?gl=1) and the website. Apps older than 1.79 (they open the page with app=1 and without gl=1) keep the map below unchanged.
+// Without WebGL, or if MapLibre cannot be loaded, the map below is used. ?gl=0: the old map on the website (for comparison).
+var GL_WANTED = !/[?&]test=1/.test(location.search) && (/[?&]gl=1/.test(location.search) || (!/[?&]app=1/.test(location.search) && !/[?&]gl=0/.test(location.search)));
+// Names of places on the map (Anima, 6.12.2026): towns and villages only with names from the official list of НСИ (ЕКАТТЕ),
+// so OSM localities (местности, „Боклук тарла“, „Балъм дере“…), single houses and farms are not shown as if they were villages;
+// town quarters only when the name says so (кв., ж.к., жк, квартал, жилищен комплекс, к-с), махали and old names not.
+var SETTLEMENTS = null;                  // the ЕКАТТЕ names (selishta.json); null = not loaded: then no filter by name
+var NOT_SETTLEMENT = ["locality", "isolated_dwelling", "farm", "allotments"];     // Protomaps kind_detail of OSM place=* that are not villages
+var QUARTER_PREFIX = ["кв.", "кв ", "ж.к", "ж. к", "жк ", "жк.", "квартал ", "жилищен комплекс", "к-с "];
+var QUARTERS_IN_APP = true;              // the same quarter names also in the app (1.79+), which loads this page
+function loadSettlements() {
+  return fetch("selishta.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) { SETTLEMENTS = new Set(j.names); }).catch(function () { SETTLEMENTS = null; });
+}
+function placeName(p) { return String(p["name:bg"] || p.name || "").trim(); }
+function isSettlement(p) {
+  if (NOT_SETTLEMENT.indexOf(p.kind_detail) >= 0) return false;
+  if (!SETTLEMENTS) return true;
+  var n = placeName(p).replace(/^(гр\.|с\.|град|село)\s*/i, "").trim();
+  return !n || SETTLEMENTS.has(n);
+}
+function isQuarter(p) {
+  var n = placeName(p).toLowerCase();
+  return QUARTER_PREFIX.some(function (x) { return n.indexOf(x) === 0; });
+}
+function quartersShown() { return !/[?&]app=1/.test(location.search) || (QUARTERS_IN_APP && /[?&]gl=1/.test(location.search)); }   // older apps: as before
 var GL_LIBS = ["https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js",
   "https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js",
   "https://cdn.jsdelivr.net/npm/@protomaps/basemaps@5.7.2/dist/basemaps.js"];
@@ -838,12 +861,25 @@ function glStyle() {
   var dark = MAP_FLAVOR === "dark", flavor = basemaps.namedFlavor(dark ? "dark" : "light");
   var FILL = dark ? "#F1F3F5" : "#111418", HALO = dark ? "#0B0D12" : "#FFFFFF";
   function fix(l, region) {
-    if (l.id === "pois" || l.id === "places_subplace") return null;        // no shops, no town quarters / махали (as in the app since 1.72)
+    if (l.id === "pois") return null;                                       // no shops
+    if (l.id === "places_subplace") {                                       // town quarters: only кв./ж.к. (махали and old names not)
+      if (region || !quartersShown()) return null;
+      var low = ["downcase", ["coalesce", ["get", "name:bg"], ["get", "name"], ""]];
+      l.filter = ["all", ["in", ["get", "kind"], ["literal", ["neighbourhood", "macrohood"]]],
+        ["any"].concat(QUARTER_PREFIX.map(function (x) { return ["==", ["slice", low, 0, x.length], x]; }))];
+      l.minzoom = 11;                                                      // Leaflet zoom 12 and closer
+    }
+    if (l.id === "places_locality" && !region) {                           // towns and villages: not localities, houses, farms; ЕКАТТЕ names
+      var f = ["all", ["==", ["get", "kind"], "locality"], ["!", ["in", ["coalesce", ["get", "kind_detail"], ""], ["literal", NOT_SETTLEMENT]]]];
+      if (SETTLEMENTS) f.push(["in", ["coalesce", ["get", "name:bg"], ["get", "name"]], ["literal", Array.from(SETTLEMENTS)]]);
+      l.filter = f;
+    }
     if (l.type === "symbol") {
       l.paint = l.paint || {}; l.layout = l.layout || {};
       l.paint["text-color"] = FILL; l.paint["text-halo-color"] = HALO; l.paint["text-halo-width"] = 1.6;
       if (l["source-layer"] === "roads" && /labels/.test(l.id)) l.layout["text-size"] = 13;
-      else if (l["source-layer"] === "places") l.layout["text-size"] = glScale(l.layout["text-size"], 1.5);
+      else if (l["source-layer"] === "places" && l.id !== "places_subplace") l.layout["text-size"] = glScale(l.layout["text-size"], 1.5);
+      else if (l.id === "places_subplace") { l.paint["text-color"] = dark ? "#C9CED8" : "#4A4F5C"; l.layout["text-size"] = glScale(l.layout["text-size"], 1.15); }
       if (l.id === "roads_labels_minor") {                                   // small streets one step earlier (Leaflet zoom 14), footpaths as before
         l.minzoom = 13;
         l.filter = ["any", ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]], ["all", [">=", ["zoom"], 15], ["==", ["get", "kind"], "path"]]];
@@ -909,7 +945,7 @@ var GLBase = L.Layer.extend({
   }
 });
 function glBaseMap() {
-  Promise.all([loadScript(GL_LIBS[0]), loadScript(GL_LIBS[1]), loadScript(GL_LIBS[2])]).then(function () {
+  Promise.all([loadScript(GL_LIBS[0]), loadScript(GL_LIBS[1]), loadScript(GL_LIBS[2]), loadSettlements()]).then(function () {
     var pm = new pmtiles.Protocol(); maplibregl.addProtocol("pmtiles", pm.tile);
     document.documentElement.classList.add("vector");
     var gl = new GLBase().addTo(map);
@@ -924,6 +960,7 @@ function baseMap() {
 }
 function protoBaseMap() {
   if (/[?&]test=1/.test(location.search) || !window.protomapsL) { osmTiles(); return; }
+  if (!SETTLEMENTS) loadSettlements().then(function () { map.eachLayer(function (l) { if (l.labelRules && l.clearLayout) try { l.clearLayout(); l.rerenderTiles(); } catch (e) {} }); });
   var layer, region;
   try {
     document.documentElement.classList.add("vector");
@@ -937,7 +974,13 @@ function protoBaseMap() {
       dataLayer: "places", minzoom: 12,
       symbolizer: new protomapsL.CenteredTextSymbolizer({ labelProps: ["name:bg", "name"], fill: MAP_FLAVOR === "dark" ? "#c9ced8" : "#4a4f5c", stroke: MAP_FLAVOR === "dark" ? "#1c1f26" : "#ffffff", width: 2,
         font: "600 12px sans-serif" }),
-      filter: function (z, f) { return f.props.kind === "neighbourhood" || f.props.kind === "macrohood"; }
+      filter: function (z, f) { return (f.props.kind === "neighbourhood" || f.props.kind === "macrohood") && quartersShown() && isQuarter(f.props); }
+    });
+    // towns and villages: not OSM localities, houses, farms; with a name from ЕКАТТЕ (once the list is loaded)
+    if (layer.labelRules) layer.labelRules.forEach(function (r) {
+      if (r.dataLayer !== "places") return;
+      var of = r.filter;
+      r.filter = function (z, f) { return (!of || of(z, f)) && (f.props.kind !== "locality" || isSettlement(f.props)); };
     });
   } catch (e) { osmTiles(); return; }
   // the file must answer a small range request; otherwise fall back to the tiles
