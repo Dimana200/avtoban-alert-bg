@@ -1,0 +1,2271 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-06T10:44:34Z",
+    "timestamp_areas_base": "2026-12-06T08:33:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 176362293,
+  "lat": 43.0891950,
+  "lon": 25.4846338,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2025-04-21",
+    "man_made": "surveillance",
+    "operator": "Национално тол управление",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 277258281,
+  "lat": 43.0430175,
+  "lon": 24.5980079,
+  "tags": {
+    "camera:type": "fixed",
+    "highway": "speed_camera",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 560635648,
+  "lat": 42.9117059,
+  "lon": 27.8361592,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 801118880,
+  "lat": 43.2161762,
+  "lon": 27.9559919,
+  "tags": {
+    "camera:mount": "gantry",
+    "man_made": "surveillance",
+    "surveillance": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 801118964,
+  "lat": 43.2160897,
+  "lon": 27.9560538,
+  "tags": {
+    "camera:mount": "gantry",
+    "man_made": "surveillance",
+    "surveillance": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500594,
+  "lat": 43.2124884,
+  "lon": 27.9245103,
+  "tags": {
+    "camera:type": "dome",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500598,
+  "lat": 43.2127048,
+  "lon": 27.9241849,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2022-09-26",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500599,
+  "lat": 43.2123888,
+  "lon": 27.9242125,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1137500600,
+  "lat": 43.2127927,
+  "lon": 27.9244861,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1243235824,
+  "lat": 43.2246515,
+  "lon": 27.8664722,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802029,
+  "lat": 43.2280398,
+  "lon": 27.9027388,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802612,
+  "lat": 43.2279035,
+  "lon": 27.9022152,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270802962,
+  "lat": 43.2243807,
+  "lon": 27.9414991,
+  "tags": {
+    "camera:mount": "ceiling",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803110,
+  "lat": 43.2245534,
+  "lon": 27.8663630,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803144,
+  "lat": 43.2244533,
+  "lon": 27.9413650,
+  "tags": {
+    "camera:mount": "ceiling",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803213,
+  "lat": 43.2280759,
+  "lon": 27.9021885,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1270803391,
+  "lat": 43.2278702,
+  "lon": 27.9027591,
+  "tags": {
+    "camera:mount": "ceiling",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 1455381643,
+  "lat": 42.6249962,
+  "lon": 23.3507197,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 3161813475,
+  "lat": 42.7052987,
+  "lon": 23.3145038,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 3945270070,
+  "lat": 43.2098923,
+  "lon": 27.9208503,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2023-08-02",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4388444862,
+  "lat": 43.6117225,
+  "lon": 26.2316796,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4417390914,
+  "lat": 43.6018349,
+  "lon": 26.2446891,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4915574824,
+  "lat": 43.2394912,
+  "lon": 27.8393146,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 4915574825,
+  "lat": 43.2396730,
+  "lon": 27.8393817,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 5044748857,
+  "lat": 42.6576584,
+  "lon": 23.2725468,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 5659304590,
+  "lat": 42.5801105,
+  "lon": 27.6057028,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 6304087985,
+  "lat": 42.6978585,
+  "lon": 23.3347601,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6426579571,
+  "lat": 42.7005724,
+  "lon": 23.3339658,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6426880724,
+  "lat": 42.6933301,
+  "lon": 23.3339564,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 6531575542,
+  "lat": 43.2040624,
+  "lon": 27.9047061,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222195572,
+  "lat": 42.7943743,
+  "lon": 23.1473204,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222243784,
+  "lat": 42.7383760,
+  "lon": 23.2413912,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7222259285,
+  "lat": 42.7383323,
+  "lon": 23.2413640,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231007093,
+  "lat": 42.6888749,
+  "lon": 23.3231758,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2024-04-20",
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance": "public",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231007094,
+  "lat": 42.6882879,
+  "lon": 23.3230768,
+  "tags": {
+    "camera:type": "fixed",
+    "check_date": "2024-04-20",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7231023666,
+  "lat": 42.6929685,
+  "lon": 23.3345283,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 7553604056,
+  "lat": 43.2170119,
+  "lon": 27.9312634,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "dome",
+    "check_date": "2025-01-30",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 8521507604,
+  "lat": 43.2111297,
+  "lon": 27.9190895,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "dome",
+    "man_made": "surveillance",
+    "operator": "Община Варна",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 8806126642,
+  "lat": 42.6796098,
+  "lon": 23.3039559,
+  "tags": {
+    "camera:direction": "50",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 9664500224,
+  "lat": 43.0330481,
+  "lon": 25.0115750,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10314873425,
+  "lat": 43.4185589,
+  "lon": 24.6074518,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "operator": "Enigma Guard",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10314873426,
+  "lat": 43.4185315,
+  "lon": 24.6076631,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10610604958,
+  "lat": 42.7121613,
+  "lon": 23.4487911,
+  "tags": {
+    "camera:mount": "gantry",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 10610604959,
+  "lat": 42.7121810,
+  "lon": 23.4490180,
+  "tags": {
+    "camera:mount": "gantry",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 11216159250,
+  "lat": 42.6250280,
+  "lon": 23.3506531,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12041899694,
+  "lat": 41.7177860,
+  "lon": 26.3478955,
+  "tags": {
+    "camera:direction": "301",
+    "camera:mount": "building",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 12041899695,
+  "lat": 41.7177297,
+  "lon": 26.3481761,
+  "tags": {
+    "camera:direction": "94",
+    "camera:mount": "building",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 12092008627,
+  "lat": 43.7898238,
+  "lon": 25.9143238,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "outdoor",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12137713016,
+  "lat": 43.4669357,
+  "lon": 25.6711926,
+  "tags": {
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12180552297,
+  "lat": 42.6911279,
+  "lon": 23.3323849,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 12794116901,
+  "lat": 42.6691901,
+  "lon": 23.2977860,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "check_date": "2025-03",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13055659554,
+  "lat": 42.7011486,
+  "lon": 23.3106703,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621742,
+  "lat": 42.7064579,
+  "lon": 23.3001203,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621743,
+  "lat": 42.7062431,
+  "lon": 23.3010009,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621744,
+  "lat": 42.7060959,
+  "lon": 23.3019647,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621745,
+  "lat": 42.7060448,
+  "lon": 23.3021352,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621746,
+  "lat": 42.7056518,
+  "lon": 23.3051139,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621747,
+  "lat": 42.7057029,
+  "lon": 23.3060815,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621748,
+  "lat": 42.7056578,
+  "lon": 23.3057538,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621749,
+  "lat": 42.7056484,
+  "lon": 23.3059102,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621750,
+  "lat": 42.7057537,
+  "lon": 23.3078808,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621751,
+  "lat": 42.7056859,
+  "lon": 23.3088229,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621752,
+  "lat": 42.7056244,
+  "lon": 23.3097520,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13277621753,
+  "lat": 42.7055177,
+  "lon": 23.3106555,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13371720838,
+  "lat": 42.6960453,
+  "lon": 23.3098344,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13418818836,
+  "lat": 43.3125604,
+  "lon": 27.4226061,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 13711964903,
+  "lat": 41.9387921,
+  "lon": 24.4455910,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "name": "Кричим",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608187,
+  "lat": 42.7054659,
+  "lon": 23.3116510,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608188,
+  "lat": 42.7054279,
+  "lon": 23.3118434,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608189,
+  "lat": 42.7054178,
+  "lon": 23.3126312,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608190,
+  "lat": 42.7052265,
+  "lon": 23.3154100,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608191,
+  "lat": 42.7050316,
+  "lon": 23.3176163,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608192,
+  "lat": 42.7050422,
+  "lon": 23.3174787,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608193,
+  "lat": 42.7049385,
+  "lon": 23.3190876,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608194,
+  "lat": 42.7048621,
+  "lon": 23.3201605,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608195,
+  "lat": 42.7043682,
+  "lon": 23.3236324,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608196,
+  "lat": 42.7043551,
+  "lon": 23.3237758,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608197,
+  "lat": 42.7044126,
+  "lon": 23.3256943,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608198,
+  "lat": 42.7043192,
+  "lon": 23.3268438,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608199,
+  "lat": 42.7041295,
+  "lon": 23.3288031,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803608200,
+  "lat": 42.7042375,
+  "lon": 23.3295776,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624001,
+  "lat": 42.7044517,
+  "lon": 23.3314867,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624002,
+  "lat": 42.7040561,
+  "lon": 23.3329062,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624003,
+  "lat": 42.7034425,
+  "lon": 23.3331078,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624004,
+  "lat": 42.7029271,
+  "lon": 23.3332358,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624005,
+  "lat": 42.7021500,
+  "lon": 23.3334939,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624006,
+  "lat": 42.7013717,
+  "lon": 23.3337168,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624007,
+  "lat": 42.6997841,
+  "lon": 23.3341747,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624008,
+  "lat": 42.6987003,
+  "lon": 23.3344278,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624009,
+  "lat": 42.6986186,
+  "lon": 23.3344923,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13803624010,
+  "lat": 42.6955588,
+  "lon": 23.3347607,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808426996,
+  "lat": 42.6923377,
+  "lon": 23.3338568,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808426997,
+  "lat": 42.6916407,
+  "lon": 23.3329856,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808427000,
+  "lat": 42.6906369,
+  "lon": 23.3317108,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574301,
+  "lat": 42.6901807,
+  "lon": 23.3310906,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574304,
+  "lat": 42.6895170,
+  "lon": 23.3304008,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574305,
+  "lat": 42.6889411,
+  "lon": 23.3296423,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574308,
+  "lat": 42.6884468,
+  "lon": 23.3263084,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574309,
+  "lat": 42.6885329,
+  "lon": 23.3251296,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574310,
+  "lat": 42.6888788,
+  "lon": 23.3216138,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574311,
+  "lat": 42.6889698,
+  "lon": 23.3204031,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574312,
+  "lat": 42.6892524,
+  "lon": 23.3177839,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574313,
+  "lat": 42.6893735,
+  "lon": 23.3166173,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574314,
+  "lat": 42.6894537,
+  "lon": 23.3153368,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574315,
+  "lat": 42.6896831,
+  "lon": 23.3140880,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574316,
+  "lat": 42.6903384,
+  "lon": 23.3131457,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574317,
+  "lat": 42.6909129,
+  "lon": 23.3124757,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574318,
+  "lat": 42.6914562,
+  "lon": 23.3118187,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574319,
+  "lat": 42.6923208,
+  "lon": 23.3109363,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13808574320,
+  "lat": 42.6926009,
+  "lon": 23.3107175,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593416,
+  "lat": 42.6897046,
+  "lon": 23.3139759,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593417,
+  "lat": 42.6932757,
+  "lon": 23.3100060,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593418,
+  "lat": 42.6940780,
+  "lon": 23.3093997,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593419,
+  "lat": 42.6940315,
+  "lon": 23.3095465,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593420,
+  "lat": 42.6949597,
+  "lon": 23.3090199,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593421,
+  "lat": 42.6984490,
+  "lon": 23.3100187,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593422,
+  "lat": 42.6985631,
+  "lon": 23.3099686,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593423,
+  "lat": 42.6998116,
+  "lon": 23.3103919,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593424,
+  "lat": 42.6999138,
+  "lon": 23.3104037,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593425,
+  "lat": 42.7030870,
+  "lon": 23.3112127,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13809593426,
+  "lat": 42.7047611,
+  "lon": 23.3116561,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13813258618,
+  "lat": 42.7259414,
+  "lon": 23.2431265,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR"
+  }
+},
+{
+  "type": "node",
+  "id": 13813258619,
+  "lat": 42.7260151,
+  "lon": 23.2431908,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 13927162420,
+  "lat": 42.6988456,
+  "lon": 23.3505566,
+  "tags": {
+    "camera:direction": "114",
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "height": "3",
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance": "public",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14049620077,
+  "lat": 42.7337879,
+  "lon": 23.2497927,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14049620078,
+  "lat": 42.7337010,
+  "lon": 23.2497607,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306467,
+  "lat": 42.6334712,
+  "lon": 23.3338065,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306468,
+  "lat": 42.6334756,
+  "lon": 23.3337014,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306469,
+  "lat": 42.6255189,
+  "lon": 23.3520270,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14061306470,
+  "lat": 42.6232247,
+  "lon": 23.3686745,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442376,
+  "lat": 42.6252165,
+  "lon": 23.3525538,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442377,
+  "lat": 42.6516933,
+  "lon": 23.2881816,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442378,
+  "lat": 42.6554449,
+  "lon": 23.2844539,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442379,
+  "lat": 42.6245095,
+  "lon": 23.3576061,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14063442380,
+  "lat": 42.6515387,
+  "lon": 23.2880743,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882969,
+  "lat": 42.6375514,
+  "lon": 23.4495072,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882970,
+  "lat": 42.6651516,
+  "lon": 23.4570226,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882971,
+  "lat": 42.6522617,
+  "lon": 23.2862754,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882972,
+  "lat": 42.6225680,
+  "lon": 23.3985420,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882973,
+  "lat": 42.6238041,
+  "lon": 23.3666426,
+  "tags": {
+    "camera:direction": "both",
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882974,
+  "lat": 42.6536070,
+  "lon": 23.2821996,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882975,
+  "lat": 42.6375701,
+  "lon": 23.4493148,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882976,
+  "lat": 42.6221445,
+  "lon": 23.4098881,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882977,
+  "lat": 42.6647757,
+  "lon": 23.4572927,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882978,
+  "lat": 42.7075651,
+  "lon": 23.4538301,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882979,
+  "lat": 42.6226982,
+  "lon": 23.3985481,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882980,
+  "lat": 42.7045114,
+  "lon": 23.4501449,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882981,
+  "lat": 42.6580621,
+  "lon": 23.4558305,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882982,
+  "lat": 42.6222776,
+  "lon": 23.4098749,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882983,
+  "lat": 42.7045340,
+  "lon": 23.4503481,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882984,
+  "lat": 42.6452486,
+  "lon": 23.4524063,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882985,
+  "lat": 42.6524198,
+  "lon": 23.2863909,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14064882986,
+  "lat": 42.6580404,
+  "lon": 23.4560250,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226158,
+  "lat": 42.6240156,
+  "lon": 23.3779788,
+  "tags": {
+    "camera:direction": "both",
+    "camera:mount": "pole",
+    "check_date": "2026-08-05",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226159,
+  "lat": 42.6237895,
+  "lon": 23.3774483,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074226160,
+  "lat": 42.6237690,
+  "lon": 23.3782451,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250902,
+  "lat": 42.6273458,
+  "lon": 23.3480532,
+  "tags": {
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "material": "metal",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250903,
+  "lat": 42.6324453,
+  "lon": 23.3337040,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250904,
+  "lat": 42.6325277,
+  "lon": 23.3343930,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074250905,
+  "lat": 42.6324481,
+  "lon": 23.3336594,
+  "tags": {
+    "camera:mount": "pole",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "material": "metal",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14074919863,
+  "lat": 42.6270201,
+  "lon": 23.3488670,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14074919864,
+  "lat": 42.6269209,
+  "lon": 23.3487976,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14078111759,
+  "lat": 42.6329781,
+  "lon": 23.3332844,
+  "tags": {
+    "direction": "120",
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14107985555,
+  "lat": 42.6604739,
+  "lon": 23.2650568,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14108034295,
+  "lat": 42.6597074,
+  "lon": 23.2648673,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14108068132,
+  "lat": 42.6650070,
+  "lon": 23.2592664,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14110456373,
+  "lat": 42.7710477,
+  "lon": 23.2807777,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14110456374,
+  "lat": 42.7711473,
+  "lon": 23.2808206,
+  "tags": {
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14130017220,
+  "lat": 42.6580201,
+  "lon": 23.2723904,
+  "tags": {
+    "camera:direction": "forward",
+    "camera:mount": "pole",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14130017222,
+  "lat": 42.6575384,
+  "lon": 23.2727711,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "surveillance": "traffic",
+    "surveillance:type": "camera"
+  }
+},
+{
+  "type": "node",
+  "id": 14135035433,
+  "lat": 42.6639522,
+  "lon": 23.3136997,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14135061528,
+  "lat": 42.7048140,
+  "lon": 23.3213267,
+  "tags": {
+    "man_made": "surveillance",
+    "operator": "Столична община",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178467784,
+  "lat": 42.6550205,
+  "lon": 23.2840121,
+  "tags": {
+    "camera:mount": "pole",
+    "camera:type": "fixed",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178467785,
+  "lat": 42.6247691,
+  "lon": 23.3497526,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+},
+{
+  "type": "node",
+  "id": 14178485684,
+  "lat": 42.6335370,
+  "lon": 23.3328175,
+  "tags": {
+    "fixme": "verify position",
+    "man_made": "surveillance",
+    "manufacturer": "Hikvision",
+    "operator": "Министерство на вътрешните работи",
+    "operator:wikidata": "Q2594388",
+    "surveillance": "traffic",
+    "surveillance:type": "ALPR",
+    "surveillance:zone": "traffic"
+  }
+}
+
+  ]
+}
