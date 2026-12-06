@@ -1,0 +1,14 @@
+name: api proba (temporary)
+on:
+  push:
+    branches: [claude/api-proba]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://traffic.api.bg/ https://traffic.api.bg/road-status/nap https://traffic.api.bg/robots.txt; do
+            curl -s -m 30 -o /tmp/o -w "%{http_code} %{size_download} $u\n" -A "Mozilla/5.0" "$u" || echo "fail $u"
+          done
