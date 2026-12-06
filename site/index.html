@@ -194,7 +194,7 @@ html.app .leaflet-top { z-index: 1001; }
     <h2>Официални предупреждения (НИМХ)</h2>
     <div class="list" id="warn"></div>
     <p class="note">Прогнозни данни за квадрати от около 20 × 20 km, обновявани всеки час. Мъглата по прогноза е само „внимание“, защото проверката с летищата показа много фалшиви тревоги. „Опасно“ и „много опасно“ за мъгла идват от измервания: 5 летища и 39 станции на НИМХ, в радиус 25 km. Не заместват указанията на полицията и АПИ. При произшествие: <b>112</b>.</p>
-    <p class="note">Време: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Предупреждения: <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a> / НИМХ · Измервания и предупреждения по общини: <a href="https://weather.bg/obshtini/" target="_blank" rel="noopener">НИМХ (weather.bg)</a>, летища (METAR) · Пътища: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Камери: OpenStreetMap, Столична община, <a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0) · Средна скорост: БГ ТОЛ</p>
+    <p class="note">Време: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Предупреждения: <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a> / НИМХ · Измервания и предупреждения по общини: <a href="https://weather.bg/obshtini/" target="_blank" rel="noopener">НИМХ (weather.bg)</a>, летища (METAR) · Пътища: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Камери: OpenStreetMap, Столична община, МВР (решение по ЗДОИ, нетърговска цел), <a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0) · Средна скорост: БГ ТОЛ</p>
     <p class="note">© 2026 Avtoban Alert BG. Всички права запазени. Кодът и съдържанието на сайта не могат да се копират без писмено разрешение. · <a href="https://avtobanalertbg.netlify.app/#poveritelnost">Поверителност</a> · <a href="https://avtobanalertbg.netlify.app/#usloviya">Условия за ползване</a></p>
   </aside>
 </main>
@@ -229,7 +229,7 @@ var showCls = [true, true, true, true];
 var SHOW = { ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false };
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
 var LAYERS = {};   // speed, red, avg, rep, api, river, fire, air -> layerGroup
-function showLayer(k) { var l = LAYERS[k]; if (!l || !map) return; if (SHOW[k]) l.addTo(map); else map.removeLayer(l); }
+function showLayer(k) { var l = LAYERS[k]; if (!l || !map) return; if (SHOW[k]) l.addTo(map); else map.removeLayer(l); if (k === "speed" && LAYERS.mvr) { if (SHOW.speed) LAYERS.mvr.addTo(map); else map.removeLayer(LAYERS.mvr); } }
 
 // Markers that sit close together are drawn as one numbered circle when the map is zoomed out (own small code, no library).
 // The circle takes the colour of the worst item inside (red = accident / closed road, orange = warning, grey = camera).
@@ -441,6 +441,36 @@ function loadCameras() {
         (c.src === "nashi" ? "" : "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>"));
     });
     showLayer("speed"); showLayer("red");
+  }).catch(function () { /* optional */ });
+}
+
+// МВР cameras (decision under ЗДОИ, NON-COMMERCIAL use): ready ones + ones waiting for a check, shown read-only.
+// MVR_ON: the site has no ads. IF ADS ARE EVER ADDED TO THIS SITE, SET MVR_ON = false (Anima, 6.12.2026).
+// In the app (?app=1) the app draws them itself (assets/mvr_map.js, with voting), so the page skips them there.
+var MVR_ON = true;
+function loadMvr() {
+  if (!MVR_ON || /[?&]app=1/.test(location.search)) return;
+  fetch("mvr.json").then(function (r) { return r.json(); }).then(function (js) {
+    var g = LAYERS.mvr = new ClusterLayer();
+    function where(c) {
+      return esc(c.road) + (c.km ? ", " + esc(c.km) : "") + (c.place ? "<br>" + esc(c.place) : "") + (c.dir ? "<br>Посока: " + esc(c.dir) : "");
+    }
+    function mark(c, sure) {
+      var bg = sure ? "#E8590C" : "rgba(232,89,12,.55)", tag = sure ? "МВР" : "непотвърдена";
+      var icon = L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15],
+        html: '<div title="' + (sure ? "Камера за скорост · МВР" : "Непотвърдена камера · МВР") + '" style="position:relative;width:30px;height:30px">' +
+          '<div style="width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:' + bg + ';border:3px ' + (sure ? "solid" : "dashed") + ' #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:16px/1 sans-serif">📷</div>' +
+          '<div style="position:absolute;left:50%;top:32px;transform:translateX(-50%);white-space:nowrap;background:' + (sure ? "#1A1A1A;color:#fff" : "#FFD43B;color:#1A1A1A") + ';font:700 11px/1 sans-serif;padding:3px 5px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.4)">' + tag + '</div></div>' });
+      var lim = sure ? c.limitText : c.limit;
+      L.marker([c.lat, c.lon], { icon: icon, sev: 2 }).addTo(g).bindPopup(
+        "<b>" + (sure ? "Камера за скорост" : "Непотвърдена камера") + "</b><br><small>Данни от МВР, решение по ЗДОИ, т. " + esc(c.n) + " · " + esc(c.odmvr) + "</small><br>" +
+        where(c) + (lim ? "<br>Ограничение: " + esc(lim) : "") +
+        "<br><small>Позиция: " + esc(c.pos) + (c.note ? ". " + esc(c.note) : "") + "</small>" +
+        (sure ? "" : "<br><i>Не е проверена.</i>"), { maxWidth: 290 });
+    }
+    (js.ok || []).forEach(function (c) { mark(c, true); });
+    (js.wait || []).forEach(function (c) { mark(c, false); });
+    if (SHOW.speed && map) g.addTo(map);
   }).catch(function () { /* optional */ });
 }
 
@@ -1000,6 +1030,7 @@ function start() {
   layerControl();
   loadAvgSpeed();
   loadCameras();
+  loadMvr();
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();   // air needs the big municipality file: only when asked for
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
   setInterval(stamp, 60000);
