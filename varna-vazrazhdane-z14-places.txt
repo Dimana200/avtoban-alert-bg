@@ -1,0 +1,57 @@
+IN THE DATA (kind, kind_detail, name, min_zoom):
+locality | locality | Атанас Тарла | 13
+locality | locality | Ачмите | 13
+locality | locality | Балъм дере | 13
+locality | locality | Боклук тарла | 13
+locality | locality | Гебеджански път | 13
+locality | locality | До стадиона | 13
+locality | locality | Дядо Тодорова Тумба | 13
+locality | locality | Каваклък | 13
+locality | locality | Кайнака | 13
+locality | locality | Каракуштепе | 13
+locality | locality | Козаджи | 13
+locality | locality | Конфуто | 13
+locality | locality | Корията | 13
+locality | locality | Местност Върбанова Тумба | 13
+locality | locality | Местност Ментеше | 13
+locality | locality | Мирославови градини | 13
+locality | locality | Оранжериите | 13
+locality | locality | Ортачалъ | 13
+locality | locality | Старите лозя | 13
+locality | locality | Узун Давлам | 13
+locality | locality | Чанлъка | 13
+locality | locality | Ченгене Чешма | 13
+locality | locality | Ясака | 13
+locality | locality | м-т Луково/Арпалъка | 13
+locality | town | Аксаково | 8
+locality | village | Казашко | 11
+locality | village | Каменар | 12
+locality | village | Тополи | 11
+macrohood | quarter | Голяма Кокарджа | 11
+macrohood | quarter | Гъбена махала | 11
+macrohood | quarter | Малка Кокарджа | 11
+neighbourhood | neighbourhood | ж.к. Самолета | 13
+neighbourhood | neighbourhood | м-т Кокарджа | 13
+neighbourhood | neighbourhood | м-т Пчелина | 13
+neighbourhood | suburb | Колхозен пазар | 13
+neighbourhood | suburb | Максуда | 13
+neighbourhood | suburb | Новата махала | 13
+neighbourhood | suburb | ж.к. Възраждане 1 | 13
+neighbourhood | suburb | ж.к. Възраждане 2 | 13
+neighbourhood | suburb | ж.к. Възраждане 3 | 13
+neighbourhood | suburb | ж.к. Възраждане 4 | 13
+neighbourhood | suburb | ж.к. Младост 1 | 13
+neighbourhood | suburb | ж.к. Младост 2 | 13
+neighbourhood | suburb | ж.к. Победа | 13
+neighbourhood | suburb | ж.к. Св. Иван Рилски | 13
+neighbourhood | suburb | кв. Владиславово | 13
+neighbourhood | suburb | кв. Кайсиева градина | 13
+neighbourhood | suburb | кв. Трошево | 13
+neighbourhood | suburb | кв. Христо Ботев | 13
+
+SHOWN NOW:
+places_subplace: ж.к. Възраждане 1
+places_subplace: ж.к. Възраждане 3
+places_subplace: ж.к. Младост 1
+places_subplace: кв. Владиславово
+places_subplace: кв. Трошево

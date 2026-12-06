@@ -1,0 +1,24 @@
+IN THE DATA (kind, kind_detail, name, min_zoom):
+locality | locality | Атанас Тарла | 13
+locality | locality | Балъм дере | 13
+locality | locality | Боклук тарла | 13
+locality | locality | Местност Върбанова Тумба | 13
+locality | locality | Местност Ментеше | 13
+locality | locality | Ортачалъ | 13
+locality | locality | Узун Давлам | 13
+locality | locality | Ченгене Чешма | 13
+macrohood | quarter | Гъбена махала | 11
+neighbourhood | suburb | ж.к. Възраждане 1 | 13
+neighbourhood | suburb | ж.к. Възраждане 4 | 13
+neighbourhood | suburb | ж.к. Младост 1 | 13
+neighbourhood | suburb | ж.к. Св. Иван Рилски | 13
+neighbourhood | suburb | кв. Владиславово | 13
+neighbourhood | suburb | кв. Кайсиева градина | 13
+neighbourhood | suburb | кв. Трошево | 13
+
+SHOWN NOW:
+places_subplace: ж.к. Възраждане 1
+places_subplace: ж.к. Възраждане 4
+places_subplace: ж.к. Младост 1
+places_subplace: кв. Владиславово
+places_subplace: кв. Кайсиева градина

@@ -1,0 +1,51 @@
+IN THE DATA (kind, kind_detail, name, min_zoom):
+locality | city | Варна | 6
+locality | locality | Балъм дере | 13
+locality | locality | Конфуто | 13
+locality | locality | Узун Давлам | 13
+locality | locality | м-т Вилите | 13
+locality | locality | м-т Джанавара | 13
+locality | locality | м-т Малка Чайка | 13
+locality | village | Каменар | 12
+macrohood | quarter | Голяма Кокарджа | 11
+macrohood | quarter | Гръцката махала | 11
+macrohood | quarter | Малка Кокарджа | 11
+neighbourhood | neighbourhood | Руски блокове | 13
+neighbourhood | neighbourhood | кв. Розова долина | 13
+neighbourhood | neighbourhood | м-т Кокарджа | 13
+neighbourhood | neighbourhood | м-т Пчелина | 13
+neighbourhood | neighbourhood | м-т Сотира | 13
+neighbourhood | suburb | Галата | 13
+neighbourhood | suburb | Зеленика | 13
+neighbourhood | suburb | Колхозен пазар | 13
+neighbourhood | suburb | Максуда | 13
+neighbourhood | suburb | Новата махала | 13
+neighbourhood | suburb | Рибарско селище Карантината | 13
+neighbourhood | suburb | Старата махала | 13
+neighbourhood | suburb | Цветен квартал | 13
+neighbourhood | suburb | Център | 13
+neighbourhood | suburb | ж.к. Възраждане 1 | 13
+neighbourhood | suburb | ж.к. Възраждане 2 | 13
+neighbourhood | suburb | ж.к. Възраждане 3 | 13
+neighbourhood | suburb | ж.к. Възраждане 4 | 13
+neighbourhood | suburb | ж.к. Младост 1 | 13
+neighbourhood | suburb | ж.к. Младост 2 | 13
+neighbourhood | suburb | ж.к. Победа | 13
+neighbourhood | suburb | ж.к. Св. Иван Рилски | 13
+neighbourhood | suburb | кв. Аспарухово | 13
+neighbourhood | suburb | кв. Бриз | 13
+neighbourhood | suburb | кв. Изгрев | 13
+neighbourhood | suburb | кв. Кайсиева градина | 13
+neighbourhood | suburb | кв. Левски | 13
+neighbourhood | suburb | кв. Трошево | 13
+neighbourhood | suburb | кв. Христо Ботев | 13
+neighbourhood | suburb | кв. Чайка | 13
+
+SHOWN NOW:
+places_locality: Варна
+places_subplace: ж.к. Възраждане 3
+places_subplace: ж.к. Победа
+places_subplace: кв. Левски
+places_subplace: кв. Трошево
+places_subplace: кв. Христо Ботев
+places_subplace: кв. Чайка
