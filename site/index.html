@@ -820,7 +820,7 @@ var GL_WANTED = !/[?&]test=1/.test(location.search) && (/[?&]gl=1/.test(location
 var SETTLEMENTS = null;                  // the ЕКАТТЕ names (selishta.json); null = not loaded: then no filter by name
 var NOT_SETTLEMENT = ["locality", "isolated_dwelling", "farm", "allotments"];     // Protomaps kind_detail of OSM place=* that are not villages
 var QUARTER_PREFIX = ["кв.", "кв ", "ж.к", "ж. к", "жк ", "жк.", "квартал ", "жилищен комплекс", "к-с "];
-var QUARTERS_IN_APP = true;              // the same quarter names also in the app (1.79+), which loads this page
+var QUARTERS_IN_APP = false;             // true: the same quarter names also in the app (1.79+); waits for Anima (6.12.2026)
 function loadSettlements() {
   return fetch("selishta.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) { SETTLEMENTS = new Set(j.names); }).catch(function () { SETTLEMENTS = null; });
