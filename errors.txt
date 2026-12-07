@@ -1,0 +1,3 @@
+app-nova: ["streetAt: ''"]
+app-stara: []
+sait-nova: []
