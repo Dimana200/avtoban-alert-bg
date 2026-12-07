@@ -1,0 +1,24 @@
+name: Karta MapLibre screenshots (temporary, branch claude/karta-maplibre only)
+# Remove before merging to main: only for looking at karta.html with the real map file.
+on:
+  push:
+    branches: [claude/karta-maplibre]
+    paths: ["site/karta.html", "site/karta.js", "tests/karta_shots.py", ".github/workflows/karta-shots.yml"]
+permissions:
+  contents: write
+concurrency: { group: karta-shots, cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright >/dev/null && python -m playwright install --with-deps chromium >/dev/null
+      - run: |
+          for f in hazards reports rivers fires alerts air nimh_now; do curl -sf https://dimana200.github.io/avtoban-alert-bg/$f.json -o site/$f.json || echo "no $f"; done
+          mkdir -p /tmp/shots && python3 tests/karta_shots.py /tmp/shots
+      - name: Screenshots to branch karta-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b karta-shots && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm shots
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" karta-shots
