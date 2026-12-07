@@ -6,7 +6,7 @@ Sources (both free to reuse):
   - Столична община, map „Безопасност СО - 2025“: places where speed cameras are being designed (data/cameras_sofia_2025.tsv);
   - MapAtlas European Camera Index, CC BY 4.0, "MapAtlas / MapMetrics driver reports", https://mapatlas.eu/camera-index
     (data/mapatlas-camera-index-BG.csv): class spot = speed camera, signal = traffic-light camera;
-  - our own finds in Google Street View (data/cameras_nashi.tsv), src "nashi", shown without a source.
+  - our own finds (data/cameras_nashi.tsv), src "nashi", shown without a source.
 Each camera: {lat, lon, limit, t: "speed" | "red", src}.
 Average-speed cameras of BG TOLL are in avgspeed.json, not here.
 """
