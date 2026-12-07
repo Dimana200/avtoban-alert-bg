@@ -634,8 +634,11 @@ function addOverlays() {
   add({ id: "roads-hot", type: "line", source: "roads", layout: Object.assign({ "line-sort-key": ["get", "lv"] }, round),
     paint: { "line-color": LVC, "line-width": ["+", W, 1] } });
   // accident sections (red dots along the road), АПИ detours (purple dashes), АПИ events (dashed; closed roads and accidents solid)
-  add({ id: "ln-ukptp", type: "line", source: "lines", filter: ["==", ["get", "kind"], "ukptp"], layout: round,
-    paint: { "line-color": "#E03131", "line-width": 9, "line-opacity": 0.85, "line-dasharray": [0.2, 0.9] } });
+  // zoomed out a section is only a few pixels long: a round red spot (as before); closer, red dots along the road
+  add({ id: "ln-ukptp-spot", type: "line", source: "lines", filter: ["==", ["get", "kind"], "ukptp"], maxzoom: toGl(12), layout: round,
+    paint: { "line-color": "#E03131", "line-width": 9, "line-opacity": 0.85 } });
+  add({ id: "ln-ukptp", type: "line", source: "lines", filter: ["==", ["get", "kind"], "ukptp"], minzoom: toGl(12), layout: round,
+    paint: { "line-color": "#E03131", "line-width": 9, "line-opacity": 0.85, "line-dasharray": [0, 1.1] } });
   add({ id: "ln-detour", type: "line", source: "lines", filter: ["==", ["get", "kind"], "detour"], minzoom: toGl(10),
     paint: { "line-color": "#AE3EC9", "line-width": 4, "line-opacity": 0.9, "line-dasharray": [2.5, 1.5] } });
   add({ id: "ln-api", type: "line", source: "lines", filter: ["==", ["get", "kind"], "api"], minzoom: toGl(10),
@@ -660,7 +663,7 @@ function addOverlays() {
     addIcon(id);
   });
 }
-var HIT_MARKS = ["pins", "pts", "pts-cl"], HIT_LINES = ["ln-api-hot", "ln-api", "ln-detour", "ln-ukptp"], HIT_ROADS = ["roads-hot", "roads-ok"];
+var HIT_MARKS = ["pins", "pts", "pts-cl"], HIT_LINES = ["ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
 function hit(point, layers, pad) {
   var have = layers.filter(function (id) { return gl.getLayer(id) && gl.getLayoutProperty(id, "visibility") !== "none"; });
   if (!have.length) return [];
