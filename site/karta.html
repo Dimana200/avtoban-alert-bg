@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* the app's own choice of theme (Авто / Светла / Тъмна): ?theme=light|dark */
-(function () { var t = new URLSearchParams(location.search).get("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); })();
+(function () { var t = new URLSearchParams(location.search).get("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); if (/[?&]app=1/.test(location.search)) document.documentElement.classList.add("app"); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avtoban Alert BG</title>
