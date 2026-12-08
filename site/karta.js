@@ -133,8 +133,8 @@ function load() {
     document.getElementById("upd").innerHTML = "<b>Данните не се заредиха.</b> Проверете интернета.";
   });
 }
-var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера" };
-var REPORT_LETTER = { accident: "!", stranded: "А", jam: "З", closed: "✕", roadworks: "Р", fog: "М", wind: "В", ice: "Л", rocks: "К", camera: "📷", fixedcam: "C" };
+var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера", bgtoll: "Екип на БГ ТОЛ" };
+var REPORT_LETTER = { accident: "!", stranded: "А", jam: "З", closed: "✕", roadworks: "Р", fog: "М", wind: "В", ice: "Л", rocks: "К", camera: "📷", fixedcam: "C", bgtoll: "Т" };
 // " · преди 12 мин" from the time the report was sent (empty when unknown)
 function agoText(at) {
   var t = at ? new Date(at).getTime() : NaN;
