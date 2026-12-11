@@ -10,7 +10,7 @@ import common  # noqa: F401 - IPv4-only patch
 
 URL = "https://firestore.googleapis.com/v1/projects/avtoban-alert-bg/databases/(default)/documents:runQuery"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "reports.json")
-TYPES = {"accident", "stranded", "jam", "closed", "roadworks", "fog", "wind", "rocks", "camera", "fixedcam", "ice", "bgtoll"}   # ice: "Заледен участък" (app 1.64+); bgtoll: "Екип на БГ ТОЛ" (8.12)
+TYPES = {"accident", "stranded", "jam", "closed", "roadworks", "fog", "wind", "rocks", "camera", "fixedcam", "ice", "bgtoll", "closedst"}   # closedst: "Затворена улица/подлез" (app 1.113, 11.12); ice: "Заледен участък" (app 1.64+); bgtoll: "Екип на БГ ТОЛ" (8.12)
 
 
 def num(x):
