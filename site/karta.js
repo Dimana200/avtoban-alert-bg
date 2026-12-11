@@ -1076,9 +1076,9 @@ function loadAvgSpeed() {
   }).catch(function () { /* optional */ });
 }
 // ---- 11.12 (app 1.113) „Докладвай проблем“ on a stationary camera (speed, traffic light, МВР). Only inside an app that has
-//      AvtobanApp.camFix (older apps and the website show no button). One report per phone and camera; the counts come from
-//      camfix.json (the server reads them every 15 minutes); from 2 equal reports: „може да е неточно“ (nothing is deleted). ----
-var CAMFIX = { cnt: {}, mine: null, open: {}, sending: {}, err: {} };
+//      AvtobanApp.camFix (older apps and the website show no button). One report per phone and camera. The reports are only
+//      written to the database for Anima to decide; nothing about them is shown to other users and nothing changes by itself. ----
+var CAMFIX = { mine: null, open: {}, sending: {}, err: {} };
 var CAMFIX_KINDS = [["gone", "Камерата я няма"], ["limit", "Друго ограничение"], ["dir", "Грешна посока"], ["place", "На друго място е"]];
 function camKey(c) { return "k" + Math.round(c.lat * 1e5) + "_" + Math.round(c.lon * 1e5); }
 function camFixApp() { try { return IS_APP && window.AvtobanApp && typeof AvtobanApp.camFix === "function"; } catch (e) { return false; } }
@@ -1089,19 +1089,10 @@ function camFixMine() {
   try { if (camFixApp() && typeof AvtobanApp.camFixMine === "function") CAMFIX.mine = JSON.parse(AvtobanApp.camFixMine() || "{}") || {}; } catch (e) { /* older app */ }
   return CAMFIX.mine;
 }
-function loadCamFix() {
-  fetch("camfix.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { CAMFIX.cnt = (j && j.c) || {}; camFixRedraw(); }).catch(function () { /* optional */ });
-}
 function camFixRedraw() { if (popItem && popItem.camId && POP && POP.isOpen()) POP.setHTML(itemHtml(popItem)); }
-// the part under a camera's own text: the warning from 2 equal reports, then the button (app only)
+// the part under a camera's own text: the button (app only); this phone's own report is the only thing it shows
 function camFixBlock(id) {
-  var h = "", n = CAMFIX.cnt[id];
-  if (n) {
-    var why = [];
-    CAMFIX_KINDS.forEach(function (k, i) { if ((n[i] || 0) >= 2) why.push(k[1].toLowerCase() + " (" + n[i] + ")"); });
-    if (why.length) h += '<br><b style="color:#E8590C">Може да е неточно</b><br><small>Шофьори докладваха: ' + why.join(", ") + ".</small>";
-  }
+  var h = "";
   if (!camFixApp()) return h;
   var mine = camFixMine()[id], q = "'" + id + "'";
   if (mine) return h + "<br><small>Вашият доклад е записан: „" + camFixName(mine) + "“.</small>";
@@ -1131,7 +1122,6 @@ lockFn("camFixed", function (id, ok, k, err) {
 
 // stationary speed cameras (OpenStreetMap + Столична община + MapAtlas)
 function loadCameras() {
-  loadCamFix();
   fetch("cameras.json").then(function (r) { return r.json(); }).then(function (js) {
     var sp = [], red = [];
     (js.cameras || []).forEach(function (c) {
