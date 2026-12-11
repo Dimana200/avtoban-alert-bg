@@ -1,0 +1,33 @@
+name: api-datex-proba
+on:
+  push:
+    branches: [claude/api-datex-proba]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: One request per stream
+        run: |
+          for s in Accident ClosedRoads; do
+            curl -s -o "$s.json" -w "$s HTTP %{http_code} bytes %{size_download} time %{time_total}s type %{content_type}\n" --max-time 120 -H "Accept-Encoding: gzip" --compressed "https://traffic.api.bg/EsriBg.RIA.DatexII.WebApi/api/$s/json" || echo "$s curl failed $?"
+            echo "--- head $s"; head -c 600 "$s.json"; echo
+            python3 - "$s.json" <<'PY'
+          import json,sys
+          try:
+              d=json.load(open(sys.argv[1]))
+          except Exception as e:
+              print("not json:",e); sys.exit()
+          def walk(o,p="",depth=0):
+              if depth>6: return
+              if isinstance(o,dict):
+                  for k,v in o.items(): walk(v,p+"/"+k,depth+1)
+              elif isinstance(o,list):
+                  print("list",p,len(o))
+                  if o: walk(o[0],p+"[0]",depth+1)
+          walk(d)
+          PY
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-proba
+          path: "*.json"
