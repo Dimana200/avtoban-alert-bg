@@ -133,8 +133,8 @@ function load() {
     document.getElementById("upd").innerHTML = "<b>Данните не се заредиха.</b> Проверете интернета.";
   });
 }
-var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера", bgtoll: "Екип на БГ ТОЛ" };
-var REPORT_LETTER = { accident: "!", stranded: "А", jam: "З", closed: "✕", roadworks: "Р", fog: "М", wind: "В", ice: "Л", rocks: "К", camera: "📷", fixedcam: "C", bgtoll: "Т" };
+var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера", bgtoll: "Екип на БГ ТОЛ", closedst: "Затворена улица/подлез" };
+var REPORT_LETTER = { accident: "!", stranded: "А", jam: "З", closed: "✕", roadworks: "Р", fog: "М", wind: "В", ice: "Л", rocks: "К", camera: "📷", fixedcam: "C", bgtoll: "Т", closedst: "У" };
 // " · преди 12 мин" from the time the report was sent (empty when unknown)
 function agoText(at) {
   var t = at ? new Date(at).getTime() : NaN;
@@ -1075,16 +1075,72 @@ function loadAvgSpeed() {
     setGroup("avg", items);
   }).catch(function () { /* optional */ });
 }
+// ---- 11.12 (app 1.113) „Докладвай проблем“ on a stationary camera (speed, traffic light, МВР). Only inside an app that has
+//      AvtobanApp.camFix (older apps and the website show no button). One report per phone and camera; the counts come from
+//      camfix.json (the server reads them every 15 minutes); from 2 equal reports: „може да е неточно“ (nothing is deleted). ----
+var CAMFIX = { cnt: {}, mine: null, open: {}, sending: {}, err: {} };
+var CAMFIX_KINDS = [["gone", "Камерата я няма"], ["limit", "Друго ограничение"], ["dir", "Грешна посока"], ["place", "На друго място е"]];
+function camKey(c) { return "k" + Math.round(c.lat * 1e5) + "_" + Math.round(c.lon * 1e5); }
+function camFixApp() { try { return IS_APP && window.AvtobanApp && typeof AvtobanApp.camFix === "function"; } catch (e) { return false; } }
+function camFixName(k) { for (var i = 0; i < CAMFIX_KINDS.length; i++) if (CAMFIX_KINDS[i][0] === k) return CAMFIX_KINDS[i][1]; return ""; }
+function camFixMine() {
+  if (CAMFIX.mine) return CAMFIX.mine;
+  CAMFIX.mine = {};
+  try { if (camFixApp() && typeof AvtobanApp.camFixMine === "function") CAMFIX.mine = JSON.parse(AvtobanApp.camFixMine() || "{}") || {}; } catch (e) { /* older app */ }
+  return CAMFIX.mine;
+}
+function loadCamFix() {
+  fetch("camfix.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { CAMFIX.cnt = (j && j.c) || {}; camFixRedraw(); }).catch(function () { /* optional */ });
+}
+function camFixRedraw() { if (popItem && popItem.camId && POP && POP.isOpen()) POP.setHTML(itemHtml(popItem)); }
+// the part under a camera's own text: the warning from 2 equal reports, then the button (app only)
+function camFixBlock(id) {
+  var h = "", n = CAMFIX.cnt[id];
+  if (n) {
+    var why = [];
+    CAMFIX_KINDS.forEach(function (k, i) { if ((n[i] || 0) >= 2) why.push(k[1].toLowerCase() + " (" + n[i] + ")"); });
+    if (why.length) h += '<br><b style="color:#E8590C">Може да е неточно</b><br><small>Шофьори докладваха: ' + why.join(", ") + ".</small>";
+  }
+  if (!camFixApp()) return h;
+  var mine = camFixMine()[id], q = "'" + id + "'";
+  if (mine) return h + "<br><small>Вашият доклад е записан: „" + camFixName(mine) + "“.</small>";
+  if (CAMFIX.sending[id]) return h + "<br>Изпращам…";
+  if (CAMFIX.err[id]) h += '<br><b style="color:#E03131">' + esc(CAMFIX.err[id]) + "</b>";
+  var btn = "width:100%;margin-top:8px;padding:10px 6px;border-radius:10px;font:700 15px sans-serif;";
+  if (!CAMFIX.open[id])
+    return h + '<button onclick="event.stopPropagation();camFixOpen(' + q + ')" style="' + btn + 'border:2px solid #1A1A1A;background:#fff;color:#1A1A1A">Докладвай проблем</button>';
+  h += '<div style="margin-top:6px">Какъв е проблемът?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">';
+  CAMFIX_KINDS.forEach(function (k) {
+    h += '<button onclick="event.stopPropagation();camFixSend(' + q + ",'" + k[0] + "')\" style=\"padding:10px 4px;border:0;border-radius:10px;background:#1A1A1A;color:#fff;font:700 14px sans-serif\">" + k[1] + "</button>";
+  });
+  return h + "</div>";
+}
+lockFn("camFixOpen", function (id) { CAMFIX.open[id] = 1; CAMFIX.err[id] = 0; setTimeout(camFixRedraw, 0); });
+lockFn("camFixSend", function (id, k) {
+  if (CAMFIX.sending[id] || camFixMine()[id] || !camFixName(k)) return;
+  CAMFIX.sending[id] = 1; CAMFIX.err[id] = 0; setTimeout(camFixRedraw, 0);
+  try { AvtobanApp.camFix(id, k); } catch (x) { CAMFIX.sending[id] = 0; CAMFIX.err[id] = "Докладът не е изпратен."; camFixRedraw(); }
+});
+// the app's answer: ok, or the reason it was not written
+lockFn("camFixed", function (id, ok, k, err) {
+  CAMFIX.sending[id] = 0;
+  if (ok) { camFixMine()[id] = k; CAMFIX.open[id] = 0; } else CAMFIX.err[id] = err || "Докладът не е записан.";
+  camFixRedraw();
+});
+
 // stationary speed cameras (OpenStreetMap + Столична община + MapAtlas)
 function loadCameras() {
+  loadCamFix();
   fetch("cameras.json").then(function (r) { return r.json(); }).then(function (js) {
     var sp = [], red = [];
     (js.cameras || []).forEach(function (c) {
       var isRed = c.t === "red";
-      (isRed ? red : sp).push({ lat: c.lat, lon: c.lon, img: signIcon(isRed ? "lights" : "fixedcam", null, 28), sev: 1,
-        html: "<b>" + (isRed ? "Камера на светофар" : "Камера за скорост") + "</b>" +
+      var cid = camKey(c), camHtml = "<b>" + (isRed ? "Камера на светофар" : "Камера за скорост") + "</b>" +
           (c.limit ? "<br>Ограничение " + c.limit + " km/h" : "") + (c.name ? "<br>" + esc(c.name) : "") +
-          (c.src === "nashi" ? "" : "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>") });
+          (c.src === "nashi" ? "" : "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>");
+      (isRed ? red : sp).push({ lat: c.lat, lon: c.lon, img: signIcon(isRed ? "lights" : "fixedcam", null, 28), sev: 1, camId: cid,
+        html: function () { return camHtml + camFixBlock(cid); } });   // 11.12: + „Докладвай проблем“ (app 1.113)
     });
     setGroup("speed", sp); setGroup("red", red);
   }).catch(function () { /* optional */ });
@@ -1098,8 +1154,8 @@ function loadReports() {
       var t = f.t, up = f.up || 0, down = f.down || 0;
       var exp = new Date(f.exp);
       if (!REPORT_NAMES[t] || exp < new Date() || (down >= 2 && down > up)) return;
-      var sure = up >= 1, hot = t === "accident" || t === "closed";      // unconfirmed ones are paler and not spoken by the app
-      items.push({ lat: f.lat, lon: f.lon, img: signIcon(t, null, 32, sure ? 1 : 0.6), sev: hot ? 3 : 2, pin: hot,
+      var sure = up >= 1, hot = t === "accident" || t === "closed" || t === "closedst";      // unconfirmed ones are paler and not spoken by the app
+      items.push({ lat: f.lat, lon: f.lon, img: signIcon(t === "closedst" ? "closed" : t, null, 32, sure ? 1 : 0.6), sev: hot ? 3 : 2, pin: hot,   // 11.12: a closed street/underpass has the sign of a closed road
         html: "<b>Сигнал от шофьор: " + esc(REPORT_NAMES[t]) + "</b>" + (sure ? "" : " <i>(непотвърден)</i>") +
           "<br>Потвърдили: " + up + " · Няма го: " + down + agoText(f.at) +
           "<br>Валиден до " + exp.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) + " ч." });
@@ -1248,7 +1304,7 @@ function loadAir() {
   });
   lockFn("mvrOk", function (list) {
     window.__mvrOkG = setGroup("mvrok", (list || []).map(function (c) {
-      return { lat: c.lat, lon: c.lon, img: mvrIcon(true), z: 400, sev: 2, html: okPop(c) };
+      return { lat: c.lat, lon: c.lon, img: mvrIcon(true), z: 400, sev: 2, camId: c.id, html: function () { return okPop(c) + camFixBlock(c.id); } };   // 11.12: + „Докладвай проблем“
     }), "speed");
     return 1;
   });

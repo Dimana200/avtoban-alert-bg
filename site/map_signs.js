@@ -30,7 +30,7 @@ function svg(k,v){var x=k==='weight'?circ('<text x="50" y="60" text-anchor="midd
 return {svg:svg,keys:Object.keys(P)};})();
 function sgIcon(k,v,size,op,title){return L.divIcon({className:'',iconSize:[size,size],iconAnchor:[size/2,size/2],html:'<div title="'+(title||'').replace(/"/g,'')+'" style="width:'+size+'px;height:'+size+'px;opacity:'+(op||1)+'">'+SG.svg(k,v)+'</div>'});}
 if(!window.__sgOn&&window.L){window.__sgOn=1;var __od=L.divIcon;
-var __RL={'!':'accident','А':'stranded','З':'jam','✕':'closed','Р':'roadworks','М':'fog','В':'wind','Л':'ice','К':'rocks','📷':'camera','C':'fixedcam','Т':'bgtoll'};
+var __RL={'!':'accident','А':'stranded','З':'jam','✕':'closed','Р':'roadworks','М':'fog','В':'wind','Л':'ice','К':'rocks','📷':'camera','C':'fixedcam','Т':'bgtoll','У':'closed'};
 L.divIcon=function(o){try{var h=(o&&o.html)||'',k=null,op=1;
 if(h.indexOf('#7B2FF7')>0){var m=h.match(/>([^<>]*)<\/div>$/);k=m&&__RL[m[1]];op=h.indexOf('dashed')>0?0.6:1;}
 else if(h.indexOf('title="Камера на светофар"')>0)k='lights';
