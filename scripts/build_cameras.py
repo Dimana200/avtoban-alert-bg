@@ -19,6 +19,8 @@ OUT = os.path.join(HERE, "..", "site", "cameras.json")
 SOFIA = os.path.join(HERE, "..", "data", "cameras_sofia_2025.tsv")
 NASHI = os.path.join(HERE, "..", "data", "cameras_nashi.tsv")
 MAPATLAS = os.path.join(HERE, "..", "data", "mapatlas-camera-index-BG.csv")
+# cameras added by hand (lon, lat, t, limit, src, name): kept as they are, not merged with the other sources
+RACHNO = os.path.join(HERE, "..", "data", "cameras_rachno.tsv")
 
 
 def num(v):
@@ -63,6 +65,16 @@ def main():
         if all(c["t"] != o["t"] or km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > (0.03 if c["src"] != o["src"] else 0.005)
                for o in out):
             out.append(c)
+    if os.path.exists(RACHNO):
+        for line in open(RACHNO, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            lon, lat, t, limit, src, name = (line.rstrip("\n").split("\t") + [""])[:6]
+            c = {"lat": float(lat), "lon": float(lon), "limit": int(limit or 0), "t": t, "src": src}
+            if name:
+                c["name"] = name
+            if all(c["t"] != o["t"] or km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > 0.005 for o in out):
+                out.append(c)
     json.dump({"cameras": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     print("cameras:", len(out), dict(Counter((c["src"], c["t"]) for c in out)))
