@@ -1128,7 +1128,7 @@ function loadCameras() {
       var isRed = c.t === "red";
       var cid = camKey(c), camHtml = "<b>" + (isRed ? "Камера на светофар" : "Камера за скорост") + "</b>" +
           (c.limit ? "<br>Ограничение " + c.limit + " km/h" : "") + (c.name ? "<br>" + esc(c.name) : "") +
-          (c.src === "nashi" ? "" : "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>");
+          (c.src === "osm" || c.src === "sofia" || c.src === "mapatlas" ? "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>" : "");
       (isRed ? red : sp).push({ lat: c.lat, lon: c.lon, img: signIcon(isRed ? "lights" : "fixedcam", null, 28), sev: 1, camId: cid,
         html: function () { return camHtml + camFixBlock(cid); } });   // 11.12: + „Докладвай проблем“ (app 1.113)
     });
