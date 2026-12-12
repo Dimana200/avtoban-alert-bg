@@ -597,6 +597,13 @@ function trafficHtml(p) {
     two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
     two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
     two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
+    if (d.k) {
+      var kn = function (x, w) { return x && x[0] ? w + " " + x[0] : ""; }, ks = function (x, w) { return x && x[0] && x[1] != null ? w + " " + x[1] : ""; };
+      more.push("За 1 час: " + [kn(d.k.l, "леки"), kn(d.k.t, "ТИР"), kn(d.k.b, "автобуси")].filter(Boolean).join(" · "));
+      var sp = [ks(d.k.l, "леки"), ks(d.k.t, "ТИР"), ks(d.k.b, "автобуси")].filter(Boolean);
+      if (sp.length) more.push("Скорост: " + sp.join(" · ") + " km/h");
+    }
     return '<div style="margin-top:8px"><b>Посока ' + esc(d.d) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
       (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
       '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
@@ -647,11 +654,16 @@ function loadTrafficStats() {
       (sl ? "<span>Данни за " + hm(sl) + "–" + hm(new Date(+sl + 15 * 60000)) + " ч." + (ago != null ? " (преди " + ago + " мин.)" : "") + "</span>" : "") + "</div>" +
       '<div class="tg">' +
       tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.") +
-      tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
-      tile("Ср. скорост, леки", n(t.speed_light) + " <i>km/h</i>", "по " + t.light_points + " точки") +
-      tile("Ср. скорост, всички", n(t.speed_all) + " <i>km/h</i>", "по " + t.points + " точки") + "</div>" +
-      '<p class="note">Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително. ' +
-      "БГ ТОЛ не дава отделни данни за ТИР в този поток, затова няма скорост и дял на ТИР.</p>";
+      (t.light_speed != null ?
+        tile("Текущ трафик", "~" + n(t.per_hour_cls) + " <i>МПС/ч</i>", "за последния час, сбор от " + t.cls_points + " точки") +
+        tile("Ср. скорост, леки коли", n(t.light_speed) + " <i>km/h</i>", t.light_share.toFixed(1).replace(".", ",") + "% от трафика") +
+        tile("Ср. скорост, ТИР над 12 т", n(t.heavy_speed) + " <i>km/h</i>", t.heavy_share.toFixed(1).replace(".", ",") + "% от трафика") +
+        "</div>" + '<p class="note">Автобуси: ' + t.bus_share.toFixed(1).replace(".", ",") + "% от трафика" + (t.bus_speed != null ? ", " + n(t.bus_speed) + " km/h" : "") +
+        ". Скоростите и дяловете са за последния час. Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително.</p>"
+      : tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
+        tile("Ср. скорост, леки", n(t.speed_light) + " <i>km/h</i>", "по " + t.light_points + " точки") +
+        tile("Ср. скорост, всички", n(t.speed_all) + " <i>km/h</i>", "по " + t.points + " точки") + "</div>" +
+        '<p class="note">Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително.</p>');
     box.hidden = false;
   }).catch(function () { box.hidden = true; });
 }

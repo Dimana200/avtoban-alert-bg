@@ -31,6 +31,13 @@ LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "
 ROADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "roads.json")
 SOFIA = ZoneInfo("Europe/Sofia")
 URL = "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
+# 12.12: the second public file of the same page: per point and direction the vehicles by class (motorbikes, cars, cars with
+# trailer, 5 lorry classes over 12 t, 2 bus classes) for the last 15 minutes and the last hour, with their average speeds.
+# Its speeds are in m/s: on 12.12 all 439 shared points were exactly 0.278 (= 1/3.6) of the speed file, counts equal.
+DATA_URL = "https://bgtoll.bg/index.php/traffic_passes/data"
+MS = 3.6
+LIGHT, HEAVY = ("class1_light",), ("class3_heavy_12t", "class4_heavy_2a", "class5_heavy_3a", "class6_heavy_4a", "class7_heavy_5a")
+BUS = ("class8_bus_12t", "class9_bus_heavy")
 STATUS = ("normal", "busy", "slowdown", "likely_congestion", "unknown")
 SEV = {"unknown": -1, "normal": 0, "busy": 1, "slowdown": 2, "likely_congestion": 3}
 
@@ -79,6 +86,63 @@ def stats(d, now=None):
             "speed_light": wavg((p.get("analysis_speed_kmh"), p.get("count15")) for p in fresh if p.get("analysis_metric") == "class1_light"),
             "light_points": sum(1 for p in fresh if p.get("analysis_metric") == "class1_light"),
             "last": last, "slots": sorted(slots), "recent": recent}
+
+
+def load_classes():
+    """{scp: record} from the data file, or {} when it cannot be read (the map works without it)"""
+    try:
+        if os.environ.get("TRAFFIC_DATA_FILE"):
+            with open(os.environ["TRAFFIC_DATA_FILE"], encoding="utf-8-sig") as f:
+                rows = json.load(f)
+        else:
+            raw = http(DATA_URL, timeout=90, tries=2, raw=True)
+            rows = json.loads(raw.decode("utf-8-sig"))
+        out = {str(r["scp"]): r for r in rows if isinstance(r, dict) and "scp" in r and isinstance(r.get("classes1Hour"), dict)}
+        print(f"classes: {len(out)} points, time {rows[0].get('time') if rows else None}")
+        return out
+    except Exception as e:  # noqa: BLE001 - optional
+        print("no classes:", e)
+        return {}
+
+
+def nint(v):
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
+
+
+def group(r, keys, period):
+    """vehicles and their average speed (km/h) of these classes in one record, period 15min or 1Hour"""
+    c, v = r.get("classes" + period) or {}, r.get("avg_speed_classes_" + period) or {}
+    n = sum(nint(c.get(k)) for k in keys)
+    sp = sum(nint(c.get(k)) * (v.get(k) or 0) for k in keys if isinstance(v.get(k), (int, float))) / n * MS if n else None
+    return n, sp
+
+
+def class_stats(cl):
+    """the whole country, last hour: vehicles, share and average speed of cars, lorries and buses (by the vehicles)"""
+    tot = sum(nint(r.get("count1Hour")) for r in cl.values())
+    res = {"per_hour_cls": tot, "cls_points": len(cl), "cls_time": next((r.get("time") for r in cl.values()), None)}
+    for name, keys in (("light", LIGHT), ("heavy", HEAVY), ("bus", BUS)):
+        n = sp = 0
+        for r in cl.values():
+            k, v = group(r, keys, "1Hour")
+            if k and v is not None:
+                n, sp = n + k, sp + k * v
+        res[name + "_n"] = n
+        res[name + "_share"] = round(100 * n / tot, 1) if tot else None
+        res[name + "_speed"] = round(sp / n, 1) if n else None
+    return res
+
+
+def kinds(r):
+    """one direction: cars / lorries / buses in the last hour and their speed in the last 15 minutes (km/h)"""
+    if not r:
+        return None
+    out = {}
+    for name, keys in (("l", LIGHT), ("t", HEAVY), ("b", BUS)):
+        n, _ = group(r, keys, "1Hour")
+        _, sp = group(r, keys, "15min")
+        out[name] = [n, round(sp) if sp is not None else None]
+    return out
 
 
 def hour(recent, ts):
@@ -145,6 +209,7 @@ def main():
         raise SystemExit(f"unknown schema {d.get('schema')!r}: the feed changed, the live file is kept")
     pts, out = d.get("points") or {}, []
     st = stats(d)
+    cl = load_classes()
     for b, bp in (d.get("base_points") or {}).items():
         dirs = []
         for scp in bp.get("direction_scps") or []:
@@ -156,7 +221,8 @@ def main():
             # confidence of the estimate, vehicles in 15 min and (from our own last runs) in 1 hour
             dirs.append({"d": p.get("direction"), "s": sts, "v": num(p.get("current_speed_kmh")),
                          "e": num(p.get("expected_speed_kmh")), "n": p.get("count15") if isinstance(p.get("count15"), int) else None,
-                         "h": hour(st["recent"].get(str(scp)), p.get("measured_slot_ts")),
+                         "h": nint(cl[str(scp)].get("count1Hour")) if str(scp) in cl else hour(st["recent"].get(str(scp)), p.get("measured_slot_ts")),
+                         "k": kinds(cl.get(str(scp))),
                          "r": num(p.get("speed_ratio"), 2), "vr": num(p.get("volume_ratio"), 2), "t": num(p.get("trend_15m_pct"), 3),
                          "c": num(p.get("confidence"), 2), "at": p.get("source_time_ts") if isinstance(p.get("source_time_ts"), int) else None,
                          "a": num(p.get("data_age_minutes"), 0)})
@@ -182,6 +248,8 @@ def main():
               f"{os.path.getsize(LINES) // 1024} KB")
     except (OSError, ValueError, KeyError) as e:  # no roads.json: the dots still work
         print("no lines:", e)
+    if cl:
+        st.update(class_stats(cl))
     with open(STATS, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, separators=(",", ":"))
     print(f"today {st['day']}: {st['passes']} passes in {st['slots_seen']}/{st['slots_day']} slots, {st['per_hour']}/h now, "
