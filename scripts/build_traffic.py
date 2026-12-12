@@ -189,6 +189,28 @@ ROAD_ENDS = {
     "198": ("Гоце Делчев", "Петрич"), "303": ("Левски", "Павликени"), "554": ("Нова Загора", "Харманли"),
 }
 
+# 12.12 (Anima: the places outside that table need names too): the roads with BG TOLL points that bgtoll.bg does not name.
+# bgtoll.bg's table follows the official order of each road (its first place -> its last place, the direction of the
+# kilometres): 37 of the 38 roads checked agree with the list of the republic road network on the OSM wiki
+# (wiki.openstreetmap.org/wiki/WikiProject_Bulgaria/Road_network and its page of third-class roads), only A-6 is the
+# other way round. So for these roads direction 1 = the first -> the last place of that list. It is the same rule as
+# bgtoll.bg's own names, not a check of each camera: no public file says which way a camera's direction 1 looks.
+ROAD_ENDS_LIST = {
+    "A-5": ("Варна", "Бургас"), "11": ("Видин", "Никопол"), "15": ("Враца", "Оряхово"),
+    "17": ("път I-3", "АМ Хемус"), "23": ("Русе", "Дулово"), "34": ("Плевен", "Никопол"), "52": ("Мечка", "Никопол"),
+    "57": ("Стара Загора", "Новоселец"), "58": ("Комунига", "Асеновград"), "59": ("Момчилград", "Гърция"),
+    "74": ("Преслав", "Подгорица"), "79": ("Елхово", "Бургас"), "82": ("Костенец", "София"), "88": ("Любимец", "Гърция"),
+    "101": ("Враца", "Гложене"), "112": ("Добри дол", "Монтана"), "102": ("Бела", "Монтана"), "106": ("Благоевград", "Северна Македония"),
+    "107": ("Дупница", "Кирилова поляна"), "108": ("Кресна", "Петрич"), "118": ("Гулянци", "Долна Митрополия"),
+    "197": ("Гоце Делчев", "Девин"), "204": ("Разград", "Добротица"), "205": ("Разград", "Тутракан"),
+    "208": ("Шумен", "Айтос"), "301": ("Гара Бяла", "Ловеч"), "305": ("Плевен", "Гложене"), "306": ("Луковит", "Оряхово"),
+    "503": ("Средец", "Симеоновград"), "507": ("Кърджали", "Манастир"), "536": ("Ямбол", "Маца"),
+    "601": ("Кюстендил", "Сърбия"), "816": ("Монтана", "Мърчево"), "822": ("Самоков", "Ихтиман"),
+    "842": ("Юндола", "Белово"), "866": ("Смолян", "Стамболийски"), "867": ("Средногорци", "Подкова"),
+    "902": ("Оброчище", "Кичево"), "906": ("Старо Оряхово", "Каблешково"), "3002": ("Гара Бяла", "Божурлук"),
+    "6009": ("Карнобат", "Ахелой"),
+}
+
 
 def road_code(ref):
     """our roads.json ref -> the code of the table: A1 -> A-1, I-8 -> 8, II-37 -> 37"""
@@ -199,9 +221,10 @@ def road_code(ref):
     return n if cls in ("I", "II", "III") and n.isdigit() else ref
 
 
-def load_segs():
+def load_segs(all_classes=False):
+    """the roads of roads.json: motorways, I and II class for the lines; with all_classes also III class (direction names)"""
     with open(ROADS, encoding="utf-8") as f:
-        return [s for s in json.load(f)["segments"] if s.get("k", 3) <= 2 and len(s.get("c") or []) >= 2]
+        return [s for s in json.load(f)["segments"] if (all_classes or s.get("k", 3) <= 2) and len(s.get("c") or []) >= 2]
 
 
 def place_roads(places, segs):
@@ -221,13 +244,48 @@ def place_roads(places, segs):
     return res
 
 
+# two roads side by side whose direction 1 goes the same way, so a place between them can take either's names:
+# A-3 (София -> Сандански) and I-1 (Видин -> Кулата) both go south from София past Дупница to Сандански.
+SAME_WAY = {frozenset(("A-3", "1"))}
+
+
+def road_ends(ref):
+    c = road_code(ref)
+    return ROAD_ENDS.get(c) or ROAD_ENDS_LIST.get(c)
+
+
+def name_roads(places, segs):
+    """{place id: ref} of the road whose direction names a place gets: the nearest road of roads.json (all classes, at
+    most 300 m). At a junction (another road at most 30 m further) the place gets no names, unless that road's
+    direction 1 goes to the same town (e.g. A-2 and I-2 at Девня both go to Варна): then they cannot be mixed up."""
+    grid = {}
+    for i, s in enumerate(segs):
+        for la, lo in s["c"]:
+            grid.setdefault((int(la * 20), int(lo * 20)), set()).add(i)
+    res = {}
+    for p in places:
+        gx, gy = int(p["lat"] * 20), int(p["lon"] * 20)
+        near = {i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((gx + dx, gy + dy), ())}
+        c = sorted((to_piece_m((p["lat"], p["lon"]), segs[i]["c"]), segs[i]["r"]) for i in near)
+        if not c or c[0][0] > 300:
+            continue
+        ref, ends = c[0][1], road_ends(c[0][1])
+        if not ends:
+            continue
+        rival = [r for m, r in c if r != ref and m <= c[0][0] + 30]
+        if any(not road_ends(r) or (road_ends(r)[1] != ends[1] and frozenset((road_code(r), road_code(ref))) not in SAME_WAY)
+               for r in rival):
+            continue
+        res[p["id"]] = ref
+    return res
+
+
 def name_directions(places, roads):
-    """adds "ln" (e.g. "София → Бургас") to the directions of the places on a road of ROAD_ENDS; returns how many places"""
+    """adds "ln" (e.g. "София → Бургас") to the directions of the places on a road with known ends; returns how many places"""
     n = 0
     for p in places:
-        ref, amb = roads.get(p["id"], (None, True))
-        ends = ROAD_ENDS.get(road_code(ref))
-        if amb or not ends:
+        ends = road_ends(roads.get(p["id"]))
+        if not ends:
             continue
         for d in p["dirs"]:
             if d.get("d") in (1, "1"):
@@ -296,7 +354,10 @@ def main():
     try:                                         # no roads.json: the dots still work, without lines and direction names
         segs = load_segs()
         roads = place_roads(out, segs)
-        print(f"direction names: {name_directions(out, roads)} of {len(out)} places")
+        named = {i: r for i, (r, amb) in roads.items() if not amb and road_code(r) in ROAD_ENDS}   # as before (bgtoll.bg's roads)
+        for i, r in name_roads([p for p in out if p["id"] not in named], load_segs(all_classes=True)).items():
+            named[i] = r                         # the rest: III class too, and the roads of ROAD_ENDS_LIST
+        print(f"direction names: {name_directions(out, named)} of {len(out)} places")
     except (OSError, ValueError, KeyError) as e:
         segs, roads = None, {}
         print("no roads:", e)

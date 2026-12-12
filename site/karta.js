@@ -23,7 +23,7 @@ var LV = ["Нормално", "Внимание", "Опасно", "Много о
 var WIDTH = [2.5, 2, 1.5, 1];          // half of the first version: thin lines; a tap still lands up to 14 px beside a road
 var showCls = [true, true, true, true];
 // what the viewer chose to see on the map (kept in this browser / this phone)
-var SHOW = { ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false,
+var SHOW = { wx: true, ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false,
   traffic: !/[?&]app=1/.test(location.search) };   // 12.12 live traffic (БГ ТОЛ): on for the website, off in the app until it is chosen
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -561,7 +561,7 @@ function setGroup(key, items, vis) {
   return g;
 }
 function setLines(key, lines) { LINES[key] = lines; ptsSoon(); }
-function showLayer(k) { ptsSoon(); if (k === "ok") roadsVisible(); }
+function showLayer(k) { ptsSoon(); if (k === "ok" || k === "wx") roadsVisible(); }
 function ptsSoon() { clearTimeout(ptsT); ptsT = setTimeout(ptsDraw, 30); }
 function visible(g) { return SHOW[g.vis] !== false; }
 function ptsDraw() {
@@ -613,7 +613,12 @@ function roadsFilter() {
   gl.setFilter("roads-hot", ["all", [">", ["get", "lv"], 0], ["in", ["get", "k"], ["literal", cls]]]);
   roadsVisible();
 }
-function roadsVisible() { if (gl && gl.getLayer("roads-ok")) gl.setLayoutProperty("roads-ok", "visibility", SHOW.ok ? "visible" : "none"); }
+// 12.12 (Anima): "Обстановка за времето по пътищата" off hides the coloured roads and their popups (app and website)
+function roadsVisible() {
+  if (!gl || !gl.getLayer("roads-ok")) return;
+  gl.setLayoutProperty("roads-ok", "visibility", SHOW.wx !== false && SHOW.ok ? "visible" : "none");
+  gl.setLayoutProperty("roads-hot", "visibility", SHOW.wx !== false ? "visible" : "none");
+}
 
 // ---- the layers of our own data, over the base map ----
 var OVERLAY_IDS = [];
@@ -787,7 +792,7 @@ function closeLayers() {
   try { if (window.AvtobanApp) AvtobanApp.layersOpen(false); } catch (e) { /* older app */ }
 }
 function layerControl() {
-  var NAMES = [["ok", "Пътища без опасност (зелени)"], ["speed", "Камери за скорост"], ["red", "Камери на светофар"],
+  var NAMES = [["wx", "Обстановка за времето по пътищата"], ["ok", "Пътища без опасност (зелени)"], ["speed", "Камери за скорост"], ["red", "Камери на светофар"],
                ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик на живо (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
                ["api", "Катастрофи, ремонти, затворени пътища (АПИ)"], ["ukptp", "Участъци с много катастрофи (ДАБДП)"],
                ["river", "Нива на реките (НИМХ)"],
