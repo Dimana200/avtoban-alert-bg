@@ -17,17 +17,18 @@ jobs:
           curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/p/page.h -o /tmp/p/page.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
           grep -oE '(src|href)="[^"]+\.(js|mjs)[^"]*"' /tmp/p/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'googletagmanager|gtag|cookie' | sort -u | head -25 > /tmp/p/js.txt; cat /tmp/p/js.txt
           i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; echo "$i $U" >> /tmp/p/js-map.txt; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/p/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; sleep 1; done < /tmp/p/js.txt
-      - name: Where the map gets its data (only the lines that name addresses, files, LOD and segments)
+      - name: The parts of the page code that load and colour the roads
         run: |
           python3 - <<'PY'
           import re
           s = open("/tmp/p/page.html", encoding="utf-8", errors="replace").read()
-          print("chars", len(s))
-          seen = set()
-          for m in re.finditer(r"fetch\(|XMLHttpRequest|\?feed=|pointsegments|_lod|lod_|LOD|_psv|_tsv|segments|geojson|\.json|traffic_passes/|index\.php|roads?_|ROAD_|tile|pmtiles|vector", s):
-              a = max(0, m.start() - 160); a = s.rfind("\n", 0, m.start()) + 1 if s.rfind("\n", 0, m.start()) > a else a
-              b = s.find("\n", m.end()); b = min(b if b > 0 else len(s), m.end() + 220)
-              k = s[a:b].strip()
-              if k in seen: continue
-              seen.add(k); print("@%d %s" % (m.start(), k[:380]))
+          def show(a, b):
+              print("===== %d-%d" % (a, b)); print(s[a:b])
+          show(139800, 148200)
+          i = s.find("async function fetchRoadDatasetCandidate"); i = i if i >= 0 else s.find("function fetchRoadDatasetCandidate")
+          show(i - 200, i + 6000)
+          show(446500, 456500)
+          for w in ("function roadColor", "function segmentColor", "glowColor", "function colorFor", "function statusColor", "roadStatus", "function speedColor"):
+              j = s.find(w)
+              if j >= 0: show(j - 300, j + 2500)
           PY
