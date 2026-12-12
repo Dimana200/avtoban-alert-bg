@@ -1061,7 +1061,8 @@ function pageStart() {
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
   if (SHOW.traffic) loadTraffic();
-  setInterval(function () { if (SHOW.traffic) loadTraffic(); }, 5 * 60000);   // the source is new every 15 minutes
+  loadTrafficStats();
+  setInterval(function () { if (SHOW.traffic) loadTraffic(); loadTrafficStats(); }, 5 * 60000);   // the source is new every 15 minutes
   setInterval(stamp, 60000);
   if (!IS_APP) areaHover();
 }
@@ -1278,6 +1279,26 @@ function loadTraffic() {
     });
     setGroup("traffic", items);
   }).catch(function () { /* optional: no traffic file yet */ });
+}
+// the numbers of the day in the panel (website only): traffic_stats.json from build_traffic.py
+function loadTrafficStats() {
+  var box = document.getElementById("tstats"); if (!box || IS_APP) return;
+  fetch("traffic_stats.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (t) {
+    var n = function (v) { return v == null ? "–" : Math.round(v).toLocaleString("bg-BG"); };
+    var sl = t.slot ? new Date(t.slot) : null, ago = sl ? Math.max(0, Math.round((Date.now() - sl - 15 * 60000) / 60000)) : null;
+    var hm = function (d) { return d.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }); };
+    var tile = function (h, v, sub) { return '<div class="tc"><small>' + h + "</small><b>" + v + "</b><span>" + sub + "</span></div>"; };
+    box.innerHTML = '<div class="th"><b>Трафик по БГ ТОЛ днес</b>' +
+      (sl ? "<span>Данни за " + hm(sl) + "–" + hm(new Date(+sl + 15 * 60000)) + " ч." + (ago != null ? " (преди " + ago + " мин.)" : "") + "</span>" : "") + "</div>" +
+      '<div class="tg">' +
+      tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.") +
+      tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
+      tile("Ср. скорост, леки", n(t.speed_light) + " <i>km/h</i>", "по " + t.light_points + " точки") +
+      tile("Ср. скорост, всички", n(t.speed_all) + " <i>km/h</i>", "по " + t.points + " точки") + "</div>" +
+      '<p class="note">Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително. ' +
+      "БГ ТОЛ не дава отделни данни за ТИР в този поток, затова няма скорост и дял на ТИР.</p>";
+    box.hidden = false;
+  }).catch(function () { box.hidden = true; });
 }
 // air quality per municipality (CAMS forecast), European AQI
 function loadAir() {
