@@ -30,6 +30,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "tr
 STATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "traffic_stats.json")   # the live one is downloaded first
 LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "traffic_lines.json")
 ROADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "roads.json")
+MUNIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "munis.json")
 SOFIA = ZoneInfo("Europe/Sofia")
 URL = "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
 # 12.12: the second public file of the same page: per point and direction the vehicles by class (motorbikes, cars, cars with
@@ -296,6 +297,75 @@ def name_directions(places, roads):
     return n
 
 
+def bearing(a, b):
+    """compass bearing from a to b (degrees 0..360)"""
+    r = math.pi / 180
+    y = math.sin((b[1] - a[1]) * r) * math.cos(b[0] * r)
+    x = math.cos(a[0] * r) * math.sin(b[0] * r) - math.sin(a[0] * r) * math.cos(b[0] * r) * math.cos((b[1] - a[1]) * r)
+    return (math.atan2(y, x) / r + 360) % 360
+
+
+def adiff(a, b):
+    d = abs(a - b) % 360
+    return 360 - d if d > 180 else d
+
+
+def road_axis(p, ref, segs):
+    """the compass line of road ref at place p (0..180, either way): the chord between the two points of that road
+    farthest apart within 1.5 km of the place (about 3 km of road, so a bend or a slip road does not decide it);
+    None when the road is not within 300 m or its points there are closer than 1 km together"""
+    here, near, close = (p["lat"], p["lon"]), [], False
+    for s in segs:
+        if s["r"] != ref:
+            continue
+        if not close and to_piece_m(here, s["c"]) <= 300:
+            close = True
+        near.extend(c for c in s["c"] if dist_m(here, c) <= 1500)
+    if not close or len(near) < 2:
+        return None
+    far = max(((dist_m(a, b), a, b) for i, a in enumerate(near) for b in near[i + 1:]), key=lambda x: x[0])
+    return bearing(far[1], far[2]) % 180 if far[0] >= 1000 else None
+
+
+def add_bearings(places, named, segs):
+    """12.12 (app voice "Натоварен трафик по дестинацията"): "b" for each named direction, the compass bearing in which
+    its vehicles drive at the place, so a phone can tell its own direction. The line comes from the road at the place;
+    which way along it is direction 1 comes from the town direction 1 drives to (its municipality's centre in
+    munis.json), or away from the town it comes from. Not given when neither town is known, when the place is within
+    3 km of that town, or when the road there runs across the way to the town (60..120 degrees). Returns how many places."""
+    try:
+        with open(MUNIS, encoding="utf-8") as f:
+            towns = {m["n"]: m["c"] for m in json.load(f) if isinstance(m.get("c"), list) and len(m["c"]) == 2}
+    except (OSError, ValueError, KeyError):
+        return 0
+    n = 0
+    for p in places:
+        ref = named.get(p["id"])
+        ends = road_ends(ref)
+        if not ends:
+            continue
+        axis = road_axis(p, ref, segs)
+        if axis is None:
+            continue
+        here, fr, to = (p["lat"], p["lon"]), towns.get(ends[0].lower()), towns.get(ends[1].lower())
+        if to and dist_m(here, to) >= 3000:
+            way = bearing(here, to)
+        elif fr and dist_m(here, fr) >= 3000:
+            way = (bearing(here, fr) + 180) % 360
+        else:
+            continue
+        if 60 <= adiff(axis, way) <= 120:
+            continue
+        b1 = axis if adiff(axis, way) < 90 else (axis + 180) % 360
+        for d in p["dirs"]:
+            if d.get("d") in (1, "1"):
+                d["b"] = round(b1)
+            elif d.get("d") in (2, "2"):
+                d["b"] = round((b1 + 180) % 360)
+        n += 1
+    return n
+
+
 def lines(places, segs, roads):
     """road pieces for every place: {place id: [[[lat, lon], ...], ...]}"""
     on = {}                                      # road ref -> [(place id, lat, lon)]
@@ -355,9 +425,11 @@ def main():
         segs = load_segs()
         roads = place_roads(out, segs)
         named = {i: r for i, (r, amb) in roads.items() if not amb and road_code(r) in ROAD_ENDS}   # as before (bgtoll.bg's roads)
-        for i, r in name_roads([p for p in out if p["id"] not in named], load_segs(all_classes=True)).items():
+        segs_all = load_segs(all_classes=True)
+        for i, r in name_roads([p for p in out if p["id"] not in named], segs_all).items():
             named[i] = r                         # the rest: III class too, and the roads of ROAD_ENDS_LIST
         print(f"direction names: {name_directions(out, named)} of {len(out)} places")
+        print(f"direction bearings: {add_bearings(out, named, segs_all)} of {len(out)} places")
     except (OSError, ValueError, KeyError) as e:
         segs, roads = None, {}
         print("no roads:", e)
