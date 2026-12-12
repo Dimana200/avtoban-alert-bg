@@ -1,5 +1,5 @@
 name: BG TOLL data probe (temporary, branch only)
-# ONE GET request to https://bgtoll.bg/index.php/traffic_passes/data to see what it holds. No loop. Delete the branch after.
+# One request to each BG TOLL file (data + speed), then a comparison of the speeds per point. No loop. Delete the branch after.
 on:
   push:
     branches: [claude/bgtoll-data-proba]
@@ -10,40 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: One request
+      - name: One request each
         run: |
-          code=$(curl -sS -4 --compressed --max-time 90 -A "avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)" \
-            -H "Accept: application/json, text/plain, */*" -H "Referer: https://bgtoll.bg/traffic_passes/" \
-            -D /tmp/h.txt -o /tmp/data.bin -w "%{http_code}" "https://bgtoll.bg/index.php/traffic_passes/data" || echo "curl failed")
-          echo "HTTP: $code"; echo "--- headers"; grep -iv "set-cookie\|report-to\|nel:" /tmp/h.txt || true
-          echo "--- size: $(wc -c < /tmp/data.bin) bytes"; file /tmp/data.bin || true
-          head -c 1500 /tmp/data.bin; echo
-      - name: Describe the JSON (no second request)
+          UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
+          curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/data.json "https://bgtoll.bg/index.php/traffic_passes/data"
+          curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/speed.json "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
+          ls -la /tmp/*.json
+      - name: Compare
         run: |
           python3 - <<'PY'
-          import json, collections
-          raw = open("/tmp/data.bin", "rb").read()
-          try:
-              d = json.loads(raw)
-          except Exception as e:
-              print("not JSON:", e); raise SystemExit(0)
-          def walk(x, path="$", depth=0):
-              if depth > 5: return
-              if isinstance(x, dict):
-                  print(f"{path}: dict {len(x)} keys: {list(x)[:40]}")
-                  items = list(x.items())
-                  if len(x) > 40:   # a map of ids: show the first two values only
-                      items = items[:2]
-                  for k, v in items:
-                      if isinstance(v, (dict, list)): walk(v, f"{path}.{k}", depth + 1)
-                      else: print(f"{path}.{k} = {json.dumps(v, ensure_ascii=False)[:160]}")
-              elif isinstance(x, list):
-                  print(f"{path}: list {len(x)}")
-                  for i, v in enumerate(x[:2]):
-                      if isinstance(v, (dict, list)): walk(v, f"{path}[{i}]", depth + 1)
-                      else: print(f"{path}[{i}] = {json.dumps(v, ensure_ascii=False)[:160]}")
-          walk(d)
-          s = json.dumps(d, ensure_ascii=False)
-          for w in ("Чепеларе", "class3_heavy_12t", "class1_light", "heavy", "length", "road", "direction", "Асеновград"):
-              i = s.find(w); print(f"--- '{w}':", s.count(w), "times", ("… " + s[max(0, i-300):i+500]) if i >= 0 else "")
+          import json, statistics as st
+          data = json.loads(open("/tmp/data.json", encoding="utf-8-sig").read())
+          sp = json.load(open("/tmp/speed.json"))["points"]
+          print("data time:", data[0].get("time"), "| speed slot:", json.load(open("/tmp/speed.json")).get("source_latest_slot_iso"))
+          rows = []
+          for p in data:
+              q = sp.get(str(p["scp"]))
+              if not q or not q.get("current_speed_kmh") or not p.get("average_speed_15min"): continue
+              rows.append((p["scp"], p["name"], p["average_speed_15min"], p.get("average_speed_1Hour"), q["current_speed_kmh"], q.get("analysis_speed_kmh"),
+                           q.get("expected_speed_kmh"), p["count15min"], q.get("count15"), p["avg_speed_classes_15min"].get("class1_light")))
+          print("matched points:", len(rows))
+          r = [a[2] / a[4] for a in rows]
+          print("ratio data15/speed: median %.2f, p10 %.2f, p90 %.2f" % (st.median(r), sorted(r)[len(r)//10], sorted(r)[9*len(r)//10]))
+          print("count15 equal:", sum(1 for a in rows if a[7] == a[8]), "of", len(rows))
+          print("scp name | data15 data1h | speed current analysis expected | n_data n_speed | data light")
+          for a in rows[:25]: print(a)
+          for a in rows:
+              if a[1] in ("Покровник", "Крушовица", "Мотел Ихтиман", "Чепеларе"): print("*", a)
           PY
