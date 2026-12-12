@@ -1,0 +1,24 @@
+name: BG TOLL page probe 2 (temporary, branch only)
+# Reads the traffic map page and the scripts it loads ONCE each (Anima 12.12: read-only requests allowed), keeps them as an artifact. No data loops.
+on:
+  push:
+    branches: [claude/bgtoll-proba-2]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Page and its scripts
+        run: |
+          UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
+          mkdir -p /tmp/p/js
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/p/page.h -o /tmp/p/page.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
+          grep -oE '(src|href)="[^"]+\.(js|mjs)[^"]*"' /tmp/p/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'googletagmanager|gtag|cookie' | sort -u | head -25 > /tmp/p/js.txt; cat /tmp/p/js.txt
+          i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; echo "$i $U" >> /tmp/p/js-map.txt; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/p/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; sleep 1; done < /tmp/p/js.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bgtoll-page
+          path: /tmp/p
+          retention-days: 3
