@@ -23,7 +23,8 @@ var LV = ["Нормално", "Внимание", "Опасно", "Много о
 var WIDTH = [2.5, 2, 1.5, 1];          // half of the first version: thin lines; a tap still lands up to 14 px beside a road
 var showCls = [true, true, true, true];
 // what the viewer chose to see on the map (kept in this browser / this phone)
-var SHOW = { ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false };
+var SHOW = { ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false,
+  traffic: !/[?&]app=1/.test(location.search) };   // 12.12 live traffic (БГ ТОЛ): on for the website, off in the app until it is chosen
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function color(lv) { return lv ? css("--lv" + lv) : css("--ok"); }
@@ -566,14 +567,14 @@ function visible(g) { return SHOW[g.vis] !== false; }
 function ptsDraw() {
   if (!gl || !gl.getSource("pts")) return;
   ITEMS = [];
-  var grouped = [], pins = [], lines = [];
+  var grouped = [], pins = [], lines = [], traffic = [];
   Object.keys(LAYERS).forEach(function (k) {
     var g = LAYERS[k]; if (!visible(g)) return;
     g._items.forEach(function (m) {
       var i = ITEMS.push(m) - 1;
       var f = { type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
-        properties: { i: i, img: m.img, sev: m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
-      (m.pin ? pins : grouped).push(f);
+        properties: { i: i, img: m.img, sev: m.key === "traffic" ? m.sev : m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
+      (m.key === "traffic" ? traffic : m.pin ? pins : grouped).push(f);
     });
   });
   Object.keys(LINES).forEach(function (k) {
@@ -586,6 +587,7 @@ function ptsDraw() {
   });
   gl.getSource("pts").setData({ type: "FeatureCollection", features: grouped });
   gl.getSource("pins").setData({ type: "FeatureCollection", features: pins });
+  if (gl.getSource("traffic")) gl.getSource("traffic").setData({ type: "FeatureCollection", features: traffic });
   gl.getSource("lines").setData({ type: "FeatureCollection", features: lines });
 }
 
@@ -624,6 +626,7 @@ function addOverlays() {
   gl.addSource("pts", { type: "geojson", data: empty, cluster: true, clusterRadius: 40, clusterMaxZoom: toGl(CL_MAXZ),
     clusterProperties: { sev: ["max", ["get", "sev"]] } });
   gl.addSource("pins", { type: "geojson", data: empty });
+  gl.addSource("traffic", { type: "geojson", data: empty });
   gl.addSource("me", { type: "geojson", data: empty });
   var W = ["match", ["get", "k"], 0, WIDTH[0], 1, WIDTH[1], 2, WIDTH[2], WIDTH[3]];
   var LVC = ["match", ["get", "lv"], 1, color(1), 2, color(2), color(3)];
@@ -633,6 +636,11 @@ function addOverlays() {
     paint: { "line-color": color(0), "line-width": W, "line-opacity": ["case", ["==", ["get", "k"], 3], 0.75, 1] } });
   add({ id: "roads-hot", type: "line", source: "roads", layout: Object.assign({ "line-sort-key": ["get", "lv"] }, round),
     paint: { "line-color": LVC, "line-width": ["+", W, 1] } });
+  // live traffic (БГ ТОЛ): the road around each place in the colour of the place, beside the road (the weather colours stay seen)
+  add({ id: "ln-traffic-case", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+    paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3.5, 12, 8], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6], "line-opacity": 0.9 } });
+  add({ id: "ln-traffic", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+    paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 5], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6] } });
   // accident sections (red dots along the road), АПИ detours (purple dashes), АПИ events (dashed; closed roads and accidents solid)
   // zoomed out a section is only a few pixels long: a round red spot (as before); closer, red dots along the road
   add({ id: "ln-ukptp-spot", type: "line", source: "lines", filter: ["==", ["get", "kind"], "ukptp"], maxzoom: toGl(12), layout: round,
@@ -657,13 +665,19 @@ function addOverlays() {
   add({ id: "pts", type: "symbol", source: "pts", filter: ["!", ["has", "point_count"]],
     layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
   add({ id: "pins", type: "symbol", source: "pins", layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
+  // live traffic (БГ ТОЛ), small dots over the other marks (the toll cameras of the average speed stand on the same spots):
+  // busy / slowdown / congestion always, the normal and unknown places only closer in
+  add({ id: "traffic-ok", type: "symbol", source: "traffic", filter: ["<", ["get", "sev"], 1], minzoom: toGl(9),
+    layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
+  add({ id: "traffic-hot", type: "symbol", source: "traffic", filter: [">=", ["get", "sev"], 1],
+    layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
   gl.on("styleimagemissing", function (e) {
     var id = e.id;
     if (!ICONS[id] && id.indexOf("cl|") === 0) { var p = id.split("|"); clusterIcon(p[1] === "999+" ? 1000 : +p[1], +p[2]); }
     addIcon(id);
   });
 }
-var HIT_MARKS = ["pins", "pts", "pts-cl"], HIT_LINES = ["ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
+var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
 function hit(point, layers, pad) {
   var have = layers.filter(function (id) { return gl.getLayer(id) && gl.getLayoutProperty(id, "visibility") !== "none"; });
   if (!have.length) return [];
@@ -774,7 +788,7 @@ function closeLayers() {
 }
 function layerControl() {
   var NAMES = [["ok", "Пътища без опасност (зелени)"], ["speed", "Камери за скорост"], ["red", "Камери на светофар"],
-               ["avg", "Средна скорост (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
+               ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик на живо (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
                ["api", "Катастрофи, ремонти, затворени пътища (АПИ)"], ["ukptp", "Участъци с много катастрофи (ДАБДП)"],
                ["river", "Нива на реките (НИМХ)"],
                ["fire", "Пожари (сателит NASA)"], ["air", "Качество на въздуха"]];
@@ -801,7 +815,9 @@ function layerControl() {
     var k = e.target.getAttribute("data-l"); if (!k) return;
     SHOW[k] = e.target.checked;
     try { localStorage.setItem("layers", JSON.stringify(SHOW)); } catch (err) { /* not kept, still works now */ }
-    if (k === "air" && SHOW.air && !LAYERS.air) loadAir(); else showLayer(k);
+    if (k === "air" && SHOW.air && !LAYERS.air) loadAir();
+    else if (k === "traffic" && SHOW.traffic && !LAYERS.traffic) loadTraffic();
+    else showLayer(k);
   });
 }
 var centerBtn = null;
@@ -1049,6 +1065,9 @@ function pageStart() {
   loadCameras();
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
+  if (SHOW.traffic) loadTraffic();
+  loadTrafficStats();
+  setInterval(function () { if (SHOW.traffic) loadTraffic(); loadTrafficStats(); }, 5 * 60000);   // the source is new every 15 minutes
   setInterval(stamp, 60000);
   if (!IS_APP) areaHover();
 }
@@ -1235,6 +1254,68 @@ function loadFires() {
     });
     setGroup("fire", items);
   }).catch(function () { /* optional */ });
+}
+// live traffic on the toll roads (БГ ТОЛ, 15-minute averages, traffic.json from build_traffic.py): one dot per place,
+// coloured by the status of the feed; the popup lists both directions
+var TRAFFIC = {
+  normal: ["#22C55E", "Нормален трафик", 12, 0], busy: ["#EAB308", "Натоварен трафик", 16, 1],
+  slowdown: ["#F97316", "Забавяне", 18, 2], likely_congestion: ["#EF4444", "Вероятно задръстване", 20, 3],
+  unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
+};
+var TRAFFIC_LN = null;                           // road pieces of every place (traffic_lines.json, the same from run to run)
+function trafficHtml(p) {
+  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null;
+  var rows = p.dirs.map(function (d) {
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, more = [];
+    if (d.at && (!newest || d.at > newest)) newest = d.at;
+    var two = function (x, y) { var l = [x, y].filter(Boolean).join(" · "); if (l) more.push(l); };
+    two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
+    two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
+    two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    return '<div style="margin-top:8px"><b>Посока ' + esc(d.d) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
+      (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
+      '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
+  }).join("");
+  var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
+  var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
+  return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
+    '<div style="margin-top:8px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</small></div>";
+}
+function loadTraffic() {
+  var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
+  Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
+    var js = a[0], pieces = a[1] || {}, items = [], lines = [];
+    (js.points || []).forEach(function (p) {
+      var st = TRAFFIC[p.s] || TRAFFIC.unknown, html = function () { return trafficHtml(p); };
+      items.push({ lat: p.lat, lon: p.lon, img: dotIcon(st[0], "", st[2]), z: st[3] * 10, sev: Math.max(0, st[3]), html: html });
+      // the road around the place in its colour (like "Пътища" on bgtoll.bg); a tap opens the same popup
+      (pieces[p.id] || []).forEach(function (c) { lines.push({ kind: "traffic", color: st[0], c: c, html: html, lat: p.lat, lon: p.lon }); });
+    });
+    setGroup("traffic", items);
+    setLines("traffic", lines);
+  }).catch(function () { /* optional: no traffic file yet */ });
+}
+// the numbers of the day in the panel (website only): traffic_stats.json from build_traffic.py
+function loadTrafficStats() {
+  var box = document.getElementById("tstats"); if (!box || IS_APP) return;
+  fetch("traffic_stats.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (t) {
+    var n = function (v) { return v == null ? "–" : Math.round(v).toLocaleString("bg-BG"); };
+    var sl = t.slot ? new Date(t.slot) : null, ago = sl ? Math.max(0, Math.round((Date.now() - sl - 15 * 60000) / 60000)) : null;
+    var hm = function (d) { return d.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }); };
+    var tile = function (h, v, sub) { return '<div class="tc"><small>' + h + "</small><b>" + v + "</b><span>" + sub + "</span></div>"; };
+    box.innerHTML = '<div class="th"><b>Трафик по БГ ТОЛ днес</b>' +
+      (sl ? "<span>Данни за " + hm(sl) + "–" + hm(new Date(+sl + 15 * 60000)) + " ч." + (ago != null ? " (преди " + ago + " мин.)" : "") + "</span>" : "") + "</div>" +
+      '<div class="tg">' +
+      tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.") +
+      tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
+      tile("Ср. скорост, леки", n(t.speed_light) + " <i>km/h</i>", "по " + t.light_points + " точки") +
+      tile("Ср. скорост, всички", n(t.speed_all) + " <i>km/h</i>", "по " + t.points + " точки") + "</div>" +
+      '<p class="note">Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително. ' +
+      "БГ ТОЛ не дава отделни данни за ТИР в този поток, затова няма скорост и дял на ТИР.</p>";
+    box.hidden = false;
+  }).catch(function () { box.hidden = true; });
 }
 // air quality per municipality (CAMS forecast), European AQI
 function loadAir() {
