@@ -18,36 +18,36 @@ jobs:
           curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/speed.json "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
           mkdir -p /tmp/js; grep -oE '(src|href)="[^"]+\.js[^"]*"' /tmp/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'google|gtag|cookie|jquery' | sort -u | head -15 > /tmp/js.txt; cat /tmp/js.txt
           i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; done < /tmp/js.txt
+      - name: Segments file (one request)
+        run: |
+          UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/seg.h -o /tmp/seg.json -w "seg %{http_code} %{size_download} %{content_type}\n" "https://bgtoll.bg/index.php/traffic_passes/pointsegments_light89"
+          grep -i "x-bgtoll\|content-type" /tmp/seg.h || true
       - name: Look
         run: |
-          echo "== urls, feed names, direction words"
-          cat /tmp/page.html /tmp/js/*.js 2>/dev/null | grep -oE "(feed=[a-z_0-9]+|traffic_passes/[A-Za-z_?=&./0-9-]*|pointsegments[^\"' ]{0,80}|segments?[A-Za-z_]{0,20}|direction[A-Za-z_]{0,20}|Посока[^\"'<]{0,40}|посока[^\"'<]{0,40}|light[0-9]+|lod[A-Za-z_0-9]{0,20})" | sort | uniq -c | sort -rn | head -80
-          echo "== context"
-          cat /tmp/page.html /tmp/js/*.js 2>/dev/null | grep -oE ".{0,200}(pointsegments|direction_name|dirName|directionName|direction_label|Посока).{0,200}" | head -25
+          echo "== code"
+          for w in "function makeDirectionHumanLabel" "makeDirectionHumanLabel(endpoints" "function segmentEndpointName" "endpoints =" "endpoints=" "const endpoints" "from_name" "to_name" "start_name" "end_name"; do echo "--- $w"; grep -oF -m3 -- "$w" /tmp/page.html >/dev/null && python3 -c "
+          import sys; s=open('/tmp/page.html',encoding='utf-8',errors='replace').read(); w=sys.argv[1]; i=0; n=0
+          while n<2:
+              i=s.find(w,i)
+              if i<0: break
+              print(s[max(0,i-300):i+900].replace(chr(10),' | ')); print('~~~'); i+=len(w); n+=1
+          " "$w"; done
           python3 - <<'PY'
           import json
-          data = json.loads(open("/tmp/data.json", encoding="utf-8-sig").read())
-          s = json.load(open("/tmp/speed.json"))
-          print("speed top keys:", list(s.keys()))
-          pts = s["points"]; bp = s.get("base_points") or {}
-          k0 = next(iter(pts)); print("point keys:", sorted(pts[k0].keys()))
-          items = list(bp.values()) if isinstance(bp, dict) else bp
-          print("base keys:", sorted(items[0].keys())); print("base sample:", json.dumps(items[0], ensure_ascii=False)[:600])
-          print("data keys:", sorted(data[0].keys()))
-          byscp = {str(d["scp"]): d for d in data}
-          for b in items:
-              if not any(w in json.dumps(b, ensure_ascii=False) for w in ("Горски извор", "Мотел Ихтиман", "Люлин", "Покровник")): continue
-              print("\nBASE", json.dumps(b, ensure_ascii=False)[:500])
-              for sc in b.get("direction_scps") or []:
-                  p = pts.get(str(sc), {}); d = byscp.get(str(sc), {})
-                  print("  scp", sc, "| speed:", json.dumps({k: v for k, v in p.items() if not isinstance(v, (int, float)) or k in ("lat", "lon", "direction", "dir", "bearing")}, ensure_ascii=False)[:300], "| data:", d.get("name"), d.get("lat"), d.get("lon"))
-          same = diff = 0
-          for b in items:
-              sc = b.get("direction_scps") or []
-              if len(sc) == 2 and str(sc[0]) in byscp and str(sc[1]) in byscp:
-                  a, c = byscp[str(sc[0])], byscp[str(sc[1])]
-                  if (a["lat"], a["lon"]) == (c["lat"], c["lon"]): same += 1
-                  else: diff += 1
-          print("\ndata pairs with same coords:", same, "different:", diff)
-          names = [d["name"] for d in data]; print("names with 'посока':", sum("посока" in x.lower() for x in names), "of", len(names))
+          raw = open("/tmp/seg.json", encoding="utf-8-sig", errors="replace").read()
+          print("seg head:", raw[:300])
+          try: g = json.loads(raw)
+          except Exception as e: print("not json", e); raise SystemExit
+          print("type", type(g).__name__, list(g.keys())[:20] if isinstance(g, dict) else len(g))
+          feats = g.get("features") if isinstance(g, dict) else g
+          print("features:", len(feats or []))
+          if feats:
+              print("props keys:", sorted((feats[0].get("properties") or {}).keys()))
+              print("geom:", (feats[0].get("geometry") or {}).get("type"))
+              for f in feats:
+                  pr = f.get("properties") or {}
+                  if any(w in json.dumps(pr, ensure_ascii=False) for w in ("4073", "1001", "2077", "Горски извор", "Мотел Ихтиман")):
+                      gg = f.get("geometry") or {}; c = gg.get("coordinates")
+                      print("\nFEAT", json.dumps(pr, ensure_ascii=False)[:700], "| geom", gg.get("type"), json.dumps(c)[:160], "...", json.dumps(c)[-80:] if c else "")
           PY
