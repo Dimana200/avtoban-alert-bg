@@ -18,20 +18,18 @@ jobs:
           curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/speed.json "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
           mkdir -p /tmp/js; grep -oE '(src|href)="[^"]+\.js[^"]*"' /tmp/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'google|gtag|cookie|jquery' | sort -u | head -15 > /tmp/js.txt; cat /tmp/js.txt
           i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; done < /tmp/js.txt
-      - name: Segments file (one request)
+      - name: Segments file (one request, the URL the map itself builds)
         run: |
           UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
-          curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/seg.h -o /tmp/seg.json -w "seg %{http_code} %{size_download} %{content_type}\n" "https://bgtoll.bg/index.php/traffic_passes/pointsegments_light89"
-          grep -i "x-bgtoll\|content-type" /tmp/seg.h || true
+          V=$(grep -oE 'POINT_SEGMENTS_CACHE_VERSION *= *["'"'"'][^"'"'"']+' /tmp/page.html | head -1 | sed -E 's/.*["'"'"']//'); echo "psv=$V"
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/seg.h -o /tmp/seg.json -w "seg %{http_code} %{size_download} %{content_type}\n" "https://bgtoll.bg/traffic_passes/?pointsegments_lod=light89&_psv=$V"
+          grep -i "x-bgtoll" /tmp/seg.h || true
       - name: Look
         run: |
           echo "== code"
-          for w in "function makeDirectionHumanLabel" "makeDirectionHumanLabel(endpoints" "function segmentEndpointName" "endpoints =" "endpoints=" "const endpoints" "from_name" "to_name" "start_name" "end_name"; do echo "--- $w"; grep -oF -m3 -- "$w" /tmp/page.html >/dev/null && python3 -c "
-          import sys; s=open('/tmp/page.html',encoding='utf-8',errors='replace').read(); w=sys.argv[1]; i=0; n=0
-          while n<2:
-              i=s.find(w,i)
-              if i<0: break
-              print(s[max(0,i-300):i+900].replace(chr(10),' | ')); print('~~~'); i+=len(w); n+=1
+          for w in "ROAD_DIRECTION_ENDPOINTS_BY_CODE =" "function getRoadDirectionEndpoints" "function getPreferredPointRoad" "function shouldUseFeatureForRoadAssociation" "POINT_ROAD" "road_by_scp" "roadByScp"; do echo "--- $w"; python3 -c "
+          import sys; s=open('/tmp/page.html',encoding='utf-8',errors='replace').read(); w=sys.argv[1]; i=s.find(w)
+          print(s[i:i+2500].replace(chr(10),' | ') if i>=0 else 'none')
           " "$w"; done
           python3 - <<'PY'
           import json
