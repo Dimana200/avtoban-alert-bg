@@ -66,6 +66,8 @@ jobs:
           LIVE=https://dimana200.github.io/avtoban-alert-bg
           # today's running total of passes lives in the live traffic_stats.json: continue from it (a new day starts at 0)
           curl -fsS "$LIVE/traffic_stats.json" -o site/traffic_stats.json || true
+          # 12.12: bgtoll.bg's road pieces are read at most once a day: the live traffic_lines.json is the copy of today's
+          curl -fsS "$LIVE/traffic_lines.json" -o site/traffic_lines.json || true
           # 12.12: when the script fails, keep BOTH live files: the deploy replaces the whole site, and a missing
           # traffic_lines.json (written only by the script, not in git) would take the coloured road pieces off the map
           (cd scripts && python3 build_traffic.py) || {

@@ -37,6 +37,12 @@ URL = "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
 # trailer, 5 lorry classes over 12 t, 2 bus classes) for the last 15 minutes and the last hour, with their average speeds.
 # Its speeds are in m/s: on 12.12 all 439 shared points were exactly 0.278 (= 1/3.6) of the speed file, counts equal.
 DATA_URL = "https://bgtoll.bg/index.php/traffic_passes/data"
+# 12.12 (Anima: the road must be coloured without gaps, as on bgtoll.bg): the road file the bgtoll.bg map itself draws first
+# ("road_segments", ROAD_GEOJSON_DATASETS in its page): 352 pieces of 41 roads, each from one toll camera to the next in one
+# direction, with the two cameras' direction numbers (from_scp / to_scp, the same as in the speed feed). light1011 is its
+# middle level of detail (~22 000 points). It changes rarely (version of 27.04.2026): read at most once a day; the copy of
+# the last good one is our own live traffic_lines.json (the workflow downloads it before this script runs).
+SEG_URL = "https://bgtoll.bg/index.php/traffic_passes/light1011"
 MS = 3.6
 LIGHT, HEAVY = ("class1_light",), ("class3_heavy_12t", "class4_heavy_2a", "class5_heavy_3a", "class6_heavy_4a", "class7_heavy_5a")
 BUS = ("class8_bus_12t", "class9_bus_heavy")
@@ -384,6 +390,54 @@ def lines(places, segs, roads):
     return out, {r: len(v) for r, v in on.items()}
 
 
+def today_sofia():
+    return datetime.now(timezone.utc).astimezone(SOFIA).strftime("%Y-%m-%d")
+
+
+def bgtoll_segments():
+    """the road pieces of bgtoll.bg: [{id, r, d, f, t, c: [[lat, lon], ...]}], from our live copy when it was read today,
+    otherwise from bgtoll.bg (once); the old copy when bgtoll.bg cannot be read; None when there is none"""
+    old = None
+    try:
+        with open(LINES, encoding="utf-8") as f:
+            j = json.load(f)
+        if isinstance(j, dict) and j.get("src") == "bgtoll" and isinstance(j.get("segs"), list) and j["segs"]:
+            old = j
+    except (OSError, ValueError):
+        pass
+    if old and old.get("fetched") == today_sofia() and not os.environ.get("TRAFFIC_SEG_FILE"):
+        return old
+    try:
+        if os.environ.get("TRAFFIC_SEG_FILE"):          # tests: a file saved before, no request
+            with open(os.environ["TRAFFIC_SEG_FILE"], encoding="utf-8-sig") as f:
+                g = json.load(f)
+        else:
+            g = json.loads(http(SEG_URL, timeout=120, tries=2, raw=True).decode("utf-8-sig"))
+        if isinstance(g, list):                         # already in our short form
+            segs = g
+        else:
+            segs = []
+            for ft in g.get("features") or []:
+                pr, geo = ft.get("properties") or {}, ft.get("geometry") or {}
+                c = geo.get("coordinates") or []
+                if geo.get("type") != "LineString" or len(c) < 2:
+                    continue
+                segs.append({"id": str(pr.get("id") or ""), "r": str(pr.get("road") or ""), "d": str(pr.get("direction") or ""),
+                             "f": str(pr.get("from_scp") or ""), "t": str(pr.get("to_scp") or ""),
+                             "fn": str(pr.get("from_name") or "")[:60], "tn": str(pr.get("to_name") or "")[:60],
+                             "c": [[round(y, 5), round(x, 5)] for x, y in c]})
+        for x in segs:                                  # [lat, lon] like our other files (in Bulgaria lat 41-44 > lon 22-29)
+            if x["c"] and x["c"][0][0] < x["c"][0][1]:
+                x["c"] = [[b, a] for a, b in x["c"]]
+        if len(segs) < 100:
+            raise ValueError(f"only {len(segs)} road pieces")
+        return {"v": 2, "src": "bgtoll", "fetched": today_sofia(), "segs": segs,
+                "version": (g.get("metadata") or {}).get("version") if isinstance(g, dict) else None}
+    except Exception as e:  # noqa: BLE001 - the old copy (or our own pieces) instead
+        print("bgtoll road pieces not read:", e)
+        return old
+
+
 def main():
     if os.environ.get("TRAFFIC_FILE"):           # a feed saved before (tests): no request to bgtoll.bg
         with open(os.environ["TRAFFIC_FILE"], encoding="utf-8") as f:
@@ -433,15 +487,35 @@ def main():
     except (OSError, ValueError, KeyError) as e:
         segs, roads = None, {}
         print("no roads:", e)
+    # 12.12: the status of every direction (its camera number, as in bgtoll.bg's road pieces) and its place, for the road
+    # colours: {scp: [status, place id]}; our own pieces (no bgtoll.bg file) use "b:<place id>"
+    st_of = {}
+    for b, bp in (d.get("base_points") or {}).items():
+        for scp in bp.get("direction_scps") or []:
+            p = pts.get(str(scp))
+            if p:
+                st_of[str(scp)] = [p.get("status") if p.get("status") in STATUS else "unknown", b]
+    for p in out:
+        st_of["b:" + str(p["id"])] = [p["s"], p["id"]]
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "slot": d.get("source_latest_slot_iso"), "source": "БГ ТОЛ (bgtoll.bg)", "points": out}
+           "slot": d.get("source_latest_slot_iso"), "source": "БГ ТОЛ (bgtoll.bg)", "points": out, "st": st_of}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    if segs:
-        ln, refs = lines(out, segs, roads)
+    bg = bgtoll_segments()
+    if bg:                                       # 12.12: the whole road, camera to camera, as bgtoll.bg draws it
         with open(LINES, "w", encoding="utf-8") as f:
-            json.dump(ln, f, separators=(",", ":"), sort_keys=True)
-        print(f"lines: {len(ln)} of {len(out)} places on {len(refs)} roads, {sum(len(v) for v in ln.values())} pieces, "
+            json.dump(bg, f, ensure_ascii=False, separators=(",", ":"))
+        known = sum(1 for x in bg["segs"] if x["f"] in st_of and x["t"] in st_of)
+        on = {st_of[x][1] for sg in bg["segs"] for x in (sg["f"], sg["t"]) if x in st_of}
+        print(f"lines: bgtoll.bg road pieces read {bg['fetched']}: {len(bg['segs'])} pieces, {known} with both cameras in the feed, "
+              f"{len(on)} of {len(out)} places on them, {os.path.getsize(LINES) // 1024} KB")
+    elif segs:                                   # no bgtoll.bg file at all: our own pieces up to 7 km around each place
+        ln, refs = lines(out, segs, roads)
+        own = [{"id": "p%s_%d" % (pid, i), "r": "", "d": "", "f": "b:" + str(pid), "t": "b:" + str(pid), "c": c}
+               for pid, cs in sorted(ln.items()) for i, c in enumerate(cs)]
+        with open(LINES, "w", encoding="utf-8") as f:
+            json.dump({"v": 2, "src": "own", "segs": own}, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"lines (own, no bgtoll.bg file): {len(ln)} of {len(out)} places on {len(refs)} roads, {len(own)} pieces, "
               f"{os.path.getsize(LINES) // 1024} KB")
     if cl:
         st.update(class_stats(cl))
