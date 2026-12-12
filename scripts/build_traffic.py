@@ -19,7 +19,8 @@ It also writes site/traffic_stats.json, the numbers for the panel beside the map
 And site/traffic_lines.json, the road pieces for the coloured lines ("Пътища" on bgtoll.bg): every place is put on the
 nearest road of our roads.json (motorway, I or II class, at most 300 m away) and gets the pieces of that same road that are
 nearer to it than to any other place on that road, up to 7 km away. Its line has the colour of the place. The pieces stay
-the same while the places do, so the file does not change from run to run (browsers then get "not modified")."""
+the same while the places do, so the file does not change from run to run (browsers then get "not modified").
+The same road gives the names of the two directions (ROAD_ENDS, the table of bgtoll.bg), e.g. "София → Бургас"."""
 import json, math, os, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -172,21 +173,77 @@ def to_piece_m(p, c):
     return best
 
 
-def lines(places):
-    """road pieces for every place: {place id: [[[lat, lon], ...], ...]}"""
+# 12.12: the names of the two directions, as bgtoll.bg shows them: its map page has this table of roads (code: from, to);
+# direction 1 of a point on that road is "from -> to", direction 2 the other way. Roads not in it keep "Посока 1/2".
+ROAD_ENDS = {
+    "A-1": ("София", "Бургас"), "A-2": ("София", "Варна"), "A-3": ("София", "Сандански"), "A-4": ("Пловдив", "Свиленград"),
+    "A-6": ("София", "Калотина"), "1": ("Видин", "Кулата"), "2": ("Русе", "Варна"), "3": ("Бяла", "Ботевград"),
+    "4": ("София", "Варна"), "5": ("Русе", "Маказа"), "6": ("Кюстендил", "Бургас"), "7": ("Силистра", "Лесово"),
+    "8": ("Калотина", "Капитан Андреево"), "9": ("Дуранкулак", "Малко Търново"), "12": ("Видин", "Брегово"),
+    "13": ("Монтана", "Плевен"), "14": ("Видин", "Връшка чука"), "16": ("Мездра", "София"), "19": ("Симитли", "Гоце Делчев"),
+    "21": ("Русе", "Силистра"), "27": ("Шумен", "Балчик"), "29": ("Варна", "Генерал Тошево"), "35": ("Плевен", "Карлово"),
+    "37": ("Ботевград", "Доспат"), "49": ("Търговище", "Тутракан"), "51": ("Бяла", "Шумен"), "53": ("Велико Търново", "Средец"),
+    "55": ("Дебелец", "Свиленград"), "56": ("Шипка", "Асеновград"), "62": ("Кюстендил", "Самоков"), "63": ("Перник", "Трън"),
+    "64": ("Карлово", "Пловдив"), "66": ("Сливен", "Поповица"), "71": ("Силистра", "Добрич"), "73": ("Шумен", "Карнобат"),
+    "81": ("София", "Лом"), "84": ("Пазарджик", "Разлог"), "86": ("Пловдив", "Рудозем"), "99": ("Бургас", "Малко Търново"),
+    "198": ("Гоце Делчев", "Петрич"), "303": ("Левски", "Павликени"), "554": ("Нова Загора", "Харманли"),
+}
+
+
+def road_code(ref):
+    """our roads.json ref -> the code of the table: A1 -> A-1, I-8 -> 8, II-37 -> 37"""
+    ref = str(ref or "").strip()
+    if ref[:1] == "A" and ref[1:].isdigit():
+        return "A-" + ref[1:]
+    cls, _, n = ref.partition("-")
+    return n if cls in ("I", "II", "III") and n.isdigit() else ref
+
+
+def load_segs():
     with open(ROADS, encoding="utf-8") as f:
-        segs = [s for s in json.load(f)["segments"] if s.get("k", 3) <= 2 and len(s.get("c") or []) >= 2]
+        return [s for s in json.load(f)["segments"] if s.get("k", 3) <= 2 and len(s.get("c") or []) >= 2]
+
+
+def place_roads(places, segs):
+    """{place id: (ref, ambiguous)}: the nearest road of roads.json (at most 300 m). ambiguous = another road is
+    nearly as near (within 60 m more), e.g. at a junction: then the direction names are not given"""
     grid = {}
     for i, s in enumerate(segs):                 # a 0.05° grid (about 5 km) for the nearest road
         for la, lo in s["c"]:
             grid.setdefault((int(la * 20), int(lo * 20)), set()).add(i)
-    on = {}                                      # road ref -> [(place id, lat, lon)]
+    res = {}
     for p in places:
         gx, gy = int(p["lat"] * 20), int(p["lon"] * 20)
         near = {i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((gx + dx, gy + dy), ())}
-        best = min(((to_piece_m((p["lat"], p["lon"]), segs[i]["c"]), i) for i in near), default=None)
-        if best and best[0] <= 300:
-            on.setdefault(segs[best[1]]["r"], []).append((p["id"], p["lat"], p["lon"]))
+        c = sorted((to_piece_m((p["lat"], p["lon"]), segs[i]["c"]), segs[i]["r"]) for i in near)
+        if c and c[0][0] <= 300:
+            res[p["id"]] = (c[0][1], any(r != c[0][1] and m <= c[0][0] + 60 for m, r in c))
+    return res
+
+
+def name_directions(places, roads):
+    """adds "ln" (e.g. "София → Бургас") to the directions of the places on a road of ROAD_ENDS; returns how many places"""
+    n = 0
+    for p in places:
+        ref, amb = roads.get(p["id"], (None, True))
+        ends = ROAD_ENDS.get(road_code(ref))
+        if amb or not ends:
+            continue
+        for d in p["dirs"]:
+            if d.get("d") in (1, "1"):
+                d["ln"] = f"{ends[0]} → {ends[1]}"
+            elif d.get("d") in (2, "2"):
+                d["ln"] = f"{ends[1]} → {ends[0]}"
+        n += 1
+    return n
+
+
+def lines(places, segs, roads):
+    """road pieces for every place: {place id: [[[lat, lon], ...], ...]}"""
+    on = {}                                      # road ref -> [(place id, lat, lon)]
+    for p in places:
+        if p["id"] in roads:
+            on.setdefault(roads[p["id"]][0], []).append((p["id"], p["lat"], p["lon"]))
     out = {}
     for s in segs:
         here = on.get(s["r"])
@@ -236,18 +293,23 @@ def main():
         out.append({"id": b, "lat": round(lat, 5), "lon": round(lon, 5), "name": str(p0.get("name") or "")[:80], "s": bs, "dirs": dirs})
     if len(out) < 50:
         raise SystemExit(f"only {len(out)} places: something is wrong with the feed, the live file is kept")
+    try:                                         # no roads.json: the dots still work, without lines and direction names
+        segs = load_segs()
+        roads = place_roads(out, segs)
+        print(f"direction names: {name_directions(out, roads)} of {len(out)} places")
+    except (OSError, ValueError, KeyError) as e:
+        segs, roads = None, {}
+        print("no roads:", e)
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "slot": d.get("source_latest_slot_iso"), "source": "БГ ТОЛ (bgtoll.bg)", "points": out}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    try:
-        ln, refs = lines(out)
+    if segs:
+        ln, refs = lines(out, segs, roads)
         with open(LINES, "w", encoding="utf-8") as f:
             json.dump(ln, f, separators=(",", ":"), sort_keys=True)
         print(f"lines: {len(ln)} of {len(out)} places on {len(refs)} roads, {sum(len(v) for v in ln.values())} pieces, "
               f"{os.path.getsize(LINES) // 1024} KB")
-    except (OSError, ValueError, KeyError) as e:  # no roads.json: the dots still work
-        print("no lines:", e)
     if cl:
         st.update(class_stats(cl))
     with open(STATS, "w", encoding="utf-8") as f:
