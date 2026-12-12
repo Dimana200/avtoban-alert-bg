@@ -1,5 +1,5 @@
-name: BG TOLL data probe (temporary, branch only)
-# One request to each BG TOLL file (data + speed), then a comparison of the speeds per point. No loop. Delete the branch after.
+name: BG TOLL directions probe (temporary, branch only)
+# Looks for what tells the two directions apart: the map page and its scripts (once), the two data files (once each). No loop. Delete the branch after.
 on:
   push:
     branches: [claude/bgtoll-data-proba]
@@ -8,33 +8,46 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: One request each
+      - name: Fetch
         run: |
           UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -o /tmp/page.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
           curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/data.json "https://bgtoll.bg/index.php/traffic_passes/data"
           curl -fsS -4 --compressed --max-time 90 -A "$UA" -o /tmp/speed.json "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
-          ls -la /tmp/*.json
-      - name: Compare
+          mkdir -p /tmp/js; grep -oE '(src|href)="[^"]+\.js[^"]*"' /tmp/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'google|gtag|cookie|jquery' | sort -u | head -15 > /tmp/js.txt; cat /tmp/js.txt
+          i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; done < /tmp/js.txt
+      - name: Look
         run: |
+          echo "== urls, feed names, direction words"
+          cat /tmp/page.html /tmp/js/*.js 2>/dev/null | grep -oE "(feed=[a-z_0-9]+|traffic_passes/[A-Za-z_?=&./0-9-]*|pointsegments[^\"' ]{0,80}|segments?[A-Za-z_]{0,20}|direction[A-Za-z_]{0,20}|Посока[^\"'<]{0,40}|посока[^\"'<]{0,40}|light[0-9]+|lod[A-Za-z_0-9]{0,20})" | sort | uniq -c | sort -rn | head -80
+          echo "== context"
+          cat /tmp/page.html /tmp/js/*.js 2>/dev/null | grep -oE ".{0,200}(pointsegments|direction_name|dirName|directionName|direction_label|Посока).{0,200}" | head -25
           python3 - <<'PY'
-          import json, statistics as st
+          import json
           data = json.loads(open("/tmp/data.json", encoding="utf-8-sig").read())
-          sp = json.load(open("/tmp/speed.json"))["points"]
-          print("data time:", data[0].get("time"), "| speed slot:", json.load(open("/tmp/speed.json")).get("source_latest_slot_iso"))
-          rows = []
-          for p in data:
-              q = sp.get(str(p["scp"]))
-              if not q or not q.get("current_speed_kmh") or not p.get("average_speed_15min"): continue
-              rows.append((p["scp"], p["name"], p["average_speed_15min"], p.get("average_speed_1Hour"), q["current_speed_kmh"], q.get("analysis_speed_kmh"),
-                           q.get("expected_speed_kmh"), p["count15min"], q.get("count15"), p["avg_speed_classes_15min"].get("class1_light")))
-          print("matched points:", len(rows))
-          r = [a[2] / a[4] for a in rows]
-          print("ratio data15/speed: median %.2f, p10 %.2f, p90 %.2f" % (st.median(r), sorted(r)[len(r)//10], sorted(r)[9*len(r)//10]))
-          print("count15 equal:", sum(1 for a in rows if a[7] == a[8]), "of", len(rows))
-          print("scp name | data15 data1h | speed current analysis expected | n_data n_speed | data light")
-          for a in rows[:25]: print(a)
-          for a in rows:
-              if a[1] in ("Покровник", "Крушовица", "Мотел Ихтиман", "Чепеларе"): print("*", a)
+          s = json.load(open("/tmp/speed.json"))
+          print("speed top keys:", list(s.keys()))
+          pts = s["points"]; bp = s.get("base_points") or {}
+          k0 = next(iter(pts)); print("point keys:", sorted(pts[k0].keys()))
+          items = list(bp.values()) if isinstance(bp, dict) else bp
+          print("base keys:", sorted(items[0].keys())); print("base sample:", json.dumps(items[0], ensure_ascii=False)[:600])
+          print("data keys:", sorted(data[0].keys()))
+          byscp = {str(d["scp"]): d for d in data}
+          for b in items:
+              if not any(w in json.dumps(b, ensure_ascii=False) for w in ("Горски извор", "Мотел Ихтиман", "Люлин", "Покровник")): continue
+              print("\nBASE", json.dumps(b, ensure_ascii=False)[:500])
+              for sc in b.get("direction_scps") or []:
+                  p = pts.get(str(sc), {}); d = byscp.get(str(sc), {})
+                  print("  scp", sc, "| speed:", json.dumps({k: v for k, v in p.items() if not isinstance(v, (int, float)) or k in ("lat", "lon", "direction", "dir", "bearing")}, ensure_ascii=False)[:300], "| data:", d.get("name"), d.get("lat"), d.get("lon"))
+          same = diff = 0
+          for b in items:
+              sc = b.get("direction_scps") or []
+              if len(sc) == 2 and str(sc[0]) in byscp and str(sc[1]) in byscp:
+                  a, c = byscp[str(sc[0])], byscp[str(sc[1])]
+                  if (a["lat"], a["lon"]) == (c["lat"], c["lon"]): same += 1
+                  else: diff += 1
+          print("\ndata pairs with same coords:", same, "different:", diff)
+          names = [d["name"] for d in data]; print("names with 'посока':", sum("посока" in x.lower() for x in names), "of", len(names))
           PY
