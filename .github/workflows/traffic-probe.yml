@@ -1,0 +1,24 @@
+name: Traffic probe (temporary, branch only)
+# ONE request to the public БГ ТОЛ feed from GitHub's servers: does bgtoll.bg answer automated access, and with which headers?
+# Remove before merging.
+on:
+  push:
+    branches: [claude/trafik-na-zhivo]
+    paths: [".github/workflows/traffic-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: One request to the feed
+        run: |
+          code=$(curl -sS -4 --max-time 60 -A "avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)" \
+            -H "Origin: https://dimana200.github.io" -D /tmp/h.txt -o /tmp/feed.json -w "%{http_code}" \
+            "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed" || echo "curl failed")
+          echo "HTTP: $code"; echo "--- headers"; cat /tmp/h.txt || true
+          echo "--- size: $(wc -c < /tmp/feed.json 2>/dev/null) bytes"; head -c 300 /tmp/feed.json || true; echo
+      - name: Our script on that answer (no second request)
+        run: cd scripts && TRAFFIC_FILE=/tmp/feed.json python3 build_traffic.py && head -c 400 ../site/traffic.json
