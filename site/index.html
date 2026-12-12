@@ -617,17 +617,40 @@ function trafficHtml(p) {
 var TRAFFIC_LN = null;
 // the band is narrow when the whole country is seen, so the weather colours of the roads stay readable
 function bandW() { var z = map ? map.getZoom() : 7; return z <= 7 ? 3 : z <= 9 ? 5 : 9; }
+// 12.12 (Anima: the road without gaps, as on bgtoll.bg): traffic_lines.json holds bgtoll.bg's own road pieces, each from one
+// toll camera to the next in one direction (f -> t, the cameras' direction numbers). Each half takes the state of its nearer
+// camera (traffic.json "st": {camera: [state, place]}), so nothing between two cameras is made up and nothing is left out.
+function trafficHalves(ln, js) {
+  var st = (js && js.st) || {}, out = [];
+  ((ln && ln.segs) || []).forEach(function (sg) {
+    var c = sg.c || []; if (c.length < 2) return;
+    var d = [0];
+    for (var i = 1; i < c.length; i++) d.push(d[i - 1] + km(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]));
+    var half = d[d.length - 1] / 2, j = 1;
+    while (j < c.length - 1 && d[j] < half) j++;
+    var t = d[j] > d[j - 1] ? (half - d[j - 1]) / (d[j] - d[j - 1]) : 0;
+    var mid = [c[j - 1][0] + (c[j][0] - c[j - 1][0]) * t, c[j - 1][1] + (c[j][1] - c[j - 1][1]) * t];
+    var a = st[sg.f], b = st[sg.t];
+    out.push({ c: c.slice(0, j).concat([mid]), s: a ? a[0] : "unknown", pid: a ? a[1] : b ? b[1] : null });
+    out.push({ c: [mid].concat(c.slice(j)), s: b ? b[0] : "unknown", pid: b ? b[1] : a ? a[1] : null });
+  });
+  return out;
+}
 function loadTraffic() {
   if (TRAFFIC_APP) return;
   var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
-    var js = a[0], pieces = a[1] || {}, layer = L.layerGroup(), calm = L.layerGroup(), bands = [];
+    var js = a[0], layer = L.layerGroup(), calm = L.layerGroup(), bands = [], byId = {};
+    (js.points || []).forEach(function (p) { byId[p.id] = p; });
+    // the whole road in the colours of its cameras (bgtoll.bg's road pieces); the worse states on top
+    trafficHalves(a[1], js).sort(function (x, y) { return (TRAFFIC[x.s] || TRAFFIC.unknown)[3] - (TRAFFIC[y.s] || TRAFFIC.unknown)[3]; }).forEach(function (h) {
+      var p = byId[h.pid], st = TRAFFIC[h.s] || TRAFFIC.unknown;
+      bands.push(L.polyline(h.c, { renderer: canvas, color: st[0], weight: bandW(), opacity: 0.45, lineCap: "round" }).addTo(layer)
+        .bindPopup(p ? function () { return trafficHtml(p); } : "<b>Трафик</b><br>Няма данни от БГ ТОЛ за тази отсечка."));
+    });
     (js.points || []).forEach(function (p) {
       var st = TRAFFIC[p.s] || TRAFFIC.unknown, html = function () { return trafficHtml(p); };
-      (pieces[p.id] || []).forEach(function (c) {
-        bands.push(L.polyline(c, { renderer: canvas, color: st[0], weight: bandW(), opacity: 0.45, lineCap: "round" }).addTo(layer).bindPopup(html));
-      });
       L.marker([p.lat, p.lon], { icon: dot(st[0], "", st[2], p.name), zIndexOffset: 200 + st[3] * 10 }).addTo(st[3] >= 1 ? layer : calm).bindPopup(html);
     });
     layer.addLayer(calm);
