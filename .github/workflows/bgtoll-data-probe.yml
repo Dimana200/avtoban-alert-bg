@@ -1,0 +1,49 @@
+name: BG TOLL data probe (temporary, branch only)
+# ONE GET request to https://bgtoll.bg/index.php/traffic_passes/data to see what it holds. No loop. Delete the branch after.
+on:
+  push:
+    branches: [claude/bgtoll-data-proba]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: One request
+        run: |
+          code=$(curl -sS -4 --compressed --max-time 90 -A "avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)" \
+            -H "Accept: application/json, text/plain, */*" -H "Referer: https://bgtoll.bg/traffic_passes/" \
+            -D /tmp/h.txt -o /tmp/data.bin -w "%{http_code}" "https://bgtoll.bg/index.php/traffic_passes/data" || echo "curl failed")
+          echo "HTTP: $code"; echo "--- headers"; grep -iv "set-cookie\|report-to\|nel:" /tmp/h.txt || true
+          echo "--- size: $(wc -c < /tmp/data.bin) bytes"; file /tmp/data.bin || true
+          head -c 1500 /tmp/data.bin; echo
+      - name: Describe the JSON (no second request)
+        run: |
+          python3 - <<'PY'
+          import json, collections
+          raw = open("/tmp/data.bin", "rb").read()
+          try:
+              d = json.loads(raw)
+          except Exception as e:
+              print("not JSON:", e); raise SystemExit(0)
+          def walk(x, path="$", depth=0):
+              if depth > 5: return
+              if isinstance(x, dict):
+                  print(f"{path}: dict {len(x)} keys: {list(x)[:40]}")
+                  items = list(x.items())
+                  if len(x) > 40:   # a map of ids: show the first two values only
+                      items = items[:2]
+                  for k, v in items:
+                      if isinstance(v, (dict, list)): walk(v, f"{path}.{k}", depth + 1)
+                      else: print(f"{path}.{k} = {json.dumps(v, ensure_ascii=False)[:160]}")
+              elif isinstance(x, list):
+                  print(f"{path}: list {len(x)}")
+                  for i, v in enumerate(x[:2]):
+                      if isinstance(v, (dict, list)): walk(v, f"{path}[{i}]", depth + 1)
+                      else: print(f"{path}[{i}] = {json.dumps(v, ensure_ascii=False)[:160]}")
+          walk(d)
+          s = json.dumps(d, ensure_ascii=False)
+          for w in ("Чепеларе", "class3_heavy_12t", "class1_light", "heavy", "length", "road", "direction", "Асеновград"):
+              i = s.find(w); print(f"--- '{w}':", s.count(w), "times", ("… " + s[max(0, i-300):i+500]) if i >= 0 else "")
+          PY
