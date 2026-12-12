@@ -12,14 +12,23 @@ It also writes site/traffic_stats.json, the numbers for the panel beside the map
   how many of the day's 15-minute slots were caught. A car is counted at every point it passes (as the source counts).
 - now: vehicles per hour at all points (the last 15 minutes x 4) and the average speeds, weighted by the vehicles:
   all vehicles (current_speed_kmh) and light vehicles (analysis_speed_kmh where analysis_metric is class1_light).
-  The feed has no numbers for lorries, so there is no lorry speed and no share of cars and lorries."""
-import json, os, sys
+  The feed has no numbers for lorries, so there is no lorry speed and no share of cars and lorries.
+- for every point the counts of its last 15-minute slots: "1 час" in the popup is the sum of four slots in a row, so it
+  appears only after an hour of runs and is missing when a run was missed.
+
+And site/traffic_lines.json, the road pieces for the coloured lines ("Пътища" on bgtoll.bg): every place is put on the
+nearest road of our roads.json (motorway, I or II class, at most 300 m away) and gets the pieces of that same road that are
+nearer to it than to any other place on that road, up to 7 km away. Its line has the colour of the place. The pieces stay
+the same while the places do, so the file does not change from run to run (browsers then get "not modified")."""
+import json, math, os, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from common import http
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "traffic.json")
 STATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "traffic_stats.json")   # the live one is downloaded first
+LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "traffic_lines.json")
+ROADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "roads.json")
 SOFIA = ZoneInfo("Europe/Sofia")
 URL = "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
 STATUS = ("normal", "busy", "slowdown", "likely_congestion", "unknown")
@@ -46,7 +55,8 @@ def stats(d, now=None):
             old = json.load(f)
     except (OSError, ValueError):
         pass
-    if old.get("day") != day:                    # a new day (or no file): start again
+    recent = {k: [x for x in v if isinstance(x, list) and len(x) == 2] for k, v in (old.get("recent") or {}).items()}
+    if old.get("day") != day:                    # a new day (or no file): start again (the last hour is kept)
         old = {"day": day, "passes": 0, "last": {}, "slots": []}
     last, passes, slots = dict(old.get("last") or {}), int(old.get("passes") or 0), set(old.get("slots") or [])
     pts = d.get("points") or {}
@@ -55,6 +65,8 @@ def stats(d, now=None):
         if isinstance(ts, int) and isinstance(n, int) and n >= 0 and ts >= t0 and ts > int(last.get(scp, 0)):
             passes += n
             last[scp] = ts
+        if isinstance(ts, int) and isinstance(n, int) and n >= 0 and not any(x[0] == ts for x in recent.get(scp, [])):
+            recent[scp] = sorted(recent.get(scp, []) + [[ts, n]])[-4:]
     fresh = [p for p in pts.values() if p.get("fresh") and isinstance(p.get("count15"), int)]
     latest = d.get("source_latest_slot_ts")
     if isinstance(latest, int) and latest >= t0:
@@ -66,7 +78,61 @@ def stats(d, now=None):
             "speed_all": wavg((p.get("current_speed_kmh"), p.get("count15")) for p in fresh),
             "speed_light": wavg((p.get("analysis_speed_kmh"), p.get("count15")) for p in fresh if p.get("analysis_metric") == "class1_light"),
             "light_points": sum(1 for p in fresh if p.get("analysis_metric") == "class1_light"),
-            "last": last, "slots": sorted(slots)}
+            "last": last, "slots": sorted(slots), "recent": recent}
+
+
+def hour(recent, ts):
+    """vehicles in the last hour: the four 15-minute slots up to ts, only when all four were caught"""
+    have = {t: n for t, n in recent or []}
+    if not isinstance(ts, int) or any(ts - 900 * i not in have for i in range(4)):
+        return None
+    return sum(have[ts - 900 * i] for i in range(4))
+
+
+def dist_m(a, b):
+    r = math.pi / 180
+    x, y = (b[0] - a[0]) * r, (b[1] - a[1]) * r
+    h = math.sin(x / 2) ** 2 + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin(y / 2) ** 2
+    return 12742000 * math.asin(math.sqrt(h))
+
+
+def to_piece_m(p, c):
+    """distance from point p to the polyline c (metres, flat approximation; the pieces are short)"""
+    kx, ky = 111320 * math.cos(p[0] * math.pi / 180), 110540
+    best = 1e18
+    for a, b in zip(c, c[1:]):
+        ax, ay, bx, by = (a[1] - p[1]) * kx, (a[0] - p[0]) * ky, (b[1] - p[1]) * kx, (b[0] - p[0]) * ky
+        dx, dy = bx - ax, by - ay
+        t = 0 if dx == dy == 0 else max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+    return best
+
+
+def lines(places):
+    """road pieces for every place: {place id: [[[lat, lon], ...], ...]}"""
+    with open(ROADS, encoding="utf-8") as f:
+        segs = [s for s in json.load(f)["segments"] if s.get("k", 3) <= 2 and len(s.get("c") or []) >= 2]
+    grid = {}
+    for i, s in enumerate(segs):                 # a 0.05° grid (about 5 km) for the nearest road
+        for la, lo in s["c"]:
+            grid.setdefault((int(la * 20), int(lo * 20)), set()).add(i)
+    on = {}                                      # road ref -> [(place id, lat, lon)]
+    for p in places:
+        gx, gy = int(p["lat"] * 20), int(p["lon"] * 20)
+        near = {i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((gx + dx, gy + dy), ())}
+        best = min(((to_piece_m((p["lat"], p["lon"]), segs[i]["c"]), i) for i in near), default=None)
+        if best and best[0] <= 300:
+            on.setdefault(segs[best[1]]["r"], []).append((p["id"], p["lat"], p["lon"]))
+    out = {}
+    for s in segs:
+        here = on.get(s["r"])
+        if not here:
+            continue
+        m = s["c"][len(s["c"]) // 2]
+        d, pid = min((dist_m(m, (la, lo)), pid) for pid, la, lo in here)
+        if d <= 7000:
+            out.setdefault(pid, []).append([[round(a, 4), round(b, 4)] for a, b in s["c"]])
+    return out, {r: len(v) for r, v in on.items()}
 
 
 def main():
@@ -78,15 +144,21 @@ def main():
     if d.get("schema") != "traffic_speed.v1":
         raise SystemExit(f"unknown schema {d.get('schema')!r}: the feed changed, the live file is kept")
     pts, out = d.get("points") or {}, []
+    st = stats(d)
     for b, bp in (d.get("base_points") or {}).items():
         dirs = []
         for scp in bp.get("direction_scps") or []:
             p = pts.get(str(scp))
             if not p:
                 continue
-            st = p.get("status") if p.get("status") in STATUS else "unknown"
-            dirs.append({"d": p.get("direction"), "s": st, "v": num(p.get("current_speed_kmh")),
+            sts = p.get("status") if p.get("status") in STATUS else "unknown"
+            # the same numbers as the popup on bgtoll.bg: speed / expected, volume against the usual, speed trend 15 min,
+            # confidence of the estimate, vehicles in 15 min and (from our own last runs) in 1 hour
+            dirs.append({"d": p.get("direction"), "s": sts, "v": num(p.get("current_speed_kmh")),
                          "e": num(p.get("expected_speed_kmh")), "n": p.get("count15") if isinstance(p.get("count15"), int) else None,
+                         "h": hour(st["recent"].get(str(scp)), p.get("measured_slot_ts")),
+                         "r": num(p.get("speed_ratio"), 2), "vr": num(p.get("volume_ratio"), 2), "t": num(p.get("trend_15m_pct"), 3),
+                         "c": num(p.get("confidence"), 2), "at": p.get("source_time_ts") if isinstance(p.get("source_time_ts"), int) else None,
                          "a": num(p.get("data_age_minutes"), 0)})
         if not dirs:
             continue
@@ -94,15 +166,22 @@ def main():
         lat, lon = p0.get("lat"), p0.get("lon")
         if not (isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and 41 <= lat <= 44.4 and 22 <= lon <= 29):
             continue
-        st = bp.get("status") if bp.get("status") in STATUS else max((x["s"] for x in dirs), key=lambda s: SEV[s])
-        out.append({"id": b, "lat": round(lat, 5), "lon": round(lon, 5), "name": str(p0.get("name") or "")[:80], "s": st, "dirs": dirs})
+        bs = bp.get("status") if bp.get("status") in STATUS else max((x["s"] for x in dirs), key=lambda s: SEV[s])
+        out.append({"id": b, "lat": round(lat, 5), "lon": round(lon, 5), "name": str(p0.get("name") or "")[:80], "s": bs, "dirs": dirs})
     if len(out) < 50:
         raise SystemExit(f"only {len(out)} places: something is wrong with the feed, the live file is kept")
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "slot": d.get("source_latest_slot_iso"), "source": "БГ ТОЛ (bgtoll.bg)", "points": out}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    st = stats(d)
+    try:
+        ln, refs = lines(out)
+        with open(LINES, "w", encoding="utf-8") as f:
+            json.dump(ln, f, separators=(",", ":"), sort_keys=True)
+        print(f"lines: {len(ln)} of {len(out)} places on {len(refs)} roads, {sum(len(v) for v in ln.values())} pieces, "
+              f"{os.path.getsize(LINES) // 1024} KB")
+    except (OSError, ValueError, KeyError) as e:  # no roads.json: the dots still work
+        print("no lines:", e)
     with open(STATS, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, separators=(",", ":"))
     print(f"today {st['day']}: {st['passes']} passes in {st['slots_seen']}/{st['slots_day']} slots, {st['per_hour']}/h now, "

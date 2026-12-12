@@ -636,6 +636,11 @@ function addOverlays() {
     paint: { "line-color": color(0), "line-width": W, "line-opacity": ["case", ["==", ["get", "k"], 3], 0.75, 1] } });
   add({ id: "roads-hot", type: "line", source: "roads", layout: Object.assign({ "line-sort-key": ["get", "lv"] }, round),
     paint: { "line-color": LVC, "line-width": ["+", W, 1] } });
+  // live traffic (БГ ТОЛ): the road around each place in the colour of the place, beside the road (the weather colours stay seen)
+  add({ id: "ln-traffic-case", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+    paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3.5, 12, 8], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6], "line-opacity": 0.9 } });
+  add({ id: "ln-traffic", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+    paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 5], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6] } });
   // accident sections (red dots along the road), АПИ detours (purple dashes), АПИ events (dashed; closed roads and accidents solid)
   // zoomed out a section is only a few pixels long: a round red spot (as before); closer, red dots along the road
   add({ id: "ln-ukptp-spot", type: "line", source: "lines", filter: ["==", ["get", "kind"], "ukptp"], maxzoom: toGl(12), layout: round,
@@ -672,7 +677,7 @@ function addOverlays() {
     addIcon(id);
   });
 }
-var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
+var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
 function hit(point, layers, pad) {
   var have = layers.filter(function (id) { return gl.getLayer(id) && gl.getLayoutProperty(id, "visibility") !== "none"; });
   if (!have.length) return [];
@@ -1257,27 +1262,39 @@ var TRAFFIC = {
   slowdown: ["#F97316", "Забавяне", 18, 2], likely_congestion: ["#EF4444", "Вероятно задръстване", 20, 3],
   unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
 };
+var TRAFFIC_LN = null;                           // road pieces of every place (traffic_lines.json, the same from run to run)
+function trafficHtml(p) {
+  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null;
+  var rows = p.dirs.map(function (d) {
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, more = [];
+    if (d.at && (!newest || d.at > newest)) newest = d.at;
+    var two = function (x, y) { var l = [x, y].filter(Boolean).join(" · "); if (l) more.push(l); };
+    two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
+    two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
+    two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    return '<div style="margin-top:8px"><b>Посока ' + esc(d.d) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
+      (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
+      '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
+  }).join("");
+  var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
+  var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
+  return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
+    '<div style="margin-top:8px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</small></div>";
+}
 function loadTraffic() {
-  fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (js) {
-    var got = Date.parse(js.updated), items = [];
+  var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
+  Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
+    var js = a[0], pieces = a[1] || {}, items = [], lines = [];
     (js.points || []).forEach(function (p) {
-      var st = TRAFFIC[p.s] || TRAFFIC.unknown;
-      items.push({ lat: p.lat, lon: p.lon, img: dotIcon(st[0], "", st[2]), z: st[3] * 10, sev: Math.max(0, st[3]),
-        html: function () {
-          var late = isFinite(got) ? Math.max(0, Math.round((Date.now() - got) / 60000)) : 0, age = null;
-          var rows = p.dirs.map(function (d) {
-            var s = TRAFFIC[d.s] || TRAFFIC.unknown;
-            if (d.a != null) age = Math.max(age || 0, d.a + late);
-            return '<div style="margin-top:6px"><b>Посока ' + esc(d.d) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
-              (d.v != null ? "<br><b>" + Math.round(d.v) + " km/h</b>" + (d.e != null ? " (обичайно " + Math.round(d.e) + ")" : "") : "<br>Няма измерена скорост") +
-              (d.n != null ? " · " + d.n + " МПС/15 мин." : "") + "</div>";
-          }).join("");
-          return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
-            '<div style="margin-top:6px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари: </b>' : "") + "Данни отпреди " + age + " мин. · " : "") +
-            "БГ ТОЛ, средно за 15 мин. „Обичайно“ е обичайната скорост в този час, не ограничението.</small></div>";
-        } });
+      var st = TRAFFIC[p.s] || TRAFFIC.unknown, html = function () { return trafficHtml(p); };
+      items.push({ lat: p.lat, lon: p.lon, img: dotIcon(st[0], "", st[2]), z: st[3] * 10, sev: Math.max(0, st[3]), html: html });
+      // the road around the place in its colour (like "Пътища" on bgtoll.bg); a tap opens the same popup
+      (pieces[p.id] || []).forEach(function (c) { lines.push({ kind: "traffic", color: st[0], c: c, html: html, lat: p.lat, lon: p.lon }); });
     });
     setGroup("traffic", items);
+    setLines("traffic", lines);
   }).catch(function () { /* optional: no traffic file yet */ });
 }
 // the numbers of the day in the panel (website only): traffic_stats.json from build_traffic.py
