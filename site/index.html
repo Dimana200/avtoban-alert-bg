@@ -164,6 +164,17 @@ html.app .leaflet-top { z-index: 1001; }
 .ar-f { margin-top: 10px; }
 .ar-tip { background: var(--surface); color: var(--fg); border-color: var(--line); font: 600 13px/1.3 var(--f-body); }
 .ar-tip small { font-weight: 400; color: var(--muted); }
+/* 12.12 live traffic numbers (БГ ТОЛ) in the panel */
+.tstats { display: grid; gap: 8px; }
+.tstats .th { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tstats .th b { font: 700 15px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.tstats .th span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tstats .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tstats .tc { background: var(--bg); border-radius: 10px; padding: 9px 10px; }
+.tstats .tc small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; line-height: 1.25; }
+.tstats .tc b { display: block; font: 700 24px/1.1 var(--f-display); font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+.tstats .tc b i { font: 600 13px var(--f-body); font-style: normal; color: var(--muted); }
+.tstats .tc span { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
 .getapp { display: block; text-align: center; text-decoration: none; background: var(--ok); color: #fff; border-color: transparent; font-weight: 700; }
 @media (max-width: 820px) {
   main { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(0, 46%); }
@@ -186,6 +197,7 @@ html.app .leaflet-top { z-index: 1001; }
   <div id="map" role="region" aria-label="Карта на пътищата"></div>
   <aside>
     <a class="btn getapp" href="https://avtobanalertbg.netlify.app/#versiya">📲 Изтегли приложението за Android</a>
+    <section class="tstats" id="tstats" hidden aria-label="Трафик по БГ ТОЛ днес"></section>
     <div class="summary" id="summary"></div>
     <div class="row">
       <button class="btn primary" id="b-near">Опасности около мен</button>
@@ -243,6 +255,10 @@ var map, canvas, roads = null, haz = null, pts = {}, layer = null, shown = [], u
 var showCls = [true, true, true, true];
 // what the viewer chose to see on the map (kept in this browser / this phone)
 var SHOW = { ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false };
+// 12.12 live traffic (БГ ТОЛ): only on the website. Inside the apps (?app=1, versions 1.59–1.80 open this page) nothing changes:
+// no checkbox, no file, no marks, and no "traffic" in the saved choices (karta.html in newer apps reads the same storage).
+var TRAFFIC_APP = /[?&]app=1/.test(location.search);
+if (!TRAFFIC_APP) { SHOW.traffic = true; SHOW.wx = true; }   // wx: the weather on the roads (website checkbox, 12.12)
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
 var LAYERS = {};   // speed, red, avg, rep, api, river, fire, air -> layerGroup
 function showLayer(k) { var l = LAYERS[k]; if (!l || !map) return; if (SHOW[k]) l.addTo(map); else map.removeLayer(l); }
@@ -319,6 +335,7 @@ function drawRoads() {
     if (!showCls[s.k]) return;
     var lv = level(s.p);
     if (!lv && !SHOW.ok) return;            // "only roads with a hazard"
+    if (SHOW.wx === false) return;          // website: "Обстановка за времето по пътищата" switched off (never in the app)
     var pl = L.polyline(s.c, { renderer: canvas, color: color(lv), weight: WIDTH[s.k] + (lv ? 1 : 0), opacity: s.k === 3 && !lv ? 0.75 : 1, lineCap: "round", lineJoin: "round" });
     pl.on("click", function (e) { popup(s.r, s.p, e.latlng); });
     if (lv) hot.push(pl); else layer.addLayer(pl);
@@ -563,6 +580,81 @@ function loadFires() {
   }).catch(function () { /* optional */ });
 }
 
+// live traffic on the toll roads (БГ ТОЛ, traffic.json / traffic_lines.json from build_traffic.py, the same files as karta.html):
+// a dot per place in the colour of its status and a wide band of that colour under the road around it (the road's weather
+// colour stays seen in the middle); the normal and unknown places only from zoom 9. A tap opens the same popup as karta.html.
+var TRAFFIC = {
+  normal: ["#22C55E", "Нормален трафик", 12, 0], busy: ["#EAB308", "Натоварен трафик", 16, 1],
+  slowdown: ["#F97316", "Забавяне", 18, 2], likely_congestion: ["#EF4444", "Вероятно задръстване", 20, 3],
+  unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
+};
+function trafficHtml(p) {
+  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null;
+  var rows = p.dirs.map(function (d) {
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, more = [];
+    if (d.at && (!newest || d.at > newest)) newest = d.at;
+    var two = function (x, y) { var l = [x, y].filter(Boolean).join(" · "); if (l) more.push(l); };
+    two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
+    two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
+    two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    return '<div style="margin-top:8px"><b>Посока ' + esc(d.d) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
+      (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
+      '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
+  }).join("");
+  var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
+  var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
+  return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
+    '<div style="margin-top:8px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</small></div>";
+}
+var TRAFFIC_LN = null;
+// the band is narrow when the whole country is seen, so the weather colours of the roads stay readable
+function bandW() { var z = map ? map.getZoom() : 7; return z <= 7 ? 3 : z <= 9 ? 5 : 9; }
+function loadTraffic() {
+  if (TRAFFIC_APP) return;
+  var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
+  Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
+    var js = a[0], pieces = a[1] || {}, layer = L.layerGroup(), calm = L.layerGroup(), bands = [];
+    (js.points || []).forEach(function (p) {
+      var st = TRAFFIC[p.s] || TRAFFIC.unknown, html = function () { return trafficHtml(p); };
+      (pieces[p.id] || []).forEach(function (c) {
+        bands.push(L.polyline(c, { renderer: canvas, color: st[0], weight: bandW(), opacity: 0.45, lineCap: "round" }).addTo(layer).bindPopup(html));
+      });
+      L.marker([p.lat, p.lon], { icon: dot(st[0], "", st[2], p.name), zIndexOffset: 200 + st[3] * 10 }).addTo(st[3] >= 1 ? layer : calm).bindPopup(html);
+    });
+    layer.addLayer(calm);
+    var zoomed = function () {
+      if (map.getZoom() >= 9) layer.addLayer(calm); else layer.removeLayer(calm);
+      var w = bandW(); bands.forEach(function (b) { if (b.options.weight !== w) b.setStyle({ weight: w }); });
+    };
+    zoomed();
+    if (!LAYERS.traffic) map.on("zoomend", function () { if (LAYERS.traffic && LAYERS.traffic._zoomed) LAYERS.traffic._zoomed(); });
+    layer._zoomed = zoomed;
+    setLayer("traffic", layer);
+    bands.forEach(function (b) { if (b._map) b.bringToBack(); });   // under the roads: their weather colour stays on top
+  }).catch(function () { /* optional: no traffic file yet */ });
+}
+// the numbers of the day in the panel (website only): traffic_stats.json from build_traffic.py
+function loadTrafficStats() {
+  var box = document.getElementById("tstats"); if (!box || TRAFFIC_APP) return;
+  fetch("traffic_stats.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (t) {
+    var n = function (v) { return v == null ? "–" : Math.round(v).toLocaleString("bg-BG"); };
+    var sl = t.slot ? new Date(t.slot) : null, ago = sl ? Math.max(0, Math.round((Date.now() - sl - 15 * 60000) / 60000)) : null;
+    var hm = function (d) { return d.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }); };
+    var tile = function (h, v, sub) { return '<div class="tc"><small>' + h + "</small><b>" + v + "</b><span>" + sub + "</span></div>"; };
+    box.innerHTML = '<div class="th"><b>Трафик по БГ ТОЛ днес</b>' +
+      (sl ? "<span>Данни за " + hm(sl) + "–" + hm(new Date(+sl + 15 * 60000)) + " ч." + (ago != null ? " (преди " + ago + " мин.)" : "") + "</span>" : "") + "</div>" +
+      '<div class="tg">' +
+      tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.") +
+      tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
+      tile("Ср. скорост, леки", n(t.speed_light) + " <i>km/h</i>", "по " + t.light_points + " точки") +
+      tile("Ср. скорост, всички", n(t.speed_all) + " <i>km/h</i>", "по " + t.points + " точки") + "</div>" +
+      '<p class="note">Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително. ' +
+      "БГ ТОЛ не дава отделни данни за ТИР в този поток, затова няма скорост и дял на ТИР.</p>";
+    box.hidden = false;
+  }).catch(function () { box.hidden = true; });
+}
 // air quality per municipality (CAMS forecast), European AQI
 function loadAir() {
   Promise.all([fetch("air.json", { cache: "no-cache" }).then(function (r) { return r.json(); }), fetch("munis.json").then(function (r) { return r.json(); })])
@@ -604,6 +696,12 @@ function layerControl() {
                ["api", "Катастрофи, ремонти, затворени пътища (АПИ)"], ["ukptp", "Участъци с много катастрофи (ДАБДП)"],
                ["river", "Нива на реките (НИМХ)"],
                ["fire", "Пожари (сателит NASA)"], ["air", "Качество на въздуха"]];
+  if (!TRAFFIC_APP) {
+    NAMES.splice(4, 0, ["traffic", "Трафик на живо (БГ ТОЛ)"]);
+    NAMES.unshift(["wx", "Обстановка за времето по пътищата"]);
+    // АПИ events come only from the app (window.apiEvents); the website cannot load them, so no row for them here
+    NAMES = NAMES.filter(function (n) { return n[0] !== "api"; });
+  }
   var C = L.Control.extend({ options: { position: "topright" }, onAdd: function () {
     var d = L.DomUtil.create("div");
     d.innerHTML = '<button class="lyr-btn" type="button" title="Какво да се показва" aria-label="Какво да се показва на картата" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>' +
@@ -631,7 +729,8 @@ function layerControl() {
       var k = e.target.getAttribute("data-l"); if (!k) return;
       SHOW[k] = e.target.checked;
       try { localStorage.setItem("layers", JSON.stringify(SHOW)); } catch (err) { /* not kept, still works now */ }
-      if (k === "ok") { if (roads && haz) drawRoads(); } else if (k === "air" && SHOW.air && !LAYERS.air) loadAir(); else showLayer(k);
+      if (k === "ok" || k === "wx") { if (roads && haz) drawRoads(); } else if (k === "air" && SHOW.air && !LAYERS.air) loadAir();
+      else if (k === "traffic" && SHOW.traffic && !LAYERS.traffic) loadTraffic(); else showLayer(k);
     });
     return d;
   } });
@@ -1318,6 +1417,11 @@ function start() {
   loadCameras();
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();   // air needs the big municipality file: only when asked for
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
+  if (!TRAFFIC_APP) {
+    if (SHOW.traffic) loadTraffic();
+    loadTrafficStats();
+    setInterval(function () { if (SHOW.traffic) loadTraffic(); loadTrafficStats(); }, 5 * 60000);   // the source is new every 15 minutes
+  }
   setInterval(stamp, 60000);
   if (!/[?&]app=1/.test(location.search)) areaInfo();      // the app has its own taps on the map
 }
