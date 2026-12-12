@@ -17,6 +17,37 @@ jobs:
           curl -sS -4 --compressed --max-time 90 -A "$UA" -D /tmp/p/page.h -o /tmp/p/page.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
           grep -oE '(src|href)="[^"]+\.(js|mjs)[^"]*"' /tmp/p/page.html | sed -E 's/^(src|href)="//;s/"$//' | grep -v -E 'googletagmanager|gtag|cookie' | sort -u | head -25 > /tmp/p/js.txt; cat /tmp/p/js.txt
           i=0; while read u; do i=$((i+1)); case "$u" in http*) U="$u";; //*) U="https:$u";; /*) U="https://bgtoll.bg$u";; *) U="https://bgtoll.bg/traffic_passes/$u";; esac; echo "$i $U" >> /tmp/p/js-map.txt; curl -sS -4 --compressed --max-time 60 -A "$UA" -o /tmp/p/js/$i.js -w "$i %{http_code} %{size_download} $U\n" "$U"; sleep 1; done < /tmp/p/js.txt
+      - name: The road files the map loads first (road_segments), one request each
+        run: |
+          UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
+          for k in light89 light1011; do curl -sS -4 --compressed --max-time 120 -A "$UA" -o /tmp/p/$k.json -w "$k %{http_code} %{size_download} %{content_type}\n" "https://bgtoll.bg/index.php/traffic_passes/$k"; sleep 2; done
+          python3 - <<'PY'
+          import json, math, collections
+          def km(c):
+              t = 0
+              for a, b in zip(c, c[1:]):
+                  x = math.radians(b[1]-a[1]); y = math.radians(b[0]-a[0]) * math.cos(math.radians(a[1]))
+                  t += 6371 * math.hypot(x, y)
+              return t
+          for k in ("light89", "light1011"):
+              try: g = json.load(open("/tmp/p/%s.json" % k, encoding="utf-8-sig"))
+              except Exception as e: print(k, "not json", e, open("/tmp/p/%s.json" % k, errors="replace").read()[:300]); continue
+              f = g.get("features") or []
+              print("=====", k, "features", len(f))
+              print("metadata", json.dumps({x: y for x, y in (g.get("metadata") or {}).items() if not isinstance(y, (list, dict))}, ensure_ascii=False)[:1500])
+              keys = collections.Counter(x for ff in f for x in (ff.get("properties") or {}))
+              print("property keys", dict(keys))
+              print("geometry", collections.Counter((ff.get("geometry") or {}).get("type") for ff in f))
+              roads = collections.defaultdict(float)
+              for ff in f:
+                  c = (ff.get("geometry") or {}).get("coordinates") or []
+                  if c and isinstance(c[0][0], list): c = [p for part in c for p in part]
+                  roads[str((ff.get("properties") or {}).get("road"))] += km(c)
+              print("km by road", {r: round(v) for r, v in sorted(roads.items(), key=lambda x: -x[1])})
+              print("total km", round(sum(roads.values())))
+              for ff in f[:3] + [x for x in f if str((x.get("properties") or {}).get("road")) in ("A-1", "A1")][:4]:
+                  print("FEAT", json.dumps(ff.get("properties"), ensure_ascii=False)[:600])
+          PY
       - name: The parts of the page code that load and colour the roads
         run: |
           python3 - <<'PY'
@@ -24,10 +55,10 @@ jobs:
           s = open("/tmp/p/page.html", encoding="utf-8", errors="replace").read()
           def show(a, b):
               print("===== %d-%d" % (a, b)); print(s[a:b])
-          show(139800, 148200)
-          i = s.find("async function fetchRoadDatasetCandidate"); i = i if i >= 0 else s.find("function fetchRoadDatasetCandidate")
-          show(i - 200, i + 6000)
-          show(446500, 456500)
+          for w in ("from_scp", "to_scp", "function roadSegmentStyle", "function styleRoad", "roadGlow", "function drawRoads", "function renderRoads", "segmentStatus", "function roadSegmentColor"):
+              j = s.find(w); n = 0
+              while j >= 0 and n < 2:
+                  show(j - 600, j + 1400); j = s.find(w, j + 1400); n += 1
           for w in ("function roadColor", "function segmentColor", "glowColor", "function colorFor", "function statusColor", "roadStatus", "function speedColor"):
               j = s.find(w)
               if j >= 0: show(j - 300, j + 2500)
