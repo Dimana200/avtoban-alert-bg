@@ -1,5 +1,5 @@
 name: BG TOLL page probe 2 (temporary, branch only)
-# Reads the traffic map page and the scripts it loads ONCE each (Anima 12.12: read-only requests allowed), keeps them as an artifact. No data loops.
+# ONE read of the speed feed (Anima 12.12: read-only requests allowed), printed into the log for a local picture test. No loops.
 on:
   push:
     branches: [claude/bgtoll-proba-2]
@@ -8,25 +8,10 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
-      - name: The finer road files (sizes only) and light1011 itself for the local test
+      - name: The speed feed once
         run: |
           UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
-          mkdir -p /tmp/p
-          for k in light1011 precise12 precisetotal; do curl -sS -4 --compressed --max-time 120 -A "$UA" -o /tmp/p/$k.json -w "$k %{http_code} %{size_download}\n" "https://bgtoll.bg/index.php/traffic_passes/$k"; sleep 2; done
-          python3 -c "
-          import json
-          for k in ('precise12','precisetotal'):
-              try:
-                  g=json.load(open('/tmp/p/%s.json'%k,encoding='utf-8-sig')); m=g.get('metadata') or {}
-                  print(k, len(g.get('features') or []), m.get('lod_profile'), m.get('zoom_min'), m.get('zoom_max'), m.get('exported_points_total'), m.get('version'))
-              except Exception as e: print(k, 'err', e)
-          "
-          python3 -c "
-          import json
-          g=json.load(open('/tmp/p/light1011.json',encoding='utf-8-sig'))
-          out=[{'id':f['properties']['id'],'r':f['properties']['road'],'d':f['properties']['direction'],'f':f['properties']['from_scp'],'t':f['properties']['to_scp'],'fn':f['properties']['from_name'],'tn':f['properties']['to_name'],'c':[[round(x,5),round(y,5)] for x,y in f['geometry']['coordinates']]} for f in g['features']]
-          json.dump(out,open('/tmp/p/l.json','w'),ensure_ascii=False,separators=(',',':'))
-          "
-          echo "B64START"; gzip -9c /tmp/p/l.json | base64 -w 0; echo; echo "B64END"
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -o /tmp/f.json -w "feed %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
+          echo "B64START"; gzip -9c /tmp/f.json | base64 -w 0; echo; echo "B64END"
