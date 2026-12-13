@@ -278,19 +278,21 @@ function weatherHtml(m, at) {
   var where = esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община"));
   if (!near && (!v || (v.t == null && !v.d))) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
   var t = todayISO(), day = v ? (v.d || []).filter(function (x) { return x[0] === t; })[0] || null : null, out = [], notes = [];
+  // 13.12 (Anima): the numbers in blocks, as in the traffic popup; the texts about the sources stay, smaller, below them
+  var tile = function (label, val, sub) { return '<div class="ar-tile"><small>' + label + "</small><b>" + val + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>"; };
   if (near) {
-    out.push("<b>" + near.st.t + " °C</b> сега");
+    out.push(tile("Сега", near.st.t + " °C", "станция " + esc(near.st.n)));
     notes.push("Температурата сега е измерена от станция " + esc(near.st.n) + " на НИМХ в " + esc(near.st.hour) + " ч. (на " + Math.round(near.dist) + " km).");
   } else if (v && v.t != null) {
-    out.push("<b>" + v.t + " °C</b> сега");
+    out.push(tile("Сега", v.t + " °C", "модел Open-Meteo"));
     notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е от модел на Open-Meteo за центъра на " + where + ", а не измерена от станция.");
   }
   if (day) {
     var s = WMO[day[3]] || "";
-    out.push("днес " + (s ? esc(s) + ", " : "") + day[1] + "…" + day[2] + " °C" + (day[6] >= 55 ? ", пориви до " + day[6] + " km/h" : ""));
+    out.push(tile("Днес", day[1] + "…" + day[2] + " °C", [s ? esc(s) : "", day[6] >= 55 ? "пориви до " + day[6] + " km/h" : ""].filter(Boolean).join(", ")));
     notes.push("Прогнозата за днес е от модел на Open-Meteo за центъра на " + where + ".");
   }
-  return '<div class="ar-sec">' + out.join(" · ") + "<br><small>" + notes.join(" ") + "</small></div>";
+  return '<div class="ar-sec"><div class="ar-wx">' + out.join("") + '</div><small class="ar-src">' + notes.join(" ") + "</small></div>";
 }
 // official NIMH warnings for today: the municipality's own and the region's text (fog, storms)
 function nimhWarn(m) {
@@ -691,22 +693,33 @@ function hit(point, layers, pad) {
 }
 
 // ---- popups: one at a time; it moves into the part of the map the app's buttons leave free ----
-var POP = null, popItem = null;
+var POP = null, popItem = null, popEdge = null;
 function openPopup(lngLat, html, offset, item) {
   if (!POP) {
-    POP = new maplibregl.Popup({ closeOnClick: false, maxWidth: "300px", focusAfterOpen: false });
-    POP.on("close", function () { popItem = null; });
+    POP = new maplibregl.Popup({ closeOnClick: false, maxWidth: "340px", focusAfterOpen: false });
+    POP.on("close", function () {
+      popItem = null;
+      if (popEdge) { gl.setMaxBounds(popEdge); popEdge = null; }          // back inside the edge of the map
+    });
   }
   popItem = item || null;
   POP.setOffset(offset || 0).setLngLat(lngLat).setHTML(html);
-  if (!POP.isOpen()) POP.addTo(gl);
+  // 13.12 (Anima: the popup was cut off at the top): the edge of the map must not stop the map from moving the popup into
+  // view, and a popup taller than the free part of the map scrolls inside
+  if (!popEdge && gl.getMaxBounds()) { popEdge = gl.getMaxBounds(); gl.setMaxBounds(null); }
+  var box = POP.getElement() || null;
+  if (!POP.isOpen()) { POP.addTo(gl); box = POP.getElement(); }
+  var c = box && box.querySelector(".maplibregl-popup-content");
+  if (c) { c.style.maxHeight = Math.max(160, gl.getContainer().clientHeight - POP_TOP() - APP_INSET.bottom - 60) + "px"; c.style.overflowY = "auto"; }
   requestAnimationFrame(popInView);
 }
+// 13.12: the top edge of a popup stays below the map's own buttons (layers, zoom), so its "×" is never under them
+function POP_TOP() { return Math.max(APP_INSET.cover, APP_INSET.top) + 58; }
 function closePopup() { if (POP && POP.isOpen()) POP.remove(); }
 function popInView() {
   var el = POP && POP.getElement(); if (!el) return;
   var r = el.getBoundingClientRect(), m = gl.getContainer().getBoundingClientRect();
-  var top = m.top + APP_INSET.cover + 12, bottom = m.bottom - APP_INSET.bottom - 12, left = m.left + 12, right = m.right - 12, dx = 0, dy = 0;
+  var top = m.top + POP_TOP(), bottom = m.bottom - APP_INSET.bottom - 12, left = m.left + 12, right = m.right - 12, dx = 0, dy = 0;
   if (r.top < top) dy = r.top - top; else if (r.bottom > bottom) dy = Math.min(r.bottom - bottom, r.top - top);
   if (r.left < left) dx = r.left - left; else if (r.right > right) dx = r.right - right;
   if (dx || dy) gl.panBy([dx, dy], { duration: 250 });
@@ -1272,30 +1285,40 @@ var TRAFFIC = {
 };
 var TRAFFIC_LN = null;                           // bgtoll.bg road pieces (traffic_lines.json, the same all day)
 function trafficHtml(p) {
-  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null;
+  // 13.12 (Anima): blocks with big numbers instead of one plain text; only the numbers traffic.json has, nothing made up
+  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null, kmh = function (v) { return String(Math.round(v)); };
+  var badge = function (s) { return '<span class="tp-badge" style="--c:' + s[0] + '"><i></i>' + s[1] + "</span>"; };
+  var tile = function (label, val, unit, sub) {
+    return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
+  };
   var rows = p.dirs.map(function (d) {
-    var s = TRAFFIC[d.s] || TRAFFIC.unknown, more = [];
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [];
     if (d.at && (!newest || d.at > newest)) newest = d.at;
-    var two = function (x, y) { var l = [x, y].filter(Boolean).join(" · "); if (l) more.push(l); };
-    two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
-    two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
-    two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    if (d.e != null) tiles.push(tile("Очаквана", kmh(d.e), "km/h", "обичайна за часа"));
+    if (d.vr != null) tiles.push(tile("Натоварване", pct(d.vr), "", "от обичайното"));
+    if (d.n != null || d.h != null) tiles.push(tile("МПС", d.n != null ? String(d.n) : String(d.h), d.n != null ? "за 15 мин." : "за 1 час",
+      d.n != null && d.h != null ? d.h + " за 1 час" : ""));
+    if (d.c != null || d.t != null) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
+      d.c != null && d.t != null ? "тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%" : d.c != null ? "на оценката" : "скорост за 15 мин."));
     // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
+    var kinds = "";
     if (d.k) {
-      var kn = function (x, w) { return x && x[0] ? w + " " + x[0] : ""; }, ks = function (x, w) { return x && x[0] && x[1] != null ? w + " " + x[1] : ""; };
-      more.push("За 1 час: " + [kn(d.k.l, "леки"), kn(d.k.t, "ТИР"), kn(d.k.b, "автобуси")].filter(Boolean).join(" · "));
-      var sp = [ks(d.k.l, "леки"), ks(d.k.t, "ТИР"), ks(d.k.b, "автобуси")].filter(Boolean);
-      if (sp.length) more.push("Скорост: " + sp.join(" · ") + " km/h");
+      var one = function (x, w) {
+        return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
+      };
+      kinds = [one(d.k.l, "Леки"), one(d.k.t, "ТИР"), one(d.k.b, "Автобуси")].join("");
+      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>";
     }
-    return '<div style="margin-top:8px"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
-      (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
-      '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
+    return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + "</b>" + badge(s) + "</div>" +
+      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? "<span>" + pct(d.r) + " от очакваната</span>" : "") + "</div>"
+        : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
+      (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
   var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
   var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
-  return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
-    '<div style="margin-top:8px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
-    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</small></div>";
+  return '<div class="tp"><div class="tp-h"><small>Трафик на живо</small><b>' + esc(p.name) + "</b></div>" + rows +
+    '<div class="tp-f">' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</div></div>";
 }
 // 12.12 (Anima: the road without gaps, as on bgtoll.bg): traffic_lines.json holds bgtoll.bg's own road pieces, each from one
 // toll camera to the next in one direction (f -> t, the cameras' direction numbers). Each half takes the state of its nearer
@@ -1471,12 +1494,13 @@ function areaShow(at, m, whole) {
   var title = whole ? regionName(m.r) : muniName(m), sub = whole ? "" : regionName(m.r);
   areaDraw(whole ? regionWays(m.r) : m.w, at);
   var warn = nimhWarn(m), list = near(at.lat, at.lng), rows = warn.map(function (w) { return [w[0], w[1], null]; }).concat(list);
-  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<br><small>' + esc(sub) + "</small>" : "") + weatherHtml(m, at) +
+  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<small class="ar-sub">' + esc(sub) + "</small>" : "") + weatherHtml(m, at) +
     '<div class="ar-h">Опасности до ' + AREA_KM + " km от точката</div>" +
     (rows.length ? rows.slice(0, 12).map(function (x) {
-      return '<div class="ar-i"><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span> " + esc(x[1]) + (x[2] != null ? ' <small>' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") + "</div>";
+      return '<div class="ar-i l' + x[0] + '"><div><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span>" + (x[2] != null ? '<small class="ar-km">' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") +
+        "</div>" + esc(x[1]) + "</div>";
     }).join("") + (rows.length > 12 ? "<small>и още " + (rows.length - 12) + "</small>" : "")
-      : '<div class="ar-i ar-ok"><b>Няма опасности</b></div>') +
+      : '<div class="ar-i ar-ok"><b>✓ Няма опасности</b></div>') +
     (m.r === "SOF" ? "" : '<div class="ar-f">' + (whole ? '<button class="chip" data-ar="m">Само ' + esc(muniName(m).replace("Община", "община")) + "</button>"
       : '<button class="chip" data-ar="r">Цялата ' + esc(m.r === "SFO" ? "Софийска област" : regionName(m.r)) + "</button>") + "</div>") + "</div>";
   var card = areaCard();
