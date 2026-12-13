@@ -184,7 +184,7 @@ html.app .leaflet-top { z-index: 1001; }
 .ar-i .tag { display: inline-block; font: 700 11px/1 var(--f-display); padding: 3px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
 .ar-ok { color: var(--ok); border-left-color: var(--ok); font-size: 15px; }
 /* 13.12 (Anima): the traffic popup and the area card in blocks with big numbers (the same in index.html and karta.html) */
-.tp { width: 290px; max-width: calc(100vw - 90px); }
+.tp { width: 290px; max-width: calc(100vw - 80px); }
 .tp-h small { display: block; font: 700 11px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .tp-h b { display: block; font: 700 18px/1.2 var(--f-display); padding-right: 14px; }
 .tp-dir { margin-top: 10px; background: var(--bg); border-left: 5px solid var(--c, var(--line)); border-radius: 10px; padding: 8px 10px; }
@@ -233,6 +233,46 @@ html.app .leaflet-top { z-index: 1001; }
 html.app .maplibregl-ctrl-top-left .maplibregl-ctrl-group { display: none; }
 html.app .maplibregl-ctrl-bottom-right { bottom: var(--app-bottom, 0px); }
 html.app .maplibregl-ctrl-top-left { top: var(--app-top, 0px); }
+/* 13.12 (Anima: "тъмен фон със светъл шрифт", as on the colleague's site): the map's popups, the area card and the
+   traffic / count blocks in the side panel are dark cards with light text in both themes (all texts 9:1 or more) */
+.leaflet-popup, .maplibregl-popup, .leaflet-tooltip.ar-tip, .ar-card, .lyr-box, .tstats, .summary, .legend {
+  --bg: #0B1220; --surface: #162033; --fg: #F1F4F9; --muted: #C5CCD8; --line: #2A3446;
+  --ok: #4ADE80; --lv1-ink: #FDE047; --lv2-ink: #FDBA74; --lv3-ink: #FCA5A5;
+  color-scheme: dark;
+}
+.ar-card, .lyr-box, .leaflet-tooltip.ar-tip { background: var(--surface); color: var(--fg); border-color: var(--line); }
+.leaflet-tooltip-top.ar-tip::before { border-top-color: var(--surface); }
+.tp-f b[style] { color: var(--lv3-ink) !important; }
+.tstats, .summary, .legend { background: var(--surface); color: var(--fg); border-radius: 14px; }
+.tstats { padding: 12px; }
+.summary { padding: 8px; }
+.legend { padding: 9px 12px; }
+.sum.l3 b { color: var(--lv3-ink); }
+.tstats .th b { color: var(--fg); }
+.ar-ok { color: var(--ok); }
+.leaflet-popup-close-button, .maplibregl-popup-close-button { color: var(--muted) !important; }
+.leaflet-popup-scrolled { overflow-x: hidden; border: 0; }
+.leaflet-popup-scrolled .tp { width: auto; }
+.maplibregl-popup-content { scrollbar-gutter: stable; }
+/* no small grey text below 12 px */
+.tp-h small, .tp-tile small, .tp-k small, .ar-tile small, .tp-badge { font-size: 12px; }
+.tp-tile span, .tp-k span, .ar-tile span, .tp-f, .ar-src, .tp-big span { font-size: 13px; }
+h2 { color: var(--fg); }
+.tp-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); margin: 5px 0 4px; overflow: hidden; }
+.tp-bar i { display: block; height: 100%; border-radius: 3px; }
+/* every other popup: a clear title, the small print lighter, the level tags as pills */
+.leaflet-popup-content > b:first-child, .maplibregl-popup-content > b:first-child { display: inline-block; font: 700 17px/1.25 var(--f-display); margin-bottom: 2px; }
+.leaflet-popup-content small, .maplibregl-popup-content small { color: var(--muted); font-size: 13px; }
+.leaflet-popup-content .tag, .maplibregl-popup-content .tag { display: inline-block; font: 700 12px/1 var(--f-display); padding: 5px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .05em; }
+.leaflet-popup-content a, .maplibregl-popup-content a, .ar-card a { color: #7DD3FC; }
+.leaflet-popup-content-wrapper, .maplibregl-popup-content { border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.leaflet-popup-content-wrapper { border-radius: 14px; }
+.leaflet-popup-close-button, .maplibregl-popup-close-button { font-size: 24px !important; width: 30px !important; height: 30px !important; line-height: 28px !important; }
+.rp { width: 260px; max-width: calc(100vw - 90px); }
+.rp-near { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.rp-lv { margin: 10px 0 2px; }
+.tp { width: 310px; }
+.tp-k span { font-size: 12px; }
 </style>
 </head>
 <body>

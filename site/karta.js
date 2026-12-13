@@ -696,7 +696,7 @@ function hit(point, layers, pad) {
 var POP = null, popItem = null, popEdge = null;
 function openPopup(lngLat, html, offset, item) {
   if (!POP) {
-    POP = new maplibregl.Popup({ closeOnClick: false, maxWidth: "340px", focusAfterOpen: false });
+    POP = new maplibregl.Popup({ closeOnClick: false, maxWidth: "360px", focusAfterOpen: false });
     POP.on("close", function () {
       popItem = null;
       if (popEdge) { gl.setMaxBounds(popEdge); popEdge = null; }          // back inside the edge of the map
@@ -706,11 +706,19 @@ function openPopup(lngLat, html, offset, item) {
   POP.setOffset(offset || 0).setLngLat(lngLat).setHTML(html);
   // 13.12 (Anima: the popup was cut off at the top): the edge of the map must not stop the map from moving the popup into
   // view, and a popup taller than the free part of the map scrolls inside
-  if (!popEdge && gl.getMaxBounds()) { popEdge = gl.getMaxBounds(); gl.setMaxBounds(null); }
+  // (13.12, Anima: the map ran off to Moldova): the edge is widened only as far as the popup needs, not taken away
+  if (!popEdge && gl.getMaxBounds()) popEdge = gl.getMaxBounds();
   var box = POP.getElement() || null;
   if (!POP.isOpen()) { POP.addTo(gl); box = POP.getElement(); }
   var c = box && box.querySelector(".maplibregl-popup-content");
   if (c) { c.style.maxHeight = Math.max(160, gl.getContainer().clientHeight - POP_TOP() - APP_INSET.bottom - 60) + "px"; c.style.overflowY = "auto"; }
+  if (popEdge && box) {
+    var at = gl.project(lngLat), w = box.offsetWidth / 2 + 30, h = box.offsetHeight + POP_TOP() + 40;
+    var wide = new maplibregl.LngLatBounds(popEdge.getSouthWest(), popEdge.getNorthEast());
+    // the popup can open above or below its place: room for both
+    wide.extend(gl.unproject([at.x - w, at.y - h])); wide.extend(gl.unproject([at.x + w, at.y + h]));
+    gl.setMaxBounds(wide);
+  }
   requestAnimationFrame(popInView);
 }
 // 13.12: the top edge of a popup stays below the map's own buttons (layers, zoom), so its "×" is never under them
@@ -724,12 +732,18 @@ function popInView() {
   if (r.left < left) dx = r.left - left; else if (r.right > right) dx = r.right - right;
   if (dx || dy) gl.panBy([dx, dy], { duration: 250 });
 }
+// 13.12 (Anima: every window in the same dark style): the road's popup as a card, the hazards as coloured rows
+function roadHtml(r, p, lv, d) {
+  return '<div class="rp"><div class="tp-h"><small>Обстановка по пътя</small><b>' + esc(roadName(r)) + "</b>" +
+    (p.near ? '<span class="rp-near">край ' + esc(p.near) + "</span>" : "") + "</div>" +
+    (lv ? '<div class="rp-lv"><span class="tag l' + lv + '">' + LV[lv] + "</span></div>" +
+      d.map(function (x) { return '<div class="ar-i l' + lv + '">' + esc(x) + "</div>"; }).join("")
+      : '<div class="ar-i ar-ok"><b>✓ Няма опасност</b><br><span class="rp-near">по прогнозата до 3 часа</span></div>') + "</div>";
+}
 function popup(ref, cell, at) {
   var r = byRef[ref], p = pts[cell], lv = level(cell), d = describe(cell);
   openPopup(at ? [at.lng, at.lat] : [p.lon, p.lat],
-    "<b>" + esc(roadName(r)) + "</b>" + (p.near ? "<br>край " + esc(p.near) : "") + "<br>" +
-    (lv ? '<span class="tag l' + lv + '" style="display:inline-block;margin:6px 0">' + LV[lv] + "</span><br>" + d.map(esc).join("<br>")
-        : "Няма опасност по прогнозата до 3 часа."));
+    roadHtml(r, p, lv, d));
 }
 function itemHtml(m) { return typeof m.html === "function" ? m.html() : m.html; }
 
@@ -1137,13 +1151,13 @@ function camFixBlock(id) {
   var mine = camFixMine()[id], q = "'" + id + "'";
   if (mine) return h + "<br><small>Вашият доклад е записан: „" + camFixName(mine) + "“.</small>";
   if (CAMFIX.sending[id]) return h + "<br>Изпращам…";
-  if (CAMFIX.err[id]) h += '<br><b style="color:#E03131">' + esc(CAMFIX.err[id]) + "</b>";
+  if (CAMFIX.err[id]) h += '<br><b style="color:#FCA5A5">' + esc(CAMFIX.err[id]) + "</b>";
   var btn = "width:100%;margin-top:8px;padding:10px 6px;border-radius:10px;font:700 15px sans-serif;";
   if (!CAMFIX.open[id])
-    return h + '<button onclick="event.stopPropagation();camFixOpen(' + q + ')" style="' + btn + 'border:2px solid #1A1A1A;background:#fff;color:#1A1A1A">Докладвай проблем</button>';
+    return h + '<button onclick="event.stopPropagation();camFixOpen(' + q + ')" style="' + btn + 'border:2px solid #F1F4F9;background:transparent;color:#F1F4F9">Докладвай проблем</button>';
   h += '<div style="margin-top:6px">Какъв е проблемът?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">';
   CAMFIX_KINDS.forEach(function (k) {
-    h += '<button onclick="event.stopPropagation();camFixSend(' + q + ",'" + k[0] + "')\" style=\"padding:10px 4px;border:0;border-radius:10px;background:#1A1A1A;color:#fff;font:700 14px sans-serif\">" + k[1] + "</button>";
+    h += '<button onclick="event.stopPropagation();camFixSend(' + q + ",'" + k[0] + "')\" style=\"padding:10px 4px;border:1px solid #3A4760;border-radius:10px;background:#2A3446;color:#fff;font:700 14px sans-serif\">" + k[1] + "</button>";
   });
   return h + "</div>";
 }
@@ -1288,18 +1302,23 @@ function trafficHtml(p) {
   // 13.12 (Anima): blocks with big numbers instead of one plain text; only the numbers traffic.json has, nothing made up
   var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null, kmh = function (v) { return String(Math.round(v)); };
   var badge = function (s) { return '<span class="tp-badge" style="--c:' + s[0] + '"><i></i>' + s[1] + "</span>"; };
-  var tile = function (label, val, unit, sub) {
-    return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
+  // 13.12 (Anima): a percentage also as a bar, as long as the percentage (up to 100%), in a colour by its value
+  var bar = function (v, col) { return '<div class="tp-bar"><i style="width:' + Math.max(3, Math.min(100, Math.round(v * 100))) + "%;background:" + col + '"></i></div>'; };
+  var GR = "#4ADE80", YE = "#FACC15", OR = "#FB923C", RE = "#F87171";
+  var tile = function (label, val, unit, sub, b) {
+    return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (b || "") + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
   };
   var rows = p.dirs.map(function (d) {
     var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [];
     if (d.at && (!newest || d.at > newest)) newest = d.at;
     if (d.e != null) tiles.push(tile("Очаквана", kmh(d.e), "km/h", "обичайна за часа"));
-    if (d.vr != null) tiles.push(tile("Натоварване", pct(d.vr), "", "от обичайното"));
+    // load against the usual: up to 100% green, to 130% yellow, to 160% orange, above that red (our own steps)
+    if (d.vr != null) tiles.push(tile("Натоварване", pct(d.vr), "", "от обичайното", bar(d.vr, d.vr <= 1 ? GR : d.vr <= 1.3 ? YE : d.vr <= 1.6 ? OR : RE)));
     if (d.n != null || d.h != null) tiles.push(tile("МПС", d.n != null ? String(d.n) : String(d.h), d.n != null ? "за 15 мин." : "за 1 час",
       d.n != null && d.h != null ? d.h + " за 1 час" : ""));
     if (d.c != null || d.t != null) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
-      d.c != null && d.t != null ? "тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%" : d.c != null ? "на оценката" : "скорост за 15 мин."));
+      d.c != null && d.t != null ? "тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%" : d.c != null ? "на оценката" : "скорост за 15 мин.",
+      d.c != null ? bar(d.c, d.c >= 0.8 ? GR : d.c >= 0.5 ? YE : OR) : ""));
     // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
     var kinds = "";
     if (d.k) {
@@ -1310,7 +1329,7 @@ function trafficHtml(p) {
       if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>";
     }
     return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + "</b>" + badge(s) + "</div>" +
-      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? "<span>" + pct(d.r) + " от очакваната</span>" : "") + "</div>"
+      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
@@ -1367,15 +1386,17 @@ function loadTrafficStats() {
     var n = function (v) { return v == null ? "–" : Math.round(v).toLocaleString("bg-BG"); };
     var sl = t.slot ? new Date(t.slot) : null, ago = sl ? Math.max(0, Math.round((Date.now() - sl - 15 * 60000) / 60000)) : null;
     var hm = function (d) { return d.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }); };
-    var tile = function (h, v, sub) { return '<div class="tc"><small>' + h + "</small><b>" + v + "</b><span>" + sub + "</span></div>"; };
+    var tile = function (h, v, sub, b) { return '<div class="tc"><small>' + h + "</small><b>" + v + "</b>" + (b || "") + "<span>" + sub + "</span></div>"; };
+    // 13.12 (Anima): the shares also as bars (a share is neither good nor bad: one colour per kind of vehicle)
+    var bar = function (p, col) { return '<div class="tp-bar"><i style="width:' + Math.max(2, Math.min(100, Math.round(p))) + "%;background:" + col + '"></i></div>'; };
     box.innerHTML = '<div class="th"><b>Трафик по БГ ТОЛ днес</b>' +
       (sl ? "<span>Данни за " + hm(sl) + "–" + hm(new Date(+sl + 15 * 60000)) + " ч." + (ago != null ? " (преди " + ago + " мин.)" : "") + "</span>" : "") + "</div>" +
       '<div class="tg">' +
-      tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.") +
+      tile("Преминавания днес", "~" + n(t.passes), "от 00:00 ч. · " + t.slots_seen + " от " + t.slots_day + " интервала по 15 мин.", t.slots_day ? bar(100 * t.slots_seen / t.slots_day, t.slots_seen === t.slots_day ? "#4ADE80" : "#FACC15") : "") +
       (t.light_speed != null ?
         tile("Текущ трафик", "~" + n(t.per_hour_cls) + " <i>МПС/ч</i>", "за последния час, сбор от " + t.cls_points + " точки") +
-        tile("Ср. скорост, леки коли", n(t.light_speed) + " <i>km/h</i>", t.light_share.toFixed(1).replace(".", ",") + "% от трафика") +
-        tile("Ср. скорост, ТИР над 12 т", n(t.heavy_speed) + " <i>km/h</i>", t.heavy_share.toFixed(1).replace(".", ",") + "% от трафика") +
+        tile("Ср. скорост, леки коли", n(t.light_speed) + " <i>km/h</i>", t.light_share.toFixed(1).replace(".", ",") + "% от трафика", bar(t.light_share, "#60A5FA")) +
+        tile("Ср. скорост, ТИР над 12 т", n(t.heavy_speed) + " <i>km/h</i>", t.heavy_share.toFixed(1).replace(".", ",") + "% от трафика", bar(t.heavy_share, "#FB923C")) +
         "</div>" + '<p class="note">Автобуси: ' + t.bus_share.toFixed(1).replace(".", ",") + "% от трафика" + (t.bus_speed != null ? ", " + n(t.bus_speed) + " km/h" : "") +
         ". Скоростите и дяловете са за последния час. Колата се брои на всяка точка на БГ ТОЛ, през която мине. Пропуснат интервал не се добавя, затова „днес“ е приблизително.</p>"
       : tile("Сега", "~" + n(t.per_hour) + " <i>МПС/ч</i>", "сбор от " + t.points + " точки") +
@@ -1420,9 +1441,9 @@ function loadAir() {
     if (v) h += "<br><b>Вашият отговор е записан: " + (v === "up" ? "„Да, съществува“" : "„Не“") + ".</b>";
     else if (S.sending[c.id]) h += "<br>Изпращам…";
     else {
-      if (S.err[c.id]) h += '<br><b style="color:#E03131">Отговорът не е записан. Проверете интернета (или правилата на базата).</b>';
-      h += '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',true)" style="flex:1;padding:10px 6px;border:0;border-radius:10px;background:#1A1A1A;color:#fff;font:700 15px sans-serif">Да, съществува</button>' +
-        '<button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',false)" style="flex:1;padding:10px 6px;border:3px solid #1A1A1A;border-radius:10px;background:#FFF4CC;color:#1A1A1A;font:700 15px sans-serif">Не</button></div>';
+      if (S.err[c.id]) h += '<br><b style="color:#FCA5A5">Отговорът не е записан. Проверете интернета (или правилата на базата).</b>';
+      h += '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',true)" style="flex:1;padding:10px 6px;border:0;border-radius:10px;background:#F1F4F9;color:#0B1220;font:700 15px sans-serif">Да, съществува</button>' +
+        '<button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',false)" style="flex:1;padding:10px 6px;border:3px solid #FDE047;border-radius:10px;background:#FFF4CC;color:#1A1A1A;font:700 15px sans-serif">Не</button></div>';
     }
     return h;
   }
