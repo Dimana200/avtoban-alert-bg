@@ -706,11 +706,19 @@ function openPopup(lngLat, html, offset, item) {
   POP.setOffset(offset || 0).setLngLat(lngLat).setHTML(html);
   // 13.12 (Anima: the popup was cut off at the top): the edge of the map must not stop the map from moving the popup into
   // view, and a popup taller than the free part of the map scrolls inside
-  if (!popEdge && gl.getMaxBounds()) { popEdge = gl.getMaxBounds(); gl.setMaxBounds(null); }
+  // (13.12, Anima: the map ran off to Moldova): the edge is widened only as far as the popup needs, not taken away
+  if (!popEdge && gl.getMaxBounds()) popEdge = gl.getMaxBounds();
   var box = POP.getElement() || null;
   if (!POP.isOpen()) { POP.addTo(gl); box = POP.getElement(); }
   var c = box && box.querySelector(".maplibregl-popup-content");
   if (c) { c.style.maxHeight = Math.max(160, gl.getContainer().clientHeight - POP_TOP() - APP_INSET.bottom - 60) + "px"; c.style.overflowY = "auto"; }
+  if (popEdge && box) {
+    var at = gl.project(lngLat), w = box.offsetWidth / 2 + 30, h = box.offsetHeight + POP_TOP() + 40;
+    var wide = new maplibregl.LngLatBounds(popEdge.getSouthWest(), popEdge.getNorthEast());
+    // the popup can open above or below its place: room for both
+    wide.extend(gl.unproject([at.x - w, at.y - h])); wide.extend(gl.unproject([at.x + w, at.y + h]));
+    gl.setMaxBounds(wide);
+  }
   requestAnimationFrame(popInView);
 }
 // 13.12: the top edge of a popup stays below the map's own buttons (layers, zoom), so its "×" is never under them

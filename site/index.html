@@ -1529,13 +1529,23 @@ function start() {
   } });
   map.on("popupopen", function (e) {
     popNow = e.popup;
-    // the map is moving the popup into view right now: without the edge that move is not pulled back at its end
-    if (map.options.maxBounds) { popNow._bgEdge = map.options.maxBounds; map.setMaxBounds(null); }
+    // the map is moving the popup into view right now: the edge of Bulgaria is widened only as far as the popup needs (its
+    // size around its place, at this zoom), so that move is not pulled back, and the map still cannot be dragged far away
+    var edge = popNow._bgEdge || map.options.maxBounds;
+    if (edge) {
+      popNow._bgEdge = edge;
+      var el = e.popup.getElement(), at = map.latLngToContainerPoint(e.popup.getLatLng()), top = Math.max(APP_INSET.cover, APP_INSET.top) + 70;
+      var w = (el ? el.offsetWidth : 320) / 2 + 20, h = (el ? el.offsetHeight : 400) + top;
+      // set straight into the options: setMaxBounds() would at once pull the map back and stop the popup's own move;
+      // the check at the end of each move (and dragging) reads the widened edge from here
+      map.options.maxBounds = L.latLngBounds(edge.getSouthWest(), edge.getNorthEast())
+        .extend(map.containerPointToLatLng(at.subtract([w, h]))).extend(map.containerPointToLatLng(at.add([w, APP_INSET.bottom + 40])));
+    }
   });
   map.on("popupclose", function (e) {
     var edge = e.popup._bgEdge; e.popup._bgEdge = null;
     if (popNow === e.popup) popNow = null;
-    if (edge) setTimeout(function () { if (!popNow) map.setMaxBounds(edge); else popNow._bgEdge = edge; }, 0);
+    if (edge) setTimeout(function () { if (!popNow) map.setMaxBounds(edge); else popNow._bgEdge = popNow._bgEdge || edge; }, 0);
   });
   baseMap();
   // the app looks for places around what the map shows (the map exists only from here on)
