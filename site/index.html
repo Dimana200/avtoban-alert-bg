@@ -644,7 +644,15 @@ function loadTraffic() {
     var js = a[0], layer = L.layerGroup(), calm = L.layerGroup(), bands = [], byId = {};
     (js.points || []).forEach(function (p) { byId[p.id] = p; });
     // the whole road in the colours of its cameras (bgtoll.bg's road pieces); the worse states on top
-    trafficHalves(a[1], js).sort(function (x, y) { return (TRAFFIC[x.s] || TRAFFIC.unknown)[3] - (TRAFFIC[y.s] || TRAFFIC.unknown)[3]; }).forEach(function (h) {
+    // one line per road, as before: the two directions of bgtoll.bg lie on top of each other, so keep one of each pair
+    // (the one with more cameras in the feed) and colour it like the place, the same colour as its dot
+    var st = js.st || {}, pair = {}, has = function (g) { return (st[g.f] ? 1 : 0) + (st[g.t] ? 1 : 0); };
+    ((a[1] && a[1].segs) || []).forEach(function (g) {
+      var k = g.r + ":" + [String(g.f).slice(0, -1), String(g.t).slice(0, -1)].sort().join("-");
+      if (!pair[k] || has(g) > has(pair[k])) pair[k] = g;
+    });
+    var one = a[1] && a[1].src === "bgtoll" ? { segs: Object.keys(pair).map(function (k) { return pair[k]; }) } : a[1];   // own pieces: one per place already
+    trafficHalves(one, js).map(function (h) { var p = byId[h.pid]; if (p) h.s = p.s; return h; }).sort(function (x, y) { return (TRAFFIC[x.s] || TRAFFIC.unknown)[3] - (TRAFFIC[y.s] || TRAFFIC.unknown)[3]; }).forEach(function (h) {
       var p = byId[h.pid], st = TRAFFIC[h.s] || TRAFFIC.unknown;
       bands.push(L.polyline(h.c, { renderer: canvas, color: st[0], weight: bandW(), opacity: 0.45, lineCap: "round" }).addTo(layer)
         .bindPopup(p ? function () { return trafficHtml(p); } : "<b>Трафик</b><br>Няма данни от БГ ТОЛ за тази отсечка."));
