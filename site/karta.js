@@ -1072,7 +1072,10 @@ function pageStart() {
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
   if (SHOW.traffic) loadTraffic();
   loadTrafficStats();
-  setInterval(function () { if (SHOW.traffic) loadTraffic(); loadTrafficStats(); }, 5 * 60000);   // the source is new every 15 minutes
+  var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic) loadTraffic(); loadTrafficStats(); };
+  setInterval(trafficNow, 5 * 60000);   // the source is new every 15 minutes
+  // a tab in the background (or the app behind another app) stops its timers: back in view, read the traffic again at once
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - trafficAt > 4 * 60000) trafficNow(); });
   setInterval(stamp, 60000);
   if (!IS_APP) areaHover();
 }
