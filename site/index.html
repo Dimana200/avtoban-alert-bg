@@ -21,13 +21,14 @@
   --bg: #F1F2F4;
   --surface: #FFFFFF;
   --fg: #14171C;
-  --muted: #5A616E;
+  --muted: #474E5A;    /* 13.12: darker for reading (7.5:1 on the grey blocks; was #5A616E) */
   --line: #D8DBE1;
-  --ok: #2E8B57;
+  --ok: #23764A;
   --lv1: #F2C200;      /* yellow */
   --lv2: #F07F0E;      /* orange */
   --lv3: #D7191C;      /* red */
   --lv1-ink: #5C4A00;
+  --lv2-ink: #A84B05;   /* orange numbers on light grey (5:1) */
   --sign: #D7191C;     /* warning-triangle border */
   --tile-filter: none;
   --shadow: 0 8px 28px rgba(15, 20, 30, .16);
@@ -37,7 +38,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1216; --surface: #191D24; --fg: #ECEEF2; --muted: #A3AAB7; --line: #2C323C;
-    --ok: #3A9F74; --lv1-ink: #FFE27A;
+    --ok: #3A9F74; --lv1-ink: #FFE27A; --lv2-ink: #F07F0E;
     --tile-filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.9);
     --shadow: 0 8px 28px rgba(0, 0, 0, .5);
     color-scheme: dark;
@@ -45,7 +46,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0F1216; --surface: #191D24; --fg: #ECEEF2; --muted: #A3AAB7; --line: #2C323C;
-  --ok: #3A9F74; --lv1-ink: #FFE27A;
+  --ok: #3A9F74; --lv1-ink: #FFE27A; --lv2-ink: #F07F0E;
   --tile-filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.9);
   --shadow: 0 8px 28px rgba(0, 0, 0, .5);
   color-scheme: dark;
@@ -64,6 +65,7 @@ header {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,.25); }   /* 13.12: the app's logo */
 .brand h1 { font: 700 23px/1 var(--f-display); margin: 0; letter-spacing: .01em; }
 .brand small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
 .upd { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
@@ -90,8 +92,8 @@ aside {
 .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .sum { border-radius: 10px; padding: 8px 6px; text-align: center; background: var(--bg); }
 .sum b { display: block; font: 700 24px/1 var(--f-display); font-variant-numeric: tabular-nums; }
-.sum span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.sum.l3 b { color: var(--lv3); } .sum.l2 b { color: var(--lv2); } .sum.l1 b { color: var(--lv1-ink); } .sum.l0 b { color: var(--ok); }
+.sum span { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.sum.l3 b { color: var(--lv3); } .sum.l2 b { color: var(--lv2-ink); } .sum.l1 b { color: var(--lv1-ink); } .sum.l0 b { color: var(--ok); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 10px;
@@ -115,9 +117,9 @@ h2 { font: 700 15px/1.2 var(--f-display); text-transform: uppercase; letter-spac
 .l3 .stripe, .tag.l3 { background: var(--lv3); } .tag.l3 { color: #fff; }
 .empty { background: var(--bg); border-radius: 10px; padding: 12px; color: var(--muted); font-size: 14px; }
 .empty b { color: var(--ok); }
-.note { font-size: 12px; color: var(--muted); margin: 0; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
 .note a { color: inherit; }
-.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--fg); }
 .legend i { display: inline-block; width: 18px; height: 5px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
 .dist { font-variant-numeric: tabular-nums; text-transform: none; }
 html.app header, html.app aside { display: none; }
@@ -155,12 +157,42 @@ html.app .leaflet-top { z-index: 1001; }
 .ar-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 4px; }
 .ar-t { padding-right: 24px; }
 @media (max-width: 820px) { .ar-card { top: auto; left: 8px; right: 8px; bottom: 22px; width: auto; max-height: 55%; } }
-.ar-t { font: 700 16px/1.2 var(--f-display); }
-.ar-sec { margin: 8px 0; }
-.ar-h { font: 700 12px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
-.ar-i { margin: 4px 0; }
+.ar-t { display: block; font: 700 19px/1.2 var(--f-display); }
+.ar-sec { margin: 10px 0; }
+.ar-h { font: 700 12px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+.ar-i { margin: 6px 0; background: var(--bg); border-left: 5px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 14px; line-height: 1.35; }
+.ar-i > div { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.ar-i.l1 { border-left-color: var(--lv1); } .ar-i.l2 { border-left-color: var(--lv2); } .ar-i.l3 { border-left-color: var(--lv3); }
+.ar-km { font: 700 12px/1 var(--f-display); color: var(--muted); }
 .ar-i .tag { display: inline-block; font: 700 11px/1 var(--f-display); padding: 3px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; }
-.ar-ok { color: var(--ok); }
+.ar-ok { color: var(--ok); border-left-color: var(--ok); font-size: 15px; }
+/* 13.12 (Anima): the traffic popup and the area card in blocks with big numbers (the same in index.html and karta.html) */
+.tp { width: 290px; max-width: calc(100vw - 90px); }
+.tp-h small { display: block; font: 700 11px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.tp-h b { display: block; font: 700 18px/1.2 var(--f-display); padding-right: 14px; }
+.tp-dir { margin-top: 10px; background: var(--bg); border-left: 5px solid var(--c, var(--line)); border-radius: 10px; padding: 8px 10px; }
+.tp-dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tp-dh > b { font: 700 14px/1.25 var(--f-body); }
+.tp-badge { display: inline-flex; align-items: center; gap: 5px; font: 700 11px/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em;
+  padding: 4px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); white-space: nowrap; }
+.tp-badge i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.tp-big { font: 700 28px/1.1 var(--f-display); font-variant-numeric: tabular-nums; margin: 6px 0 6px; }
+.tp-big i, .tp-tile b i, .tp-k b i { font: 600 13px var(--f-body); font-style: normal; color: var(--muted); }
+.tp-big span { display: block; font: 600 12px/1.3 var(--f-body); color: var(--muted); }
+.tp-big.tp-none { font-size: 17px; color: var(--muted); }
+.tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tp-tile, .tp-k, .ar-tile { background: var(--surface); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.tp-tile small, .tp-k small, .ar-tile small { display: block; font: 700 11px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.tp-tile b, .ar-tile b { display: block; font: 700 19px/1.15 var(--f-display); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tp-tile span, .tp-k span, .ar-tile span { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); }
+.tp-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.tp-k b { display: block; font: 700 16px/1.15 var(--f-display); font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; }
+.tp-f { margin-top: 10px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ar-sub { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.ar-wx { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ar-wx .ar-tile { background: var(--bg); }
+.ar-wx .ar-tile b { font-size: 24px; }
+.ar-src { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .ar-f { margin-top: 10px; }
 .ar-tip { background: var(--surface); color: var(--fg); border-color: var(--line); font: 600 13px/1.3 var(--f-body); }
 .ar-tip small { font-weight: 400; color: var(--muted); }
@@ -171,10 +203,10 @@ html.app .leaflet-top { z-index: 1001; }
 .tstats .th span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tstats .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .tstats .tc { background: var(--bg); border-radius: 10px; padding: 9px 10px; }
-.tstats .tc small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; line-height: 1.25; }
+.tstats .tc small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; line-height: 1.25; }
 .tstats .tc b { display: block; font: 700 24px/1.1 var(--f-display); font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
 .tstats .tc b i { font: 600 13px var(--f-body); font-style: normal; color: var(--muted); }
-.tstats .tc span { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+.tstats .tc span { display: block; font-size: 13px; color: var(--muted); line-height: 1.3; }
 .getapp { display: block; text-align: center; text-decoration: none; background: var(--ok); color: #fff; border-color: transparent; font-weight: 700; }
 @media (max-width: 820px) {
   main { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(0, 46%); }
@@ -187,7 +219,7 @@ html.app .leaflet-top { z-index: 1001; }
 <header>
   <div class="bar">
     <div class="brand">
-      <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path d="M19 2 L36 32 H2 Z" fill="#fff" stroke="#D7191C" stroke-width="3.5" stroke-linejoin="round"/><rect x="17.4" y="11" width="3.2" height="11" rx="1.2" fill="#14171C"/><circle cx="19" cy="26.2" r="1.9" fill="#14171C"/></svg>
+      <img class="logo" src="logo.webp" width="40" height="40" alt="" aria-hidden="true">
       <div><h1>Avtoban Alert BG</h1><small>Мъгла, вятър, сняг и поледица по пътищата в България</small></div>
     </div>
     <div class="upd" id="upd" role="status">Зареждане…</div>
@@ -589,30 +621,40 @@ var TRAFFIC = {
   unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
 };
 function trafficHtml(p) {
-  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null;
+  // 13.12 (Anima): blocks with big numbers instead of one plain text; only the numbers traffic.json has, nothing made up
+  var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null, kmh = function (v) { return String(Math.round(v)); };
+  var badge = function (s) { return '<span class="tp-badge" style="--c:' + s[0] + '"><i></i>' + s[1] + "</span>"; };
+  var tile = function (label, val, unit, sub) {
+    return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
+  };
   var rows = p.dirs.map(function (d) {
-    var s = TRAFFIC[d.s] || TRAFFIC.unknown, more = [];
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [];
     if (d.at && (!newest || d.at > newest)) newest = d.at;
-    var two = function (x, y) { var l = [x, y].filter(Boolean).join(" · "); if (l) more.push(l); };
-    two(d.e != null && "Очаквана " + Math.round(d.e) + " km/h", d.vr != null && "натоварване " + pct(d.vr) + " от обичайното");
-    two(d.t != null && "Тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", d.c != null && "надеждност " + pct(d.c));
-    two(d.n != null && "МПС: " + d.n + " за 15 мин.", d.h != null && d.h + " за 1 час");
+    if (d.e != null) tiles.push(tile("Очаквана", kmh(d.e), "km/h", "обичайна за часа"));
+    if (d.vr != null) tiles.push(tile("Натоварване", pct(d.vr), "", "от обичайното"));
+    if (d.n != null || d.h != null) tiles.push(tile("МПС", d.n != null ? String(d.n) : String(d.h), d.n != null ? "за 15 мин." : "за 1 час",
+      d.n != null && d.h != null ? d.h + " за 1 час" : ""));
+    if (d.c != null || d.t != null) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
+      d.c != null && d.t != null ? "тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%" : d.c != null ? "на оценката" : "скорост за 15 мин."));
     // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
+    var kinds = "";
     if (d.k) {
-      var kn = function (x, w) { return x && x[0] ? w + " " + x[0] : ""; }, ks = function (x, w) { return x && x[0] && x[1] != null ? w + " " + x[1] : ""; };
-      more.push("За 1 час: " + [kn(d.k.l, "леки"), kn(d.k.t, "ТИР"), kn(d.k.b, "автобуси")].filter(Boolean).join(" · "));
-      var sp = [ks(d.k.l, "леки"), ks(d.k.t, "ТИР"), ks(d.k.b, "автобуси")].filter(Boolean);
-      if (sp.length) more.push("Скорост: " + sp.join(" · ") + " km/h");
+      var one = function (x, w) {
+        return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
+      };
+      kinds = [one(d.k.l, "Леки"), one(d.k.t, "ТИР"), one(d.k.b, "Автобуси")].join("");
+      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>";
     }
-    return '<div style="margin-top:8px"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + '</b> <span style="color:' + s[0] + '">●</span> ' + s[1] +
-      (d.v != null ? "<br><b style=\"font-size:17px\">" + d.v.toFixed(1).replace(".", ",") + " km/h</b>" + (d.r != null ? " · " + pct(d.r) + " от очакваната" : "") : "<br>Няма измерена скорост") +
-      '<div style="font-size:13px;color:var(--muted)">' + more.join("<br>") + "</div></div>";
+    return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + "</b>" + badge(s) + "</div>" +
+      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? "<span>" + pct(d.r) + " от очакваната</span>" : "") + "</div>"
+        : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
+      (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
   var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
   var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
-  return "<b>Трафик – " + esc(p.name) + "</b>" + rows +
-    '<div style="margin-top:8px"><small>' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
-    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</small></div>";
+  return '<div class="tp"><div class="tp-h"><small>Трафик на живо</small><b>' + esc(p.name) + "</b></div>" + rows +
+    '<div class="tp-f">' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</div></div>";
 }
 var TRAFFIC_LN = null;
 // the band is narrow when the whole country is seen, so the weather colours of the roads stay readable
@@ -1045,19 +1087,21 @@ function weatherHtml(m, at) {
   var where = esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община"));
   if (!near && (!v || (v.t == null && !v.d))) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
   var t = todayISO(), day = v ? (v.d || []).filter(function (x) { return x[0] === t; })[0] || null : null, out = [], notes = [];
+  // 13.12 (Anima): the numbers in blocks, as in the traffic popup; the texts about the sources stay, smaller, below them
+  var tile = function (label, val, sub) { return '<div class="ar-tile"><small>' + label + "</small><b>" + val + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>"; };
   if (near) {
-    out.push("<b>" + near.st.t + " °C</b> сега");
+    out.push(tile("Сега", near.st.t + " °C", "станция " + esc(near.st.n)));
     notes.push("Температурата сега е измерена от станция " + esc(near.st.n) + " на НИМХ в " + esc(near.st.hour) + " ч. (на " + Math.round(near.dist) + " km).");
   } else if (v && v.t != null) {
-    out.push("<b>" + v.t + " °C</b> сега");
+    out.push(tile("Сега", v.t + " °C", "модел Open-Meteo"));
     notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е от модел на Open-Meteo за центъра на " + where + ", а не измерена от станция.");
   }
   if (day) {
     var s = WMO[day[3]] || "";
-    out.push("днес " + (s ? esc(s) + ", " : "") + day[1] + "…" + day[2] + " °C" + (day[6] >= 55 ? ", пориви до " + day[6] + " km/h" : ""));
+    out.push(tile("Днес", day[1] + "…" + day[2] + " °C", [s ? esc(s) : "", day[6] >= 55 ? "пориви до " + day[6] + " km/h" : ""].filter(Boolean).join(", ")));
     notes.push("Прогнозата за днес е от модел на Open-Meteo за центъра на " + where + ".");
   }
-  return '<div class="ar-sec">' + out.join(" · ") + "<br><small>" + notes.join(" ") + "</small></div>";
+  return '<div class="ar-sec"><div class="ar-wx">' + out.join("") + '</div><small class="ar-src">' + notes.join(" ") + "</small></div>";
 }
 // official NIMH warnings for today: the municipality's own and the region's text (fog, storms)
 function nimhWarn(m) {
@@ -1117,12 +1161,13 @@ function areaShow(at, m, whole) {
   var title = whole ? regionName(m.r) : muniName(m), sub = whole ? "" : regionName(m.r);
   areaDraw(whole ? regionWays(m.r) : m.w, at);
   var warn = nimhWarn(m), list = near(at.lat, at.lng), rows = warn.map(function (w) { return [w[0], w[1], null]; }).concat(list);
-  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<br><small>' + esc(sub) + "</small>" : "") + weatherHtml(m, at) +
+  var html = '<div class="ar"><b class="ar-t">' + esc(title) + "</b>" + (sub ? '<small class="ar-sub">' + esc(sub) + "</small>" : "") + weatherHtml(m, at) +
     '<div class="ar-h">Опасности до ' + AREA_KM + " km от точката</div>" +
     (rows.length ? rows.slice(0, 12).map(function (x) {
-      return '<div class="ar-i"><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span> " + esc(x[1]) + (x[2] != null ? ' <small>' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") + "</div>";
+      return '<div class="ar-i l' + x[0] + '"><div><span class="tag l' + x[0] + '">' + LV[x[0]] + "</span>" + (x[2] != null ? '<small class="ar-km">' + (x[2] < 1 ? "<1" : Math.round(x[2])) + " km</small>" : "") +
+        "</div>" + esc(x[1]) + "</div>";
     }).join("") + (rows.length > 12 ? "<small>и още " + (rows.length - 12) + "</small>" : "")
-      : '<div class="ar-i ar-ok"><b>Няма опасности</b></div>') +
+      : '<div class="ar-i ar-ok"><b>✓ Няма опасности</b></div>') +
     (m.r === "SOF" ? "" : '<div class="ar-f">' + (whole ? '<button class="chip" data-ar="m">Само ' + esc(muniName(m).replace("Община", "община")) + "</button>"
       : '<button class="chip" data-ar="r">Цялата ' + esc(m.r === "SFO" ? "Софийска област" : regionName(m.r)) + "</button>") + "</div>") + "</div>";
   var card = areaCard();
@@ -1412,6 +1457,25 @@ function start() {
   var turn = /[?&]app=1/.test(location.search) && !!L.Map.prototype.setBearing;     // the turning map only in the app
   map = L.map("map", { zoomControl: true, preferCanvas: true, maxZoom: 18, maxBounds: TESTMAP ? null : BG, maxBoundsViscosity: 1.0, minZoom: TESTMAP ? 3 : 6,
     rotate: turn, bearing: 0, touchRotate: false, rotateControl: false, shiftKeyRotate: false }).setView([42.7, 25.3], 7);
+  // 13.12 (Anima: the popup was cut off at the top and the map would not move): the edge of Bulgaria stopped the map from
+  // moving the popup into view (a place on the Danube, the popup above it). While a popup is open the edge is let go, so the
+  // map can move it fully into view; a popup taller than the map scrolls inside. On closing, the map goes back inside the edge.
+  var popNow = null;
+  map.on("popupopen", function (e) {
+    popNow = e.popup;
+    if (map.options.maxBounds) { popNow._bgEdge = map.options.maxBounds; map.setMaxBounds(null); }
+    // the top edge stays below the map's own buttons (layers, zoom), so the popup's "×" is never under them
+    var top = Math.max(APP_INSET.cover, APP_INSET.top) + 58, bottom = APP_INSET.bottom + 12;
+    e.popup.options.autoPanPaddingTopLeft = L.point(12, top);
+    e.popup.options.autoPanPaddingBottomRight = L.point(12, bottom);
+    e.popup.options.maxHeight = Math.max(160, map.getSize().y - top - bottom - 50);   // 50: the tip and the frame
+    e.popup.update();                                   // lays it out with the new height and moves the map again
+  });
+  map.on("popupclose", function (e) {
+    var edge = e.popup._bgEdge; e.popup._bgEdge = null;
+    if (popNow === e.popup) popNow = null;
+    if (edge) setTimeout(function () { if (!popNow) map.setMaxBounds(edge); else popNow._bgEdge = edge; }, 0);
+  });
   baseMap();
   // the app looks for places around what the map shows (the map exists only from here on)
   map.on("moveend", function () {
