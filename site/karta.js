@@ -523,31 +523,13 @@ function clusterIcon(n, sev) {
 var UKPTP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 26 24"><path d="M13 1 25 23H1Z" fill="#fff" stroke="#E03131" stroke-width="3" stroke-linejoin="round"/>' +
   '<text x="13" y="20" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="#212529">!</text></svg>';
 function ukptpIcon() { return iconSpec("ukptp", { w: 26, h: 24, sw: 26, sh: 24, svg: UKPTP_SVG }); }
-// a label under a mark ("МВР", "непотвърдена"): the picture is as tall above the mark as below it, so the mark stays centred
+// a label under a mark: the picture is as tall above the mark as below it, so the mark stays centred
 function tagUnder(x, cx, top, txt, bg, fg) {
   x.font = "700 11px Arial, sans-serif"; var w = x.measureText(txt).width + 10;
   shadow(x, true); x.fillStyle = bg; roundRect(x, cx - w / 2, top, w, 17, 6); x.fill(); shadow(x, false);
   x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, cx, top + 9);
 }
 function roundRect(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-function mvrIcon(confirmed) {
-  if (confirmed) return iconSpec("mvr-ok", { w: 60, h: 2 * (15 + 2 + 18) + 4, draw: function (x) {
-    var cx = 30, cy = 37;
-    shadow(x, true); x.beginPath(); x.arc(cx, cy, 13.5, 0, 2 * Math.PI); x.fillStyle = "#E8590C"; x.fill();
-    shadow(x, false); x.lineWidth = 3; x.strokeStyle = "#fff"; x.stroke();
-    x.font = "16px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("📷", cx, cy + 1);
-    tagUnder(x, cx, cy + 17, "МВР", "#1A1A1A", "#fff");
-  } });
-  return iconSpec("mvr-new", { w: 96, h: 2 * (18 + 2 + 18) + 6, draw: function (x) {
-    var cx = 48, cy = 41;
-    shadow(x, true); x.beginPath(); x.arc(cx, cy, 16.5, 0, 2 * Math.PI); x.fillStyle = "rgba(232,89,12,.55)"; x.fill();
-    shadow(x, false); x.lineWidth = 3; x.setLineDash([5, 4]); x.strokeStyle = "#fff"; x.stroke(); x.setLineDash([]);
-    x.font = "18px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("📷", cx, cy + 1);
-    x.beginPath(); x.arc(cx + 15, cy - 15, 8.5, 0, 2 * Math.PI); x.fillStyle = "#FFD43B"; x.fill(); x.lineWidth = 2; x.strokeStyle = "#fff"; x.stroke();
-    x.fillStyle = "#1A1A1A"; x.font = "700 12px sans-serif"; x.fillText("?", cx + 15, cy - 14);
-    tagUnder(x, cx, cy + 20, "непотвърдена", "#FFD43B", "#1A1A1A");
-  } });
-}
 
 // ---- the marks: every kind keeps its own list; the map gets them as two sources (grouped / never grouped) ----
 // item: { lat, lon, img, sev (1..3, the colour of a group), z (which mark lies on top), pin (never grouped), html (popup) }
@@ -1129,7 +1111,7 @@ function loadAvgSpeed() {
     setGroup("avg", items);
   }).catch(function () { /* optional */ });
 }
-// ---- 11.12 (app 1.113) „Докладвай проблем“ on a stationary camera (speed, traffic light, МВР). Only inside an app that has
+// ---- 11.12 (app 1.113) „Докладвай проблем“ on a stationary camera (speed, traffic light). Only inside an app that has
 //      AvtobanApp.camFix (older apps and the website show no button). One report per phone and camera. The reports are only
 //      written to the database for Anima to decide; nothing about them is shown to other users and nothing changes by itself. ----
 var CAMFIX = { mine: null, open: {}, sending: {}, err: {} };
@@ -1500,56 +1482,13 @@ function loadAir() {
     }).catch(function () { /* optional */ });
 }
 
-// ---- МВР cameras (the app hands the lists in; 1.70+). Unconfirmed ones: shown only, never spoken; "Да, съществува" /
-//      "Не" go to the app (AvtobanApp.camVote), which answers with mvrVoted(id, ok, up, down). Both follow "Камери за скорост". ----
-(function () {
-  function e(s) { return esc(s); }
-  var S = { list: [], cnt: {}, voted: {}, sending: {}, err: {} };
-  function pop(c) {
-    var n = S.cnt[c.id] || [0, 0], v = S.voted[c.id];
-    var h = "<b>Непотвърдена камера</b><br><small>МВР, решение по ЗДОИ, т. " + e(c.n) + " · " + e(c.odmvr) + "</small><br>" +
-      e(c.road) + (c.km ? ", " + e(c.km) : "") + (c.place ? "<br>" + e(c.place) : "") + (c.dir ? "<br>Посока: " + e(c.dir) : "") +
-      (c.limit ? "<br>Ограничение: " + e(c.limit) : "") +
-      "<br><small>Позиция: " + e(c.pos) + (c.note ? ". " + e(c.note) : "") + "</small>" +
-      "<br><i>Не е проверена. Приложението не предупреждава с глас за нея.</i>" +
-      "<br>Да: " + n[0] + " · Не: " + n[1];
-    if (v) h += "<br><b>Вашият отговор е записан: " + (v === "up" ? "„Да, съществува“" : "„Не“") + ".</b>";
-    else if (S.sending[c.id]) h += "<br>Изпращам…";
-    else {
-      if (S.err[c.id]) h += '<br><b style="color:#FCA5A5">Отговорът не е записан. Проверете интернета (или правилата на базата).</b>';
-      h += '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',true)" style="flex:1;padding:10px 6px;border:0;border-radius:10px;background:#F1F4F9;color:#0B1220;font:700 15px sans-serif">Да, съществува</button>' +
-        '<button onclick="event.stopPropagation();mvrVote(\'' + e(c.id) + '\',false)" style="flex:1;padding:10px 6px;border:3px solid #FDE047;border-radius:10px;background:#FFF4CC;color:#1A1A1A;font:700 15px sans-serif">Не</button></div>';
-    }
-    return h;
-  }
-  function redraw(id) { if (popItem && popItem.mvrId === id && POP && POP.isOpen()) POP.setHTML(itemHtml(popItem)); }
-  function okPop(c) {
-    return "<b>Камера за скорост</b><br><small>Данни от МВР, решение по ЗДОИ, т. " + e(c.n) + " · " + e(c.odmvr) + "</small><br>" +
-      e(c.road) + (c.km ? ", " + e(c.km) : "") + (c.place ? "<br>" + e(c.place) : "") + (c.dir ? "<br>Посока: " + e(c.dir) : "") +
-      (c.limitText ? "<br>Ограничение: " + e(c.limitText) : "") +
-      "<br><small>Позиция: " + e(c.pos) + (c.note ? ". " + e(c.note) : "") + "</small>" +
-      "<br><i>Приложението предупреждава за нея в двете посоки.</i>";
-  }
-  lockFn("mvrCams", function (list, voted) {
-    S.list = list || []; S.voted = voted || {};
-    window.__mvrG = setGroup("mvr", S.list.map(function (c) {
-      return { lat: c.lat, lon: c.lon, img: mvrIcon(false), z: 500, sev: 2, mvrId: c.id, html: function () { return pop(c); } };
-    }), "speed");
-    return 1;
-  });
-  lockFn("mvrOk", function (list) {
-    window.__mvrOkG = setGroup("mvrok", (list || []).map(function (c) {
-      return { lat: c.lat, lon: c.lon, img: mvrIcon(true), z: 400, sev: 2, camId: c.id, html: function () { return okPop(c) + camFixBlock(c.id); } };   // 11.12: + „Докладвай проблем“
-    }), "speed");
-    return 1;
-  });
-  lockFn("mvrCounts", function (cnt) { S.cnt = cnt || {}; if (popItem && popItem.mvrId) redraw(popItem.mvrId); });
-  lockFn("mvrVote", function (id, yes) {
-    if (S.voted[id] || S.sending[id]) return; S.sending[id] = 1; S.err[id] = 0; setTimeout(function () { redraw(id); }, 0);
-    try { AvtobanApp.camVote(id, !!yes); } catch (x) { S.sending[id] = 0; S.err[id] = 1; redraw(id); }
-  });
-  lockFn("mvrVoted", function (id, ok, v, up, down) { S.sending[id] = 0; if (ok) { S.voted[id] = v; if (up >= 0) S.cnt[id] = [up, down]; } else S.err[id] = 1; redraw(id); });
-})();
+// ---- 14.12 (Anima): the МВР cameras are removed everywhere. Apps up to 1.121 still hand their МВР lists in;
+//      these locked no-ops take them and draw nothing (the app's own mvr_map.js stops when mvrCams already exists). ----
+lockFn("mvrCams", function () { return 1; });
+lockFn("mvrOk", function () { return 1; });
+lockFn("mvrCounts", function () {});
+lockFn("mvrVote", function () {});
+lockFn("mvrVoted", function () {});
 
 // the name of the street under the car, read from the map's own data (for the big name in the app's driving strip)
 window.streetAt = function (lat, lon) {
