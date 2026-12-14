@@ -180,6 +180,8 @@ html.app .leaflet-top { z-index: 1001; }
 .tp-big i, .tp-tile b i, .tp-k b i { font: 600 13px var(--f-body); font-style: normal; color: var(--muted); }
 .tp-big span { display: block; font: 600 12px/1.3 var(--f-body); color: var(--muted); }
 .tp-note { font: 600 12px/1.3 var(--f-body); color: var(--muted); margin-top: 3px; }
+.tp-note b { color: var(--fg); }
+.tp-road { font-weight: 500; font-size: 11px; opacity: .8; }
 .tp-big.tp-none { font-size: 17px; color: var(--muted); }
 .tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .tp-tile, .tp-k, .ar-tile { background: var(--surface); border-radius: 8px; padding: 6px 8px; min-width: 0; }
@@ -699,8 +701,21 @@ function trafficHtml(p) {
       kinds = [one(d.k.l, "Леки"), one(d.k.t, "ТИР"), one(d.k.b, "Автобуси")].join("");
       if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>" + (sure ? "" : '<div class="tp-note">Без скорост по видове: БГ ТОЛ няма надеждна оценка за тази посока.</div>');
     }
-    return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + "</b>" + badge(s) + "</div>" +
-      (d.id != null && TRAFFIC_NEXT[d.id] ? '<div class="tp-note">Следваща камера: ' + TRAFFIC_NEXT[d.id].map(esc).join(" или ") + "</div>" : "") +
+    // 14.12 (Anima): the heading is the local way, "Към <next camera>", from bgtoll.bg's own road pieces; the road's two ends
+    // (e.g. "Калотина → Капитан Андреево" for I-8, also on the Sofia ring road) only in small text below, as the road
+    var nx = d.id != null ? TRAFFIC_NEXT[d.id] : null, pv = d.id != null ? TRAFFIC_PREV[d.id] : null;
+    var head = nx ? "Към " + nx.map(esc).join(" или ") : pv ? "От " + pv.map(esc).join(" или ") : d.ln ? esc(d.ln) : "Посока " + esc(d.d);
+    var chain = (nx || pv) ? "Камери: " + (pv ? pv.map(esc).join(" / ") + " → " : "") + "<b>" + esc(p.name) + "</b>" + (nx ? " → " + nx.map(esc).join(" / ") : "") : "";
+    // the colour of this direction: from which place to which place it runs (Anima 14.12, every colour)
+    var sr = d.id != null ? trafficStretch(TRAFFIC_G, d.id) : null;
+    if (sr && sr.from && sr.to) {
+      chain = '<b style="color:' + s[0] + '">' + esc(s[1]) + "</b> " +
+        (sr.from === sr.to ? "около " + esc(sr.from) : "от " + esc(sr.from) + " до " + esc(sr.to)) + (sr.km >= 0.5 ? " · ~" + Math.round(sr.km) + " км" : "");
+    }
+    var road = !(nx || pv) ? "" : p.rd ? "Път " + esc(p.rd) + (d.ln ? " (целият: " + esc(d.ln) + ")" : "") : d.ln ? "Целият път: " + esc(d.ln) : "";
+    return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + head + "</b>" + badge(s) + "</div>" +
+      (chain ? '<div class="tp-note">' + chain + "</div>" : "") +
+      (road ? '<div class="tp-note tp-road">' + road + "</div>" : "") +
       (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" + (d.am === "l" && d.la != null ? " (по леките: " + d.la.toFixed(1).replace(".", ",") + " km/h)" : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
@@ -719,19 +734,58 @@ function bandW() { var z = map ? map.getZoom() : 7; return z <= 7 ? 3 : z <= 9 ?
 // camera (traffic.json "st": {camera: [state, place]}), so nothing between two cameras is made up and nothing is left out.
 // 14.12: {camera: [names of the next cameras ahead in its direction]} from bgtoll.bg's road pieces (from camera f to
 // camera t, in the direction of travel); a fork gives two names; our own pieces (no bgtoll.bg file) give none
-var TRAFFIC_NEXT = {};
-function trafficNext(ln, js) {
-  var st = (js && js.st) || {}, name = {}, out = {};
-  ((js && js.points) || []).forEach(function (p) { name[p.id] = p.name; });
-  if (!ln || ln.src !== "bgtoll") return out;
+var TRAFFIC_NEXT = {}, TRAFFIC_PREV = {}, TRAFFIC_G = null;
+// 14.12 (Anima: "Калотина → Капитан Андреево" on the Sofia ring road is the whole road, to the borders; she wants the way
+// to where the line is red or orange): bgtoll.bg's road pieces as a graph, camera to camera in the direction of travel.
+// fw/bw: {camera: [pieces from / to it]}; back = true in trafficNext gives the cameras behind instead of ahead
+function trafficGraph(ln, js) {
+  var g = { fw: {}, bw: {}, st: (js && js.st) || {}, name: {} };
+  ((js && js.points) || []).forEach(function (p) { g.name[p.id] = p.name; });
+  if (!ln || ln.src !== "bgtoll") return g;
   (ln.segs || []).forEach(function (sg) {
-    var a = st[sg.f], b = st[sg.t], n = b && name[b[1]];
-    if (!n || (a && a[1] === b[1])) return;
-    var k = String(sg.f).replace(/^b:/, "");
-    out[k] = out[k] || [];
-    if (out[k].indexOf(n) < 0) out[k].push(n);
+    var c = sg.c || [], L = 0;
+    for (var i = 1; i < c.length; i++) L += km(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]);
+    var x = { f: String(sg.f), t: String(sg.t), L: L };
+    (g.fw[x.f] = g.fw[x.f] || []).push(x);
+    (g.bw[x.t] = g.bw[x.t] || []).push(x);
+  });
+  return g;
+}
+function trafficNext(g, back) {
+  var out = {};
+  Object.keys(back ? g.bw : g.fw).forEach(function (me) {
+    (back ? g.bw : g.fw)[me].forEach(function (x) {
+      var a = g.st[me], b = g.st[back ? x.f : x.t], n = b && g.name[b[1]];
+      if (!n || (a && a[1] === b[1])) return;
+      var k = me.replace(/^b:/, "");
+      out[k] = out[k] || [];
+      if (out[k].indexOf(n) < 0) out[k].push(n);
+    });
   });
   return out;
+}
+// 14.12 (Anima: "взима се началната и крайната точка на цвета"): the stretch of one colour around camera id, for every
+// colour: from it, back and ahead, while the cameras have the same state; returns {from, to: place names, km} or null.
+// Each camera colours the half of the pieces next to it (trafficHalves), so the colour ends half way to the first camera
+// with another state (or where bgtoll.bg's pieces end).
+function trafficStretch(g, id) {
+  var me = g && g.st[String(id)];
+  if (!me || !(g.fw[String(id)] || g.bw[String(id)])) return null;   // not on bgtoll.bg's pieces: nothing to say
+  var kmv = 0, ends = [], same = function (scp) { return g.st[scp] && g.st[scp][0] === me[0]; };
+  [false, true].forEach(function (back) {
+    var cur = String(id), seen = {}, last = cur;
+    seen[cur] = 1;
+    for (var step = 0; step < 60; step++) {
+      var nx = ((back ? g.bw : g.fw)[cur] || []).filter(function (x) { return !seen[back ? x.f : x.t]; });
+      if (!nx.length) break;
+      var on = nx.filter(function (x) { return same(back ? x.f : x.t); });
+      if (!on.length) { kmv += nx[0].L / 2; break; }   // half way to the camera of another colour
+      var x = on[0], o = back ? x.f : x.t;
+      kmv += x.L; seen[o] = 1; cur = last = o;
+    }
+    ends.push(g.name[g.st[last][1]] || null);
+  });
+  return { from: ends[1], to: ends[0], km: kmv };
 }
 function trafficHalves(ln, js) {
   var st = (js && js.st) || {}, out = [];
@@ -755,7 +809,9 @@ function loadTraffic() {
     .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
     var js = a[0];
-    TRAFFIC_NEXT = trafficNext(a[1], js);
+    TRAFFIC_G = trafficGraph(a[1], js);
+    TRAFFIC_NEXT = trafficNext(TRAFFIC_G);
+    TRAFFIC_PREV = trafficNext(TRAFFIC_G, true);
     var layer = L.layerGroup(), calm = L.layerGroup(), bands = [], byId = {};
     (js.points || []).forEach(function (p) { byId[p.id] = p; });
     // the whole road in the colours of its cameras (bgtoll.bg's road pieces); the worse states on top
