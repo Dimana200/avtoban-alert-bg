@@ -458,7 +458,12 @@ def main():
             sts = p.get("status") if p.get("status") in STATUS else "unknown"
             # the same numbers as the popup on bgtoll.bg: speed / expected, volume against the usual, speed trend 15 min,
             # confidence of the estimate, vehicles in 15 min and (from our own last runs) in 1 hour
-            dirs.append({"d": p.get("direction"), "s": sts, "v": num(p.get("current_speed_kmh")),
+            # 14.12: "r" (speed_ratio) is bgtoll.bg's analysis speed / expected, and that speed is the cars' one
+            # ("class1_light", most places) or all vehicles ("total"), while "v" is always all vehicles: "la" and "am"
+            # say which speed the percentage is of, "id" (the camera) finds the next camera in traffic_lines.json
+            am = p.get("analysis_metric")
+            dirs.append({"id": scp, "d": p.get("direction"), "s": sts, "v": num(p.get("current_speed_kmh")),
+                         "la": num(p.get("analysis_speed_kmh")), "am": "l" if am == "class1_light" else "t" if am == "total" else None,
                          "e": num(p.get("expected_speed_kmh")), "n": p.get("count15") if isinstance(p.get("count15"), int) else None,
                          "h": nint(cl[str(scp)].get("count1Hour")) if str(scp) in cl else hour(st["recent"].get(str(scp)), p.get("measured_slot_ts")),
                          "k": kinds(cl.get(str(scp))),
