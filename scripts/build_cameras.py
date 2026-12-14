@@ -21,6 +21,8 @@ NASHI = os.path.join(HERE, "..", "data", "cameras_nashi.tsv")
 MAPATLAS = os.path.join(HERE, "..", "data", "mapatlas-camera-index-BG.csv")
 # cameras added by hand (lon, lat, t, limit, src, name): kept as they are, not merged with the other sources
 RACHNO = os.path.join(HERE, "..", "data", "cameras_rachno.tsv")
+# cameras taken off the map by hand (lon, lat), whatever source they come from
+MAHNATI = os.path.join(HERE, "..", "data", "cameras_mahnati.tsv")
 
 
 def num(v):
@@ -75,6 +77,11 @@ def main():
                 c["name"] = name
             if all(c["t"] != o["t"] or km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > 0.005 for o in out):
                 out.append(c)
+    # cameras removed by hand (data/cameras_mahnati.tsv): anything closer than 10 m to one of them is left out
+    if os.path.exists(MAHNATI):
+        gone = [tuple(map(float, l.split("\t")[:2])) for l in open(MAHNATI, encoding="utf-8")
+                if l.strip() and not l.startswith("#")]
+        out = [c for c in out if all(km((c["lat"], c["lon"]), (la, lo)) > 0.01 for lo, la in gone)]
     json.dump({"cameras": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     print("cameras:", len(out), dict(Counter((c["src"], c["t"]) for c in out)))
