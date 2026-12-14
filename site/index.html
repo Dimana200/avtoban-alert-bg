@@ -706,13 +706,11 @@ function trafficHtml(p) {
     var nx = d.id != null ? TRAFFIC_NEXT[d.id] : null, pv = d.id != null ? TRAFFIC_PREV[d.id] : null;
     var head = nx ? "Към " + nx.map(esc).join(" или ") : pv ? "От " + pv.map(esc).join(" или ") : d.ln ? esc(d.ln) : "Посока " + esc(d.d);
     var chain = (nx || pv) ? "Камери: " + (pv ? pv.map(esc).join(" / ") + " → " : "") + "<b>" + esc(p.name) + "</b>" + (nx ? " → " + nx.map(esc).join(" / ") : "") : "";
-    // yellow, orange or red: where that colour runs in this direction (Anima: "до където е червено или оранжево")
-    var sv = (TRAFFIC[d.s] || TRAFFIC.unknown)[3], sr = sv >= 1 && d.id != null ? trafficStretch(TRAFFIC_G, d.id, Math.min(sv, 2)) : null;
+    // the colour of this direction: from which place to which place it runs (Anima 14.12, every colour)
+    var sr = d.id != null ? trafficStretch(TRAFFIC_G, d.id) : null;
     if (sr && sr.from && sr.to) {
-      var len = sr.km >= 0.5 ? " · ~" + Math.round(sr.km) + " км" : "";
       chain = '<b style="color:' + s[0] + '">' + esc(s[1]) + "</b> " +
-        (sr.from === sr.to ? "около " + esc(sr.from) : "от " + esc(sr.from) + " до " + esc(sr.to)) + len +
-        (sr.s !== d.s ? " (в участъка и " + esc((TRAFFIC[sr.s] || TRAFFIC.unknown)[1].toLowerCase()) + ")" : "");
+        (sr.from === sr.to ? "около " + esc(sr.from) : "от " + esc(sr.from) + " до " + esc(sr.to)) + (sr.km >= 0.5 ? " · ~" + Math.round(sr.km) + " км" : "");
     }
     var road = !(nx || pv) ? "" : p.rd ? "Път " + esc(p.rd) + (d.ln ? " (целият: " + esc(d.ln) + ")" : "") : d.ln ? "Целият път: " + esc(d.ln) : "";
     return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + head + "</b>" + badge(s) + "</div>" +
@@ -766,28 +764,28 @@ function trafficNext(g, back) {
   });
   return out;
 }
-// the coloured stretch around camera id: from it, back and ahead, while the cameras are at least as bad as "min"
-// (orange/red: 2, yellow: 1); returns {from, to: place names, km, worst status} or null. Each camera colours the half of
-// the pieces next to it (trafficHalves), so the stretch ends half way to the first camera that is better.
-function trafficStretch(g, id, min) {
-  var sev = function (scp) { var x = g.st[scp]; return x ? (TRAFFIC[x[0]] || TRAFFIC.unknown)[3] : -1; };
-  if (!g || sev(String(id)) < min) return null;
-  var worst = g.st[String(id)][0], kmv = 0, ends = [];
+// 14.12 (Anima: "взима се началната и крайната точка на цвета"): the stretch of one colour around camera id, for every
+// colour: from it, back and ahead, while the cameras have the same state; returns {from, to: place names, km} or null.
+// Each camera colours the half of the pieces next to it (trafficHalves), so the colour ends half way to the first camera
+// with another state (or where bgtoll.bg's pieces end).
+function trafficStretch(g, id) {
+  var me = g && g.st[String(id)];
+  if (!me || !(g.fw[String(id)] || g.bw[String(id)])) return null;   // not on bgtoll.bg's pieces: nothing to say
+  var kmv = 0, ends = [], same = function (scp) { return g.st[scp] && g.st[scp][0] === me[0]; };
   [false, true].forEach(function (back) {
     var cur = String(id), seen = {}, last = cur;
     seen[cur] = 1;
-    for (var step = 0; step < 40; step++) {
+    for (var step = 0; step < 60; step++) {
       var nx = ((back ? g.bw : g.fw)[cur] || []).filter(function (x) { return !seen[back ? x.f : x.t]; });
       if (!nx.length) break;
-      var bad = nx.filter(function (x) { return sev(back ? x.f : x.t) >= min; });
-      if (!bad.length) { kmv += nx[0].L / 2; break; }   // half way to the better camera
-      var x = bad[0], o = back ? x.f : x.t;
+      var on = nx.filter(function (x) { return same(back ? x.f : x.t); });
+      if (!on.length) { kmv += nx[0].L / 2; break; }   // half way to the camera of another colour
+      var x = on[0], o = back ? x.f : x.t;
       kmv += x.L; seen[o] = 1; cur = last = o;
-      if (sev(o) > (TRAFFIC[worst] || TRAFFIC.unknown)[3]) worst = g.st[o][0];
     }
-    ends.push(g.st[last] ? g.name[g.st[last][1]] : null);
+    ends.push(g.name[g.st[last][1]] || null);
   });
-  return { from: ends[1], to: ends[0], km: kmv, s: worst };
+  return { from: ends[1], to: ends[0], km: kmv };
 }
 function trafficHalves(ln, js) {
   var st = (js && js.st) || {}, out = [];
