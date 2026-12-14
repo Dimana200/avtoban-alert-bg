@@ -1482,8 +1482,8 @@ function loadAir() {
     }).catch(function () { /* optional */ });
 }
 
-// ---- 14.12 (Anima): the МВР cameras are removed everywhere. Apps up to 1.121 still hand their МВР lists in;
-//      these locked no-ops take them and draw nothing (the app's own mvr_map.js stops when mvrCams already exists). ----
+// ---- 14.12 (Anima): cameras of an old extra list are removed. Apps up to 1.121 still hand that list in;
+//      these locked no-ops take it and draw nothing (the app's own script stops when these names already exist). ----
 lockFn("mvrCams", function () { return 1; });
 lockFn("mvrOk", function () { return 1; });
 lockFn("mvrCounts", function () {});
