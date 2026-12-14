@@ -1322,14 +1322,17 @@ function trafficHtml(p) {
     // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
     var kinds = "";
     if (d.k) {
+      // 14.12: with "Няма надеждна оценка" bgtoll.bg gives no speed, so no speeds by kind either (only the vehicles)
+      var sure = d.s !== "unknown";
       var one = function (x, w) {
-        return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
+        return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (sure && x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
       };
       kinds = [one(d.k.l, "Леки"), one(d.k.t, "ТИР"), one(d.k.b, "Автобуси")].join("");
-      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>";
+      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>" + (sure ? "" : '<div class="tp-note">Без скорост по видове: БГ ТОЛ няма надеждна оценка за тази посока.</div>');
     }
     return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + (d.ln ? esc(d.ln) : "Посока " + esc(d.d)) + "</b>" + badge(s) + "</div>" +
-      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната</span>" : "") + "</div>"
+      (d.id != null && TRAFFIC_NEXT[d.id] ? '<div class="tp-note">Следваща камера: ' + TRAFFIC_NEXT[d.id].map(esc).join(" или ") + "</div>" : "") +
+      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" + (d.am === "l" && d.la != null ? " (по леките: " + d.la.toFixed(1).replace(".", ",") + " km/h)" : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
@@ -1342,6 +1345,22 @@ function trafficHtml(p) {
 // 12.12 (Anima: the road without gaps, as on bgtoll.bg): traffic_lines.json holds bgtoll.bg's own road pieces, each from one
 // toll camera to the next in one direction (f -> t, the cameras' direction numbers). Each half takes the state of its nearer
 // camera (traffic.json "st": {camera: [state, place]}), so nothing between two cameras is made up and nothing is left out.
+// 14.12: {camera: [names of the next cameras ahead in its direction]} from bgtoll.bg's road pieces (from camera f to
+// camera t, in the direction of travel); a fork gives two names; our own pieces (no bgtoll.bg file) give none
+var TRAFFIC_NEXT = {};
+function trafficNext(ln, js) {
+  var st = (js && js.st) || {}, name = {}, out = {};
+  ((js && js.points) || []).forEach(function (p) { name[p.id] = p.name; });
+  if (!ln || ln.src !== "bgtoll") return out;
+  (ln.segs || []).forEach(function (sg) {
+    var a = st[sg.f], b = st[sg.t], n = b && name[b[1]];
+    if (!n || (a && a[1] === b[1])) return;
+    var k = String(sg.f).replace(/^b:/, "");
+    out[k] = out[k] || [];
+    if (out[k].indexOf(n) < 0) out[k].push(n);
+  });
+  return out;
+}
 function trafficHalves(ln, js) {
   var st = (js && js.st) || {}, out = [];
   ((ln && ln.segs) || []).forEach(function (sg) {
@@ -1362,7 +1381,9 @@ function loadTraffic() {
   var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
-    var js = a[0], items = [], lines = [], byId = {};
+    var js = a[0];
+    TRAFFIC_NEXT = trafficNext(a[1], js);
+    var items = [], lines = [], byId = {};
     (js.points || []).forEach(function (p) {
       var st = TRAFFIC[p.s] || TRAFFIC.unknown, html = function () { return trafficHtml(p); };
       byId[p.id] = p;
