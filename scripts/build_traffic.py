@@ -294,6 +294,7 @@ def name_directions(places, roads):
         ends = road_ends(roads.get(p["id"]))
         if not ends:
             continue
+        p["rd"] = str(roads[p["id"]])[:12]          # 14.12: the road (e.g. "I-8"), shown small under the local way
         for d in p["dirs"]:
             if d.get("d") in (1, "1"):
                 d["ln"] = f"{ends[0]} → {ends[1]}"
