@@ -1,0 +1,24 @@
+name: Traffic signals probe (one-off)
+on:
+  push:
+    branches: [claude/svetofari-osm-proba]
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd scripts && python3 - <<'PY'
+          import json
+          from build_roads import fetch, AREA
+          els = fetch(AREA + 'node["highway"="traffic_signals"](area.a);out;')
+          pts = [[round(e["lat"], 6), round(e["lon"], 6)] for e in els]
+          print("traffic signals:", len(pts))
+          json.dump(pts, open("/tmp/svetofari.json", "w"), separators=(",", ":"))
+          PY
+      - run: |
+          mkdir out && cp /tmp/svetofari.json out/ && cd out && git init -q && git checkout -q -b svetofari-data && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm "OSM traffic signals BG"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" svetofari-data
