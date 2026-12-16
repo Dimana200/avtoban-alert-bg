@@ -2,7 +2,8 @@
 """Stationary speed cameras for the app and the map -> site/cameras.json.
 
 Sources (both free to reuse):
-  - OpenStreetMap: highway=speed_camera nodes and the "device" members of enforcement=maxspeed relations (ODbL);
+  - OpenStreetMap (ODbL): the cameras as they were on 16.12.2026, frozen in data/cameras_osm.tsv.
+    OSM is no longer read: a camera added there by anyone must not reach the map and the voice (Anima 16.12);
   - Столична община, map „Безопасност СО - 2025“: places where speed cameras are being designed (data/cameras_sofia_2025.tsv);
   - MapAtlas European Camera Index, CC BY 4.0, "MapAtlas / MapMetrics driver reports", https://mapatlas.eu/camera-index
     (data/mapatlas-camera-index-BG.csv): class spot = speed camera, signal = traffic-light camera;
@@ -11,13 +12,13 @@ Each camera: {lat, lon, limit, t: "speed" | "red", src}.
 Average-speed cameras of BG TOLL are in avgspeed.json, not here.
 """
 import json, os, re
-from build_roads import fetch, AREA
 from common import km
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "site", "cameras.json")
 SOFIA = os.path.join(HERE, "..", "data", "cameras_sofia_2025.tsv")
 NASHI = os.path.join(HERE, "..", "data", "cameras_nashi.tsv")
+OSM = os.path.join(HERE, "..", "data", "cameras_osm.tsv")
 MAPATLAS = os.path.join(HERE, "..", "data", "mapatlas-camera-index-BG.csv")
 # cameras added by hand (lon, lat, t, limit, src, name): kept as they are, not merged with the other sources
 RACHNO = os.path.join(HERE, "..", "data", "cameras_rachno.tsv")
@@ -32,17 +33,12 @@ def num(v):
 
 def main():
     cams = []
-    nodes = {e["id"]: e for e in fetch(AREA + 'node["highway"="speed_camera"](area.a);out;')}
-    for e in nodes.values():
-        t = e.get("tags", {})
-        cams.append({"lat": round(e["lat"], 6), "lon": round(e["lon"], 6), "limit": num(t.get("maxspeed")), "t": "speed", "src": "osm"})
-    # enforcement relations: the device node is the camera, maxspeed is on the relation
-    rels = fetch(AREA + 'rel["enforcement"="maxspeed"](area.a);out body;')
-    dev_ids = {m["ref"]: num(r.get("tags", {}).get("maxspeed")) for r in rels for m in r.get("members", [])
-               if m.get("type") == "node" and m.get("role") == "device"}
-    if dev_ids:
-        for e in fetch("node(id:" + ",".join(map(str, dev_ids)) + ");out;"):
-            cams.append({"lat": round(e["lat"], 6), "lon": round(e["lon"], 6), "limit": dev_ids[e["id"]], "t": "speed", "src": "osm"})
+    # OpenStreetMap, frozen on 16.12.2026 (lon, lat, limit): new cameras come only from our own checks
+    for line in open(OSM, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        lon, lat, limit = line.rstrip("\n").split("\t")
+        cams.append({"lat": float(lat), "lon": float(lon), "limit": int(limit), "t": "speed", "src": "osm"})
     for line in open(SOFIA, encoding="utf-8"):
         if line.startswith("#") or not line.strip():
             continue
