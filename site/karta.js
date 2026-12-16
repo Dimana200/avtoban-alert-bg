@@ -626,9 +626,16 @@ function addOverlays() {
   add({ id: "roads-hot", type: "line", source: "roads", layout: Object.assign({ "line-sort-key": ["get", "lv"] }, round),
     paint: { "line-color": LVC, "line-width": ["+", W, 1] } });
   // live traffic (БГ ТОЛ): the road around each place in the colour of the place, beside the road (the weather colours stay seen)
-  add({ id: "ln-traffic-case", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+  // 16.12 (Anima: "Трафика нещо не е наред", the whole country grey): the grey pieces ("Няма надеждна оценка", e.g. when
+  // bgtoll.bg gives no status at all) only from zoom 9, as the grey and green dots; the coloured ones at every zoom
+  var TRK = ["==", ["get", "kind"], "traffic"], UNK = ["==", ["get", "color"], TRAFFIC.unknown[0]];
+  add({ id: "ln-traffic-unk-case", type: "line", source: "lines", filter: ["all", TRK, UNK], minzoom: toGl(9), layout: round,
     paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3.5, 12, 8], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6], "line-opacity": 0.9 } });
-  add({ id: "ln-traffic", type: "line", source: "lines", filter: ["==", ["get", "kind"], "traffic"], layout: round,
+  add({ id: "ln-traffic-unk", type: "line", source: "lines", filter: ["all", TRK, UNK], minzoom: toGl(9), layout: round,
+    paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 5], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6] } });
+  add({ id: "ln-traffic-case", type: "line", source: "lines", filter: ["all", TRK, ["!", UNK]], layout: round,
+    paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3.5, 12, 8], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6], "line-opacity": 0.9 } });
+  add({ id: "ln-traffic", type: "line", source: "lines", filter: ["all", TRK, ["!", UNK]], layout: round,
     paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 5], "line-offset": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 6] } });
   // accident sections (red dots along the road), АПИ detours (purple dashes), АПИ events (dashed; closed roads and accidents solid)
   // zoomed out a section is only a few pixels long: a round red spot (as before); closer, red dots along the road
@@ -666,7 +673,7 @@ function addOverlays() {
     addIcon(id);
   });
 }
-var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
+var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-traffic-unk", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
 function hit(point, layers, pad) {
   var have = layers.filter(function (id) { return gl.getLayer(id) && gl.getLayoutProperty(id, "visibility") !== "none"; });
   if (!have.length) return [];
