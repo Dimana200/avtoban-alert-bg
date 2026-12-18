@@ -596,23 +596,11 @@ function dot(bg, txt, size, title) {
 }
 function setLayer(k, layer) { if (LAYERS[k] && map) map.removeLayer(LAYERS[k]); LAYERS[k] = layer; showLayer(k); }
 
-// АПИ (National Access Point): the app downloads the files itself and hands them to this map
-var API_STYLE = { Accident: ["#E03131", "!"], RoadClosed: ["#212529", "✕"], LaneClosed: ["#495057", "✕"] };
-window.apiEvents = function (list, at) {
-  var layer = new ClusterLayer();
-  (list || []).forEach(function (e) {
-    var st = API_STYLE[e.type] || (e.set.indexOf("roadworks") === 0 || e.type === "Roadworks" ? ["#F08C00", "Р"] : ["#F59F00", "⚠"]);
-    var hot = e.type === "Accident" || e.type === "RoadClosed";
-    L.marker([e.lat, e.lon], { icon: dot(st[0], st[1], 26, e.name), sev: hot ? 3 : (st[1] === "Р" ? 1 : 2), pin: hot }).addTo(layer)
-      .bindPopup("<b>" + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + "</b>" + (e.text ? "<br>" + esc(e.text) : "") +
-        "<br><small>Източник: АПИ, Национална точка за достъп" + (at ? " · " + new Date(at).toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit" }) + " ч." : "") + "</small>");
-  });
-  setLayer("api", layer);
-};
+// АПИ (National Access Point): apps before 1.79 hand their list to window.apiEvents; drawn with the same road signs (18.12: the old round marks are gone)
+window.apiEvents = function (list) { drawApiSite(list); };
 // 18.12 the website: the same events from api.json (build_api.py reads our server's copies of АПИ's files).
 // Only shown on the map (no voice, no navigation). Not in the app, which sends its own list.
-// Drawn with the road-sign pictures (map_signs.js), the same as karta.html and the app's own Leaflet copy (apiEvents2),
-// not with the old round marks of window.apiEvents (kept for apps before 1.79).
+// Drawn with the road-sign pictures (map_signs.js), the same as karta.html and the app's own Leaflet copy (apiEvents2).
 function apiKindSite(e) {
   var t = e.type, x = e.text || ""; if (e.t > 0) return "weight";
   if (t === "Accident") return "accident"; if (t === "RoadClosed") return "closed";
@@ -647,8 +635,7 @@ function drawApiSite(list) {
 function loadApi() {
   if (TRAFFIC_APP) return;
   fetch("api.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
-    if (typeof SG !== "undefined" && typeof sgIcon === "function") drawApiSite(js.events || []);
-    else window.apiEvents(js.events || [], js.updated ? Date.parse(js.updated) : 0);
+    drawApiSite(js.events || []);
   }).catch(function () { /* optional: without the file the layer stays empty */ });
 }
 
