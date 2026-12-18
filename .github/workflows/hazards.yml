@@ -26,57 +26,75 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # 18.12: the files of the previous run (see scripts/last.sh): the live site may still show an older copy
+      - name: Files of the previous run
+        uses: actions/cache/restore@v4
+        with:
+          path: .last
+          key: hazards-last-${{ github.run_id }}
+          restore-keys: hazards-last-
       - name: Motorway sections (only if missing)
         run: test -f site/roads.json || (cd scripts && python3 build_roads.py)
       - name: Weather on every section (hourly; in between reuse the live file)
         run: |
           LIVE=https://dimana200.github.io/avtoban-alert-bg
-          if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ] && curl -fsS "$LIVE/hazards.json" -o site/hazards.json \
+          if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ] && sh scripts/last.sh hazards.json \
              && python3 -c "import json,sys,datetime as d; u=json.load(open('site/hazards.json'))['updated']; sys.exit((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(u.replace('Z','+00:00'))).total_seconds()>3300)"; then
             echo "weather is less than 55 minutes old, kept"
-            curl -fsS "$LIVE/alerts.json" -o site/alerts.json || true
-            curl -fsS "$LIVE/rivers.json" -o site/rivers.json || true
-            curl -fsS "$LIVE/air.json" -o site/air.json || true
-            curl -fsS "$LIVE/nimh_now.json" -o site/nimh_now.json || true
-            curl -fsS "$LIVE/nimh_forecast.json" -o site/nimh_forecast.json || true
+            sh scripts/last.sh alerts.json || true
+            sh scripts/last.sh rivers.json || true
+            sh scripts/last.sh air.json || true
+            sh scripts/last.sh nimh_now.json || true
+            sh scripts/last.sh nimh_forecast.json || true
           else
             # a weather service down must not stop the map: keep the last good file then
-            (cd scripts && python3 build_hazards.py) || curl -fsS "$LIVE/hazards.json" -o site/hazards.json
+            (cd scripts && python3 build_hazards.py) || sh scripts/last.sh hazards.json
             # „Моят район“ "Сега": NIMH stations, written by build_hazards.py; if the page failed, keep the last good file
-            test -f site/nimh_now.json || curl -fsS "$LIVE/nimh_now.json" -o site/nimh_now.json || true
+            test -f site/nimh_now.json || sh scripts/last.sh nimh_now.json || true
             # „Моят район“ днес/утре и „Прогноза за 4 дни“: the official NIMH forecast by towns
-            (cd scripts && python3 nimh_forecast.py) || curl -fsS "$LIVE/nimh_forecast.json" -o site/nimh_forecast.json || true
+            (cd scripts && python3 nimh_forecast.py) || sh scripts/last.sh nimh_forecast.json || true
             # "Моят район": NIMH warnings for today and tomorrow by municipality
-            (cd scripts && python3 build_alerts.py) || curl -fsS "$LIVE/alerts.json" -o site/alerts.json || true
+            (cd scripts && python3 build_alerts.py) || sh scripts/last.sh alerts.json || true
             # rivers: NIMH measures once a day at 8:00, an hourly look is plenty
-            (cd scripts && python3 build_rivers.py) || curl -fsS "$LIVE/rivers.json" -o site/rivers.json || true
+            (cd scripts && python3 build_rivers.py) || sh scripts/last.sh rivers.json || true
             # air quality: a model forecast, every 3 hours is enough (keeps the free Open-Meteo quota)
-            if [ $(( $(date -u +%-H) % 3 )) -eq 0 ] || ! curl -fsS "$LIVE/air.json" -o site/air.json; then
-              (cd scripts && python3 build_air.py) || curl -fsS "$LIVE/air.json" -o site/air.json || true
+            if [ $(( $(date -u +%-H) % 3 )) -eq 0 ] || ! sh scripts/last.sh air.json; then
+              (cd scripts && python3 build_air.py) || sh scripts/last.sh air.json || true
             fi
           fi
       - name: Earthquakes (EMSC, every run)
         run: |
-          cd scripts && python3 build_quakes.py || curl -fsS https://dimana200.github.io/avtoban-alert-bg/quakes.json -o ../site/quakes.json || true
+          (cd scripts && python3 build_quakes.py) || sh scripts/last.sh quakes.json || true
       - name: Fires seen by satellites (NASA FIRMS, every run)
         run: |
-          cd scripts && python3 build_fires.py || curl -fsS https://dimana200.github.io/avtoban-alert-bg/fires.json -o ../site/fires.json || true
+          (cd scripts && python3 build_fires.py) || sh scripts/last.sh fires.json || true
       - name: Live traffic (БГ ТОЛ, every run; the source is new every 15 minutes)
         run: |
           LIVE=https://dimana200.github.io/avtoban-alert-bg
           # today's running total of passes lives in the live traffic_stats.json: continue from it (a new day starts at 0)
-          curl -fsS "$LIVE/traffic_stats.json" -o site/traffic_stats.json || true
+          sh scripts/last.sh traffic_stats.json || true
           # 12.12: bgtoll.bg's road pieces are read at most once a day: the live traffic_lines.json is the copy of today's
-          curl -fsS "$LIVE/traffic_lines.json" -o site/traffic_lines.json || true
+          sh scripts/last.sh traffic_lines.json || true
           # 12.12: when the script fails, keep BOTH live files: the deploy replaces the whole site, and a missing
           # traffic_lines.json (written only by the script, not in git) would take the coloured road pieces off the map
           (cd scripts && python3 build_traffic.py) || {
-            curl -fsS "$LIVE/traffic.json" -o site/traffic.json || true
-            curl -fsS "$LIVE/traffic_lines.json" -o site/traffic_lines.json || true
+            sh scripts/last.sh traffic.json || true
+            sh scripts/last.sh traffic_lines.json || true
           }
       - name: Driver reports (one Firestore query for everybody)
         run: |
-          cd scripts && python3 build_reports.py || curl -fsS https://dimana200.github.io/avtoban-alert-bg/reports.json -o ../site/reports.json || echo '{"reports":[]}' > ../site/reports.json
+          (cd scripts && python3 build_reports.py) || sh scripts/last.sh reports.json || echo '{"reports":[]}' > site/reports.json
+      # 18.12: keep this run's files for the next run (scripts/last.sh), whether or not the site is deployed
+      - name: Keep the files for the next run
+        run: |
+          mkdir -p .last
+          for f in hazards alerts rivers air nimh_now nimh_forecast quakes fires traffic traffic_lines traffic_stats reports; do
+            test -s "site/$f.json" && cp "site/$f.json" .last/ || true
+          done
+      - uses: actions/cache/save@v4
+        with:
+          path: .last
+          key: hazards-last-${{ github.run_id }}-${{ github.run_attempt }}
       # Every deploy gives ALL files a new date, so phones would download everything again.
       # Deploy only when something really changed: then phones and browsers get "304 not modified" in between.
       - name: Anything changed since the live site?
