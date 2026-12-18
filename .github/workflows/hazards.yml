@@ -90,13 +90,15 @@ jobs:
           (cd scripts && python3 build_api.py) || {
             sh scripts/last.sh api.json || true
             sh scripts/last.sh api_closed.json || true
+            sh scripts/last.sh api_meta.json || true
           }
           test -f site/api_closed.json || sh scripts/last.sh api_closed.json || true
+          test -f site/api_meta.json || sh scripts/last.sh api_meta.json || true
       # 18.12: keep this run's files for the next run (scripts/last.sh), whether or not the site is deployed
       - name: Keep the files for the next run
         run: |
           mkdir -p .last
-          for f in hazards alerts rivers air nimh_now nimh_forecast quakes fires traffic traffic_lines traffic_stats reports api api_closed; do
+          for f in hazards alerts rivers air nimh_now nimh_forecast quakes fires traffic traffic_lines traffic_stats reports api api_closed api_meta; do
             test -s "site/$f.json" && cp "site/$f.json" .last/ || true
           done
       - uses: actions/cache/save@v4

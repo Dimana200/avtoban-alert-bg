@@ -1426,7 +1426,8 @@ function trafficHalves(ln, js) {
 }
 function loadTraffic() {
   var ln = TRAFFIC_LN ? Promise.resolve(TRAFFIC_LN) : fetch("traffic_lines.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; })
-    .then(function (j) { TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
+    // 18.12: pieces with "ap" are only for the app's voice (the roads by which one comes to a camera), not drawn
+    .then(function (j) { if (j && j.segs) j.segs = j.segs.filter(function (s) { return !s.ap; }); TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
     var js = a[0];
     TRAFFIC_G = trafficGraph(a[1], js);
