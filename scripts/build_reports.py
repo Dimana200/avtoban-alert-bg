@@ -53,8 +53,30 @@ def query(now):
     return rows
 
 
+SERVER = "https://38-60-250-77.sslip.io/reports.json"   # 18.12: our server (vps/avtoban-reports.py) reads Firestore every 30 s
+
+
+def from_server(now_s):
+    """The server's copy when it is fresh (written in the last 25 min): then this run reads nothing from Firestore."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(SERVER, headers={"User-Agent": common.UA}), timeout=20) as r:
+            d = json.load(r)
+        upd = datetime.fromisoformat(d["updated"].replace("Z", "+00:00")).timestamp()
+        if isinstance(d.get("reports"), list) and now_s - upd < 25 * 60:
+            return d["reports"]
+    except Exception as e:  # noqa: BLE001 - server down: read Firestore as before
+        print(f"server copy not used: {e}")
+    return None
+
+
 def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    srv = from_server(datetime.now(timezone.utc).timestamp())
+    if srv is not None:
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        json.dump({"updated": now, "reports": srv}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print(f"reports valid now: {len(srv)} (from our server)")
+        return
     rows = query(now)
     out = []
     for row in rows:
