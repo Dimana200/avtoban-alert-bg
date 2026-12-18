@@ -611,10 +611,44 @@ window.apiEvents = function (list, at) {
 };
 // 18.12 the website: the same events from api.json (build_api.py reads our server's copies of АПИ's files).
 // Only shown on the map (no voice, no navigation). Not in the app, which sends its own list.
+// Drawn with the road-sign pictures (map_signs.js), the same as karta.html and the app's own Leaflet copy (apiEvents2),
+// not with the old round marks of window.apiEvents (kept for apps before 1.79).
+function apiKindSite(e) {
+  var t = e.type, x = e.text || ""; if (e.t > 0) return "weight";
+  if (t === "Accident") return "accident"; if (t === "RoadClosed") return "closed";
+  if (t === "LaneClosed" || t === "RoadOrCarriagewayOrLaneManagement") return "narrow";
+  if (t === "Fog") return "fog"; if (t === "Wind") return "wind"; if (t === "Snow") return "ice"; if (t === "HeavyRain") return "rain"; if (t === "ReversibleLane") return "reverse"; if (t === "SpeedLimit") return "limit";
+  if (t === "VehicleObstruction") return "stranded"; if (t === "AbnormalTraffic") return "jam";
+  if (t === "EnvironmentalObstruction") return /срутищ|свлачищ|камън/i.test(x) ? "rocks" : "danger";
+  if (t === "WeatherRelatedRoadConditions") return "ice";
+  if (t === "NonWeatherRelatedRoadConditions") return /габарит/i.test(x) ? "narrow" : "danger";
+  if (/Works$/.test(t) || (e.set || "").indexOf("roadworks") === 0) return "roadworks"; return "danger";
+}
+function drawApiSite(list) {
+  var g = L.layerGroup(), cl = new ClusterLayer(), ln = L.layerGroup(); g.addLayer(cl);
+  function lz() { if (map.getZoom() >= 10) { if (!g.hasLayer(ln)) g.addLayer(ln); } else if (g.hasLayer(ln)) g.removeLayer(ln); }
+  if (window.__apiLz) map.off("zoomend", window.__apiLz);
+  window.__apiLz = lz; map.on("zoomend", lz);
+  var LC = { closed: "#E03131", accident: "#E03131", weight: "#E03131", fog: "#868E96", rain: "#1C7ED6", reverse: "#1E5AA8" };
+  function src(e) { return "<br><small>Източник: АПИ, Национална точка за достъп" + (e.src ? " · " + esc(e.src) : "") + "</small>"; }
+  (list || []).forEach(function (e) {
+    if (!(e.d && e.d.length)) return;
+    var dp = "<b>Обход</b>" + (e.dfor ? "<br>за път " + esc(e.dfor) : "") + (e.dt ? "<br>" + esc(e.dt) : "") + (e.until ? "<br>До " + esc(e.until) + " ч." : "") + src(e);
+    e.d.forEach(function (c) { if (c && c.length > 1) L.polyline(c, { renderer: canvas, color: "#AE3EC9", weight: 4, opacity: 0.9, dashArray: "10 6" }).addTo(ln).bindPopup(dp); });
+  });
+  (list || []).forEach(function (e) {
+    var k = apiKindSite(e), hot = k === "closed" || k === "accident" || k === "weight";
+    var pop = "<b>" + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + "</b>" + (e.text ? "<br>" + esc(e.text) : "") + (e.until ? "<br>До " + esc(e.until) + " ч." : "") + src(e);
+    if (e.c && e.c.length > 1) L.polyline(e.c, { renderer: canvas, color: LC[k] || "#F08C00", weight: hot ? 7 : 5, opacity: 0.9, dashArray: hot ? null : "8 6" }).addTo(ln).bindPopup(pop);
+    L.marker([e.lat, e.lon], { icon: sgIcon(k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!"), 32, 1, e.name), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), pin: hot }).addTo(cl).bindPopup(pop);
+  });
+  setLayer("api", g); lz();
+}
 function loadApi() {
   if (TRAFFIC_APP) return;
   fetch("api.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
-    window.apiEvents(js.events || [], js.updated ? Date.parse(js.updated) : 0);
+    if (typeof SG !== "undefined" && typeof sgIcon === "function") drawApiSite(js.events || []);
+    else window.apiEvents(js.events || [], js.updated ? Date.parse(js.updated) : 0);
   }).catch(function () { /* optional: without the file the layer stays empty */ });
 }
 
