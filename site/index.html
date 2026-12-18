@@ -609,6 +609,14 @@ window.apiEvents = function (list, at) {
   });
   setLayer("api", layer);
 };
+// 18.12 the website: the same events from api.json (build_api.py reads our server's copies of АПИ's files).
+// Only shown on the map (no voice, no navigation). Not in the app, which sends its own list.
+function loadApi() {
+  if (TRAFFIC_APP) return;
+  fetch("api.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
+    window.apiEvents(js.events || [], js.updated ? Date.parse(js.updated) : 0);
+  }).catch(function () { /* optional: without the file the layer stays empty */ });
+}
 
 // road sections with a concentration of accidents (УКПТП, ДАБДП): the line on the road plus a warning triangle
 function loadUkptp() {
@@ -915,8 +923,6 @@ function layerControl() {
   if (!TRAFFIC_APP) {
     NAMES.splice(4, 0, ["traffic", "Трафик на живо (БГ ТОЛ)"]);
     NAMES.unshift(["wx", "Обстановка за времето по пътищата"]);
-    // АПИ events come only from the app (window.apiEvents); the website cannot load them, so no row for them here
-    NAMES = NAMES.filter(function (n) { return n[0] !== "api"; });
   }
   var C = L.Control.extend({ options: { position: "topright" }, onAdd: function () {
     var d = L.DomUtil.create("div");
@@ -1673,6 +1679,8 @@ function start() {
   loadCameras();
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();   // air needs the big municipality file: only when asked for
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
+  loadApi();
+  setInterval(loadApi, 10 * 60000);
   if (!TRAFFIC_APP) {
     if (SHOW.traffic) loadTraffic();
     loadTrafficStats();
