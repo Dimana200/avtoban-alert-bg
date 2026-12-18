@@ -9,6 +9,9 @@ the ~20-30 MB ClosedRoads.xml. ClosedRoads changes on the server only once an ho
 the server's copy is newer than the one in the live api_closed.json (its parsed, thinned situations).
 
 The site's map only SHOWS these events (no voice, no navigation): karta.js apiEvents2 draws them.
+
+18.12: the app (from the next version) takes ClosedRoads from api_closed.json too (its situations, read and thinned here)
+instead of the ~30 MB file from the server; api_meta.json ({"closed_lm", "closed_pub"}) tells it which copy that is.
 """
 import datetime as dt
 import gzip
@@ -548,17 +551,32 @@ def r5(v):
 
 
 def pack(sits):
-    """ClosedRoads' situations for the next run (api_closed.json)."""
+    """ClosedRoads' situations for the next run (api_closed.json).
+    18.12: an unknown place or weight is written as null, not NaN: NaN is not JSON and the app's reader (Android) refuses it."""
     out = []
     for s in sits:
         c = dict(s)
         c["lat"], c["lon"] = r5(s["lat"]), r5(s["lon"])
+        for k in ("lat", "lon", "weight"):
+            if isinstance(c[k], float) and isnan(c[k]):
+                c[k] = None
         for k in ("line",):
             c[k] = [round(v, 5) for v in s[k]] if s[k] else None
         c["more"] = [[round(v, 5) for v in p] for p in s["more"]]
         c["detour"] = [[round(v, 5) for v in p] for p in s["detour"]]
         out.append(c)
     return out
+
+
+def unpack(sits):
+    """pack() back: null (or NaN in a file written before 18.12) = unknown."""
+    for s in sits:
+        for k in ("lat", "lon"):
+            if s.get(k) is None:
+                s[k] = float("nan")
+        if s.get("weight") is None:
+            s["weight"] = 0.0
+    return sits
 
 
 def closed_roads(now):
@@ -580,7 +598,7 @@ def closed_roads(now):
         with open(os.path.join(OUT, "api_closed.json"), "wb") as f:
             f.write(raw)
         print("ClosedRoads: server copy unchanged, reused", len(kept["s"]), "situations")
-        return kept["s"], kept.get("pub", 0), lm
+        return unpack(kept["s"]), kept.get("pub", 0), lm
     b, lm = get(SERVER + "ClosedRoads.xml", timeout=300)
     sits, pub = parse(decode(b))
     if sits is None:
@@ -598,6 +616,10 @@ def main():
         try:
             if feed == "ClosedRoads":
                 l, pub, lm = closed_roads(now)
+                # 18.12: the app reads ClosedRoads from api_closed.json; this tiny file says which copy it is
+                # (the app downloads api_closed.json only when it is another copy than the one it has)
+                with open(os.path.join(OUT, "api_meta.json"), "w", encoding="utf-8") as f:
+                    json.dump({"closed_lm": lm, "closed_pub": pub}, f, separators=(",", ":"))
             else:
                 b, lm = get(SERVER + stream(feed) + ".xml")
                 l, pub = parse(decode(b))
