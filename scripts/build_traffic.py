@@ -391,6 +391,103 @@ def lines(places, segs, roads):
     return out, {r: len(v) for r, v in on.items()}
 
 
+# 18.12 (Anima: "Линия 2–3 км преди мястото", e.g. "след кръговото с АМ Люлин посока Перник"): bgtoll.bg's pieces follow
+# only the road of the cameras, so a driver who comes to a camera by another road (there: АМ Люлин to the roundabout) is
+# on no piece and the app's voice "Натоварен трафик" stays silent. For every direction of a place with a compass bearing
+# ("b") this adds pieces of each MOTORWAY of roads.json that passes within APPROACH_NEAR_M of the place (I and II class
+# roads were tried too: on 18.12 they made a nearer place be said instead of the right one at 21 of 30 998 test points,
+# e.g. Монтана / Обход Монтана; motorways alone: 0): the last APPROACH_M of it before its point nearest the place, drawn towards the place, with t = that direction's
+# camera (the app then treats it like one of bgtoll.bg's pieces: only driven in its own direction). Parts that already lie
+# on a bgtoll.bg piece to or from the same place are left out (that piece says it). A piece of another place's road may
+# lie under it (at Люлин the motorway is bgtoll.bg's piece to Перник (кв. Църква), 5 km on): kept only where the camera
+# that piece leads to is farther than this place, so a nearer camera of that road is never talked over (the app says
+# the nearest bad place ahead). A road belongs to a direction only when its last 300 m head
+# clearly that way: within APPROACH_DEG of the direction's bearing and the other direction more than 100 degrees off.
+# The pieces carry "ap": 1; the map does not draw them. Known limit: a driver who goes on along that road past the
+# junction (e.g. on Струма to the south) also hears the place before it, because nothing tells where he will turn.
+APPROACH_M, APPROACH_NEAR_M, APPROACH_DEG, COVER_M = 3000, 500, 80, 40
+
+
+def _node(c):
+    return (round(c[0], 4), round(c[1], 4))
+
+
+def approach_segs(places, segs, pieces):
+    """[{id, r, d, f: "ap", t: camera, ap: 1, c}] (see above); places with "b", roads of load_segs(), bgtoll.bg pieces"""
+    import heapq
+    graph, grid = {}, {}                         # per road: node -> neighbours; a 0.01 degree grid of the bgtoll.bg points
+    for s in segs:
+        g = graph.setdefault(s["r"], {})
+        for a, b in zip(s["c"], s["c"][1:]):
+            ka, kb = _node(a), _node(b)
+            if ka != kb:
+                g.setdefault(ka, set()).add(kb)
+                g.setdefault(kb, set()).add(ka)
+    at = {str(p["id"]): (p["lat"], p["lon"]) for p in places}
+    for x in pieces:
+        ends = (str(x.get("f", ""))[:-1], str(x.get("t", ""))[:-1])   # the places of its two cameras
+        for a, b in zip(x["c"], x["c"][1:]):
+            for q in (a, b):
+                grid.setdefault((int(q[0] * 100), int(q[1] * 100)), []).append(((a, b), ends))
+
+    def covered(q, pid):                         # see above: a bgtoll.bg piece already says pid, or a nearer camera
+        cell, mine = (int(q[0] * 100), int(q[1] * 100)), dist_m(q, at[pid])
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for ab, ends in grid.get((cell[0] + dx, cell[1] + dy), ()):
+                    if to_piece_m(q, ab) > COVER_M:
+                        continue
+                    if pid in ends or (ends[1] in at and dist_m(q, at[ends[1]]) <= mine):
+                        return True
+        return False
+
+    out = []
+    for p in places:
+        dirs = [d for d in p.get("dirs") or [] if d.get("b") is not None and d.get("d") in (1, 2, "1", "2")]
+        if not dirs:
+            continue
+        here = (p["lat"], p["lon"])
+        for ref, g in graph.items():
+            n0 = min(g, key=lambda k: dist_m(here, k))
+            if dist_m(here, n0) > APPROACH_NEAR_M:
+                continue
+            dist, prev, q = {n0: 0.0}, {}, [(0.0, n0)]
+            while q:                             # the road back from its nearest point, up to APPROACH_M
+                du, u = heapq.heappop(q)
+                if du > dist[u]:
+                    continue
+                for v in g[u]:
+                    dv = du + dist_m(u, v)
+                    if dv <= APPROACH_M and dv < dist.get(v, 1e18):
+                        dist[v], prev[v] = dv, u
+                        heapq.heappush(q, (dv, v))
+            inner = set(prev.values())
+            for start in sorted(v for v in prev if v not in inner):
+                ch = [start]
+                while ch[-1] != n0:
+                    ch.append(prev[ch[-1]])
+                k = len(ch) - 1                  # the way the road heads over its last 300 m
+                while k > 0 and dist_m(ch[k], ch[-1]) < 300:
+                    k -= 1
+                if k == len(ch) - 1:
+                    continue
+                way = bearing(ch[k], ch[-1])
+                fit = sorted((adiff(float(d["b"]), way), str(d.get("id") or "%s%s" % (p["id"], d["d"]))) for d in dirs)
+                if fit[0][0] > APPROACH_DEG or (len(fit) > 1 and fit[1][0] <= 100):
+                    continue
+                cam = fit[0][1]                  # the app reads it as place id + direction number
+                run = []
+                for node in ch + [None]:         # the parts not on a bgtoll.bg piece, at least 200 m long
+                    if node is not None and not covered(node, str(p["id"])):
+                        run.append(node)
+                        continue
+                    if len(run) >= 2 and sum(dist_m(a, b) for a, b in zip(run, run[1:])) >= 200:
+                        out.append({"id": "ap%s_%d" % (cam, len(out)), "r": ref, "d": "", "f": "ap", "t": cam, "ap": 1,
+                                    "c": [[a, b] for a, b in run]})
+                    run = []
+    return out
+
+
 def today_sofia():
     return datetime.now(timezone.utc).astimezone(SOFIA).strftime("%Y-%m-%d")
 
@@ -403,6 +500,7 @@ def bgtoll_segments():
         with open(LINES, encoding="utf-8") as f:
             j = json.load(f)
         if isinstance(j, dict) and j.get("src") == "bgtoll" and isinstance(j.get("segs"), list) and j["segs"]:
+            j["segs"] = [x for x in j["segs"] if not x.get("ap")]   # 18.12: the approach pieces are made anew each run
             old = j
     except (OSError, ValueError):
         pass
@@ -509,11 +607,19 @@ def main():
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     bg = bgtoll_segments()
     if bg:                                       # 12.12: the whole road, camera to camera, as bgtoll.bg draws it
+        if segs:                                 # 18.12: + the roads by which one comes to a camera (app voice only)
+            try:
+                ap = approach_segs(out, [s for s in segs if s.get("k", 3) == 0], bg["segs"])
+                print(f"approach pieces: {len(ap)} for {len({x['t'] for x in ap})} camera directions")
+                bg = dict(bg, segs=bg["segs"] + ap)
+            except Exception as e:  # noqa: BLE001 - without them, as before
+                print("approach pieces not made:", e)
         with open(LINES, "w", encoding="utf-8") as f:
             json.dump(bg, f, ensure_ascii=False, separators=(",", ":"))
-        known = sum(1 for x in bg["segs"] if x["f"] in st_of and x["t"] in st_of)
-        on = {st_of[x][1] for sg in bg["segs"] for x in (sg["f"], sg["t"]) if x in st_of}
-        print(f"lines: bgtoll.bg road pieces read {bg['fetched']}: {len(bg['segs'])} pieces, {known} with both cameras in the feed, "
+        own = [x for x in bg["segs"] if not x.get("ap")]
+        known = sum(1 for x in own if x["f"] in st_of and x["t"] in st_of)
+        on = {st_of[x][1] for sg in own for x in (sg["f"], sg["t"]) if x in st_of}
+        print(f"lines: bgtoll.bg road pieces read {bg['fetched']}: {len(own)} pieces, {known} with both cameras in the feed, "
               f"{len(on)} of {len(out)} places on them, {os.path.getsize(LINES) // 1024} KB")
     elif segs:                                   # no bgtoll.bg file at all: our own pieces up to 7 km around each place
         ln, refs = lines(out, segs, roads)
