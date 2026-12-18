@@ -3,8 +3,14 @@
 
 The map reads this small file instead of asking Firestore itself. Firestore then costs the same
 however many people look at the map: one query every few minutes from here.
+
+18.12 (Anima, step 1): the app's Шофирам reads this file too (instead of listening to Firestore live), so it also carries
+  h: the heading of the driver who sent it (a jam, roadworks or a stranded car is spoken only on that side of the road);
+  u: who sent it, as the first 12 hex digits of SHA-256 of the sender's uid (the phone knows its own report; the uid itself
+     is not published). Older readers (karta.js, old app versions) ignore both.
+The query reads at most PAGE reports at a time and goes on until all valid ones are read (before: at most 1 000).
 """
-import json, os, urllib.request
+import hashlib, json, os, urllib.request
 from datetime import datetime, timedelta, timezone
 import common  # noqa: F401 - IPv4-only patch
 
@@ -17,13 +23,39 @@ def num(x):
     return float(x.get("doubleValue", x.get("integerValue", 0))) if x else 0.0
 
 
+PAGE = 1000
+MAX_PAGES = 10
+
+
+def uid_hash(uid):
+    """The same as Reports.uidHash() in the app."""
+    return hashlib.sha256(uid.encode("utf-8")).hexdigest()[:12] if uid else None
+
+
+def query(now):
+    """All reports still valid, PAGE at a time (ordered by exp, then by document name)."""
+    rows, after = [], None
+    for _ in range(MAX_PAGES):
+        q = {"structuredQuery": {"from": [{"collectionId": "reports"}],
+             "where": {"fieldFilter": {"field": {"fieldPath": "exp"}, "op": "GREATER_THAN", "value": {"timestampValue": now}}},
+             "orderBy": [{"field": {"fieldPath": "exp"}, "direction": "ASCENDING"},
+                         {"field": {"fieldPath": "__name__"}, "direction": "ASCENDING"}],
+             "limit": PAGE}}
+        if after:
+            q["structuredQuery"]["startAt"] = {"values": after, "before": False}
+        req = urllib.request.Request(URL, data=json.dumps(q).encode(), headers={"Content-Type": "application/json", "User-Agent": common.UA})
+        page = [r for r in json.load(urllib.request.urlopen(req, timeout=60)) if r.get("document")]
+        rows += page
+        if len(page) < PAGE:
+            break
+        last = page[-1]["document"]
+        after = [last["fields"]["exp"], {"referenceValue": last["name"]}]
+    return rows
+
+
 def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    q = {"structuredQuery": {"from": [{"collectionId": "reports"}],
-         "where": {"fieldFilter": {"field": {"fieldPath": "exp"}, "op": "GREATER_THAN", "value": {"timestampValue": now}}},
-         "limit": 1000}}
-    req = urllib.request.Request(URL, data=json.dumps(q).encode(), headers={"Content-Type": "application/json", "User-Agent": common.UA})
-    rows = json.load(urllib.request.urlopen(req, timeout=60))
+    rows = query(now)
     out = []
     for row in rows:
         d = row.get("document")
@@ -34,9 +66,15 @@ def main():
         up, down = int(num(f.get("up"))), int(num(f.get("down")))
         if t not in TYPES or (down >= 2 and down > up):
             continue
-        out.append({"id": d["name"].rsplit("/", 1)[1], "t": t, "lat": round(num(f.get("lat")), 5), "lon": round(num(f.get("lon")), 5),
-                    "exp": f["exp"]["timestampValue"], "up": up, "down": down,
-                    "at": f.get("at", {}).get("timestampValue")})
+        o = {"id": d["name"].rsplit("/", 1)[1], "t": t, "lat": round(num(f.get("lat")), 5), "lon": round(num(f.get("lon")), 5),
+             "exp": f["exp"]["timestampValue"], "up": up, "down": down,
+             "at": f.get("at", {}).get("timestampValue")}
+        if "h" in f:
+            o["h"] = int(num(f["h"]))
+        u = uid_hash(f.get("uid", {}).get("stringValue"))
+        if u:
+            o["u"] = u
+        out.append(o)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"updated": now, "reports": out}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"reports valid now: {len(out)}")

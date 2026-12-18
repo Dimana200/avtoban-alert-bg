@@ -83,8 +83,10 @@ jobs:
           cd scripts && python3 build_api.py || {
             curl -fsS https://dimana200.github.io/avtoban-alert-bg/api.json -o ../site/api.json || true
             curl -fsS https://dimana200.github.io/avtoban-alert-bg/api_closed.json -o ../site/api_closed.json || true
+            curl -fsS https://dimana200.github.io/avtoban-alert-bg/api_meta.json -o ../site/api_meta.json || true
           }
           test -f ../site/api_closed.json || curl -fsS https://dimana200.github.io/avtoban-alert-bg/api_closed.json -o ../site/api_closed.json || true
+          test -f ../site/api_meta.json || curl -fsS https://dimana200.github.io/avtoban-alert-bg/api_meta.json -o ../site/api_meta.json || true
       # Every deploy gives ALL files a new date, so phones would download everything again.
       # Deploy only when something really changed: then phones and browsers get "304 not modified" in between.
       - name: Anything changed since the live site?
