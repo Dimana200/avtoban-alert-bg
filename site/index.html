@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* 18.12 (Anima: „Остави само новата карта“): in a browser this page opens the new map (karta.html). It stays only for the
-   app versions that still load it with ?app=1 (1.59 in Google Play and 1.88–1.102); karta.html is the map from 1.103 on. */
-if (!/[?&]app=1/.test(location.search)) location.replace("karta.html" + location.search + location.hash);
+/* 18.12 (Anima: „само 1.59 да си остане на старата карта“): everybody opens the new map (karta.html), the browser and
+   every app that sends its version (?v=, from 1.81). This page stays only for the apps without v: 1.59 in Google Play
+   (DATA_URL + "?app=1") and 1.60–1.80, which oldAppStop() below stops anyway. 1.103+ open karta.html themselves. */
+if (!(/[?&]app=1/.test(location.search) && !/[?&]v=/.test(location.search))) location.replace("karta.html" + location.search + location.hash);
 </script>
 <script>
 /* the app's own choice of theme (Авто / Светла / Тъмна): ?theme=light|dark */
