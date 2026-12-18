@@ -1079,6 +1079,8 @@ function pageStart() {
   loadCameras();
   loadRivers(); loadFires(); loadUkptp(); if (SHOW.air) loadAir();
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
+  loadApi();
+  setInterval(loadApi, 10 * 60000);
   if (SHOW.traffic) loadTraffic();
   loadTrafficStats();
   var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic) loadTraffic(); loadTrafficStats(); };
@@ -1205,7 +1207,7 @@ lockFn("apiKind", function (e) {
   if (t === "NonWeatherRelatedRoadConditions") return /габарит/i.test(x) ? "narrow" : "danger";
   if (/Works$/.test(t) || (e.set || "").indexOf("roadworks") === 0) return "roadworks"; return "danger";
 });
-lockFn("apiEvents2", function (list, at) {
+function drawApi(list) {
   var LC = { closed: "#E03131", accident: "#E03131", weight: "#E03131", fog: "#868E96", rain: "#1C7ED6", reverse: "#1E5AA8" };
   var items = [], lines = [];
   (list || []).forEach(function (e) {
@@ -1223,9 +1225,20 @@ lockFn("apiEvents2", function (list, at) {
     items.push({ lat: e.lat, lon: e.lon, img: signIcon(k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!"), 32), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), html: pop });
   });
   setGroup("api", items); setLines("api", lines);
-});
+}
+// the app's own list (it downloads the files itself): from then on the page does not read api.json, the app's list is used
+var API_FROM_APP = false;
+lockFn("apiEvents2", function (list, at) { API_FROM_APP = true; drawApi(list); });
 // apps before 1.79 send the older list: the same marks
 lockFn("apiEvents", function (list, at) { window.apiEvents2(list, at); });
+// 18.12 the website: the same events from api.json (build_api.py reads our server's copies of АПИ's files every 10 min,
+// in the same way as the app). Only shown on the map: no voice, no navigation. Not in the app, which sends its own list.
+function loadApi() {
+  if (IS_APP || API_FROM_APP) return;
+  fetch("api.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (js) {
+    if (!API_FROM_APP) drawApi(js.events || []);
+  }).catch(function () { /* optional: without the file the layer stays empty */ });
+}
 
 // road sections with a concentration of accidents (УКПТП, ДАБДП): the line on the road plus a warning triangle
 function loadUkptp() {

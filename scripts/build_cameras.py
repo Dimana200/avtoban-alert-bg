@@ -8,6 +8,8 @@ Sources (both free to reuse):
   - MapAtlas European Camera Index, CC BY 4.0, "MapAtlas / MapMetrics driver reports", https://mapatlas.eu/camera-index
     (data/mapatlas-camera-index-BG.csv): class spot = speed camera, signal = traffic-light camera;
   - our own finds (data/cameras_nashi.tsv), src "nashi", shown without a source.
+A speed camera within 40 m of a traffic light (OpenStreetMap highway=traffic_signals, frozen on 14.12.2026 in
+data/svetofari_osm.tsv) is a traffic-light camera, t "red" (Anima 18.12: the 78 such cameras go under „Камери на светофар“).
 Each camera: {lat, lon, limit, t: "speed" | "red", src}.
 Average-speed cameras of BG TOLL are in avgspeed.json, not here.
 """
@@ -24,6 +26,28 @@ MAPATLAS = os.path.join(HERE, "..", "data", "mapatlas-camera-index-BG.csv")
 RACHNO = os.path.join(HERE, "..", "data", "cameras_rachno.tsv")
 # cameras taken off the map by hand (lon, lat), whatever source they come from
 MAHNATI = os.path.join(HERE, "..", "data", "cameras_mahnati.tsv")
+# traffic lights from OpenStreetMap (lon, lat), frozen like the cameras: OSM is not read on every run
+SVETOFARI = os.path.join(HERE, "..", "data", "svetofari_osm.tsv")
+RED_KM = 0.04
+
+
+def lights():
+    """Traffic lights in cells of 0.01 degree, for a quick look-up of the ones near a point."""
+    cells = {}
+    if not os.path.exists(SVETOFARI):
+        return cells
+    for line in open(SVETOFARI, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        lon, lat = map(float, line.split("\t")[:2])
+        cells.setdefault((int(lat * 100), int(lon * 100)), []).append((lat, lon))
+    return cells
+
+
+def at_light(c, cells):
+    la, lo = int(c["lat"] * 100), int(c["lon"] * 100)
+    return any(km((c["lat"], c["lon"]), p) <= RED_KM
+               for i in (-1, 0, 1) for j in (-1, 0, 1) for p in cells.get((la + i, lo + j), ()))
 
 
 def num(v):
@@ -55,6 +79,13 @@ def main():
         # the limit on traffic-light cameras in this file is not reliable (140 in city centres), so it is left out
         cams.append({"lat": float(r["latitude"]), "lon": float(r["longitude"]), "limit": 0 if red else int(r["limit_kph"] or 0),
                      "t": "red" if red else "speed", "src": "mapatlas"})
+    # 18.12 (Anima): a speed camera at a traffic light is a traffic-light camera (menu „Камери на светофар“, voice
+    # „Камера след N метра“ as for every camera); its limit is kept. Done before the merge, so that it is merged with
+    # a traffic-light camera of another source at the same place and not kept twice.
+    cells = lights()
+    for c in cams:
+        if c["t"] == "speed" and at_light(c, cells):
+            c["t"] = "red"
     # the same camera from two sources: keep one (the one with a speed limit).
     # Within one source two points are two cameras (e.g. one per approach of a junction, often < 30 m apart),
     # so only exact repeats (< 5 m, e.g. an OSM node that is also a relation device) are merged there.
@@ -71,6 +102,8 @@ def main():
             c = {"lat": float(lat), "lon": float(lon), "limit": int(limit or 0), "t": t, "src": src}
             if name:
                 c["name"] = name
+            if c["t"] == "speed" and at_light(c, cells):
+                c["t"] = "red"
             if all(c["t"] != o["t"] or km((c["lat"], c["lon"]), (o["lat"], o["lon"])) > 0.005 for o in out):
                 out.append(c)
     # cameras removed by hand (data/cameras_mahnati.tsv): anything closer than 10 m to one of them is left out
