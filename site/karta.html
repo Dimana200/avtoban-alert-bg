@@ -227,6 +227,13 @@ html.app .leaflet-top { z-index: 1001; }
 .tstats .tc b { display: block; font: 700 24px/1.1 var(--f-display); font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
 .tstats .tc b i { font: 600 13px var(--f-body); font-style: normal; color: var(--muted); }
 .tstats .tc span { display: block; font-size: 13px; color: var(--muted); line-height: 1.3; }
+/* 19.12 (Anima): the approved text about the symbolic fee, under the "download the app" button */
+.taksa { background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--ok); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.taksa h3 { font: 700 17px/1.25 var(--f-display); margin: 0 0 6px; }
+.taksa h4 { font: 700 14px/1.3 var(--f-body); margin: 10px 0 4px; }
+.taksa p { margin: 0; }
+.taksa ul { margin: 0; padding-left: 20px; }
+.taksa li { margin: 3px 0; }
 .getapp { display: block; text-align: center; text-decoration: none; background: var(--ok); color: #fff; border-color: transparent; font-weight: 700; }
 @media (max-width: 820px) {
   main { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(0, 46%); }
@@ -292,6 +299,16 @@ h2 { color: var(--fg); }
   <div id="map" role="region" aria-label="Карта на пътищата"></div>
   <aside>
     <a class="btn getapp" href="https://avtobanalertbg.netlify.app/#versiya">📲 Изтегли приложението за Android</a>
+    <section class="taksa" aria-label="За таксата">
+      <h3>Не продаваме продукт. Грижим се за безопасността.</h3>
+      <p>Целта на приложението е сигурността и безопасността на шофьорите, на пътниците, на всички участници в пътното движение и на обикновения гражданин.</p>
+      <h4>За таксата от 0,49 € на месец</h4>
+      <ul>
+        <li>Първите 3 дни са безплатен пробен период.</li>
+        <li>Таксата е символична и не е с цел печалба или облаги.</li>
+        <li>Служи само и единствено за поддръжка и актуализиране на приложението и на информацията, която то предлага.</li>
+      </ul>
+    </section>
     <section class="tstats" id="tstats" hidden aria-label="Трафик по БГ ТОЛ днес"></section>
     <div class="summary" id="summary"></div>
     <div class="row">
