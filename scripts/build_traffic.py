@@ -48,6 +48,52 @@ LIGHT, HEAVY = ("class1_light",), ("class3_heavy_12t", "class4_heavy_2a", "class
 BUS = ("class8_bus_12t", "class9_bus_heavy")
 STATUS = ("normal", "busy", "slowdown", "likely_congestion", "unknown")
 SEV = {"unknown": -1, "normal": 0, "busy": 1, "slowdown": 2, "likely_congestion": 3}
+# 21.12 (Anima: "if the speed falls by about 50%, then it is heavy traffic"; 300% load with 47 cars an hour is not serious):
+# the state is OUR OWN, by the speed only. bgtoll.bg's "busy" means only more vehicles than usual for the hour (reason
+# volume_above_normal, the speed normal), so the number of vehicles alone never gives a state any more. The speed is that of
+# bgtoll.bg's speed_ratio (cars' speed / the usual speed at this hour). The same keys, so the map colours and the app's voice
+# (which speaks for slowdown and likely_congestion) follow without a build, with a new meaning:
+#   75% and more: normal; 50-75%: busy = "Забавяне" (yellow, no voice); 30-50%: slowdown = "Натоварен трафик" (orange, voice);
+#   under 30%: likely_congestion = "Силно натоварен" (red, voice).
+# A warning needs at least 8 vehicles in 15 minutes, confidence 80%, data at most 30 minutes old, and the fall in two
+# 15-minute slots in a row (under 30% at once). A heavy state (orange/red) is left only 10 points above its threshold (60% /
+# 40%), so it does not blink. bgtoll.bg's own state stays in "bs".
+OWN = ("normal", "busy", "slowdown", "likely_congestion")
+LIM = (0.75, 0.50, 0.30)
+BACK, MIN_N, MIN_C, MAX_AGE = 0.10, 8, 0.80, 30
+
+
+def raw_level(r):
+    """0-3 by the speed ratio alone"""
+    return 0 if r >= LIM[0] else 1 if r >= LIM[1] else 2 if r >= LIM[2] else 3
+
+
+def own_level(p, prev):
+    """(shown level 0-3 or None for unknown, raw level, too little data) of one direction. prev: [raw, shown] of the
+    previous 15-minute slot or None"""
+    r, n, c, age = p.get("speed_ratio"), p.get("count15"), p.get("confidence"), p.get("data_age_minutes")
+    if (p.get("status") == "unknown" or not isinstance(r, (int, float)) or isinstance(r, bool) or p.get("fresh") is False
+            or (isinstance(age, (int, float)) and age > MAX_AGE)):
+        return None, 0, False
+    raw = raw_level(r)
+    pr, ps = (prev or [0, 0])[:2]
+    lv = raw
+    if ps >= 2 and lv < ps and r < LIM[ps - 1] + BACK:   # orange/red stay until the speed is clearly back
+        lv = ps
+    if lv > ps and lv < 3:                               # a new fall: only when the previous slot was as slow too
+        lv = max(ps, min(lv, pr))
+    few = lv > 0 and not (isinstance(n, int) and n >= MIN_N and isinstance(c, (int, float)) and c >= MIN_C)
+    return (0 if few else lv), raw, few
+
+
+def load_levels():
+    """{scp: [slot, raw, shown, previous raw, previous shown]} of the last run (in the live traffic_stats.json)"""
+    try:
+        with open(STATS, encoding="utf-8") as f:
+            v = json.load(f).get("lvl") or {}
+        return {k: x for k, x in v.items() if isinstance(x, list) and len(x) == 5}
+    except (OSError, ValueError, AttributeError):
+        return {}
 
 
 def num(v, nd=1):
@@ -546,7 +592,19 @@ def main():
     if d.get("schema") != "traffic_speed.v1":
         raise SystemExit(f"unknown schema {d.get('schema')!r}: the feed changed, the live file is kept")
     pts, out = d.get("points") or {}, []
+    lv_old, lvl, own = load_levels(), {}, {}
     st = stats(d)
+    for scp, p in pts.items():                  # 21.12: our own state of every direction (see OWN above)
+        ts, o = p.get("measured_slot_ts"), lv_old.get(str(scp))
+        prev = None if not o else o[3:5] if o[0] == ts else o[1:3]   # the same slot again (runs every 10 min): its previous one
+        if o and isinstance(ts, int) and isinstance(o[0], int) and ts - o[0] > 3600:
+            prev = None                          # more than an hour without this point: start again
+        lv, raw, few = own_level(p, prev)
+        own[str(scp)] = ("unknown" if lv is None else OWN[lv], few)
+        if isinstance(ts, int):
+            pv = prev or [0, 0]
+            lvl[str(scp)] = [ts, raw, lv or 0, pv[0], pv[1]]
+    st["lvl"] = lvl
     cl = load_classes()
     for b, bp in (d.get("base_points") or {}).items():
         dirs = []
@@ -554,7 +612,8 @@ def main():
             p = pts.get(str(scp))
             if not p:
                 continue
-            sts = p.get("status") if p.get("status") in STATUS else "unknown"
+            sts, few = own.get(str(scp), ("unknown", False))
+            p50 = p.get("expected_count15_p50")
             # the same numbers as the popup on bgtoll.bg: speed / expected, volume against the usual, speed trend 15 min,
             # confidence of the estimate, vehicles in 15 min and (from our own last runs) in 1 hour
             # 14.12: "r" (speed_ratio) is bgtoll.bg's analysis speed / expected, and that speed is the cars' one
@@ -568,14 +627,21 @@ def main():
                          "k": kinds(cl.get(str(scp))),
                          "r": num(p.get("speed_ratio"), 2), "vr": num(p.get("volume_ratio"), 2), "t": num(p.get("trend_15m_pct"), 3),
                          "c": num(p.get("confidence"), 2), "at": p.get("source_time_ts") if isinstance(p.get("source_time_ts"), int) else None,
-                         "a": num(p.get("data_age_minutes"), 0)})
+                         "a": num(p.get("data_age_minutes"), 0),
+                         # 21.12: bgtoll.bg's own state, the usual vehicles per hour (instead of "load 300%"), too little data
+                         "bs": p.get("status") if p.get("status") in STATUS else "unknown",
+                         "eh": round(p50 * 4) if isinstance(p50, (int, float)) and not isinstance(p50, bool) else None,
+                         "few": 1 if few else None})
         if not dirs:
             continue
         p0 = next(pts[str(s)] for s in bp["direction_scps"] if str(s) in pts)
         lat, lon = p0.get("lat"), p0.get("lon")
         if not (isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and 41 <= lat <= 44.4 and 22 <= lon <= 29):
             continue
-        bs = bp.get("status") if bp.get("status") in STATUS else max((x["s"] for x in dirs), key=lambda s: SEV[s])
+        bs = max((x["s"] for x in dirs), key=lambda s: SEV[s])   # 21.12: the worse of our own states
+        for x in dirs:
+            if not x["few"]:
+                del x["few"]
         out.append({"id": b, "lat": round(lat, 5), "lon": round(lon, 5), "name": str(p0.get("name") or "")[:80], "s": bs, "dirs": dirs})
     if len(out) < 50:
         raise SystemExit(f"only {len(out)} places: something is wrong with the feed, the live file is kept")
@@ -598,7 +664,7 @@ def main():
         for scp in bp.get("direction_scps") or []:
             p = pts.get(str(scp))
             if p:
-                st_of[str(scp)] = [p.get("status") if p.get("status") in STATUS else "unknown", b]
+                st_of[str(scp)] = [own.get(str(scp), ("unknown", False))[0], b]
     for p in out:
         st_of["b:" + str(p["id"])] = [p["s"], p["id"]]
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
