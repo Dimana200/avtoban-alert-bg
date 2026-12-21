@@ -1288,8 +1288,10 @@ function loadFires() {
 // live traffic on the toll roads (БГ ТОЛ, 15-minute averages, traffic.json from build_traffic.py): one dot per place,
 // coloured by the status of the feed; the popup lists both directions
 var TRAFFIC = {
-  normal: ["#22C55E", "Нормален трафик", 12, 0], busy: ["#EAB308", "Натоварен трафик", 16, 1],
-  slowdown: ["#F97316", "Забавяне", 18, 2], likely_congestion: ["#EF4444", "Вероятно задръстване", 20, 3],
+  // 21.12 (Anima): the states are now our own, by the cars' speed against the usual (build_traffic.py, OWN): busy = under 75%,
+  // slowdown = under 50%, likely_congestion = under 30%; the number of vehicles alone no longer gives a state
+  normal: ["#22C55E", "Нормален трафик", 12, 0], busy: ["#EAB308", "Забавяне", 16, 1],
+  slowdown: ["#F97316", "Натоварен трафик", 18, 2], likely_congestion: ["#EF4444", "Силно натоварен", 20, 3],
   unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
 };
 var TRAFFIC_LN = null;                           // bgtoll.bg road pieces (traffic_lines.json, the same all day)
@@ -1304,11 +1306,12 @@ function trafficHtml(p) {
     return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (b || "") + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
   };
   var rows = p.dirs.map(function (d) {
-    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [];
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [], lt = d.am === "l" && d.la != null, big = lt ? d.la : d.v;
     if (d.at && (!newest || d.at > newest)) newest = d.at;
     if (d.e != null) tiles.push(tile("Очаквана", kmh(d.e), "km/h", "обичайна за часа"));
-    // load against the usual: up to 100% green, to 130% yellow, to 160% orange, above that red (our own steps)
-    if (d.vr != null) tiles.push(tile("Натоварване", pct(d.vr), "", "от обичайното", bar(d.vr, d.vr <= 1 ? GR : d.vr <= 1.3 ? YE : d.vr <= 1.6 ? OR : RE)));
+    // 21.12 (Anima: "300% with 47 cars an hour is not serious"): vehicles per hour against the usual for this hour, no percentage
+    var ph = d.h != null ? d.h : d.n != null ? d.n * 4 : null;
+    if (ph != null) tiles.push(tile("Поток", String(ph), "МПС/ч", d.eh != null ? "обичайно ~" + d.eh : ""));
     if (d.n != null || d.h != null) tiles.push(tile("МПС", d.n != null ? String(d.n) : String(d.h), d.n != null ? "за 15 мин." : "за 1 час",
       d.n != null && d.h != null ? d.h + " за 1 час" : ""));
     if (d.c != null || d.t != null) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
@@ -1340,15 +1343,19 @@ function trafficHtml(p) {
     return '<div class="tp-dir" style="--c:' + s[0] + '"><div class="tp-dh"><b>' + head + "</b>" + badge(s) + "</div>" +
       (chain ? '<div class="tp-note">' + chain + "</div>" : "") +
       (road ? '<div class="tp-note tp-road">' + road + "</div>" : "") +
-      (d.v != null ? '<div class="tp-big">' + d.v.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" + (d.am === "l" && d.la != null ? " (по леките: " + d.la.toFixed(1).replace(".", ",") + " km/h)" : "") + "</span>" : "") + "</div>"
+      // 21.12: the big number is the speed the state is judged by (the cars' one where bgtoll.bg gives it), all vehicles below
+      (big != null ? '<div class="tp-big">' + big.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" +
+        (lt ? " · леки коли" + (d.v != null ? " (всички МПС: " + d.v.toFixed(1).replace(".", ",") + " km/h)" : "") : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
+      (d.few ? '<div class="tp-note">По-бавно от обичайното, но с малко коли или ниска надеждност: без предупреждение.</div>' : "") +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
   var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
   var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
   return '<div class="tp"><div class="tp-h"><small>Трафик на живо</small><b>' + esc(p.name) + "</b></div>" + rows +
     '<div class="tp-f">' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
-    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението.</div></div>";
+    "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението. " +
+    "Оценката е по скоростта спрямо очакваната: под 75% забавяне, под 50% натоварен, под 30% силно натоварен.</div></div>";
 }
 // 12.12 (Anima: the road without gaps, as on bgtoll.bg): traffic_lines.json holds bgtoll.bg's own road pieces, each from one
 // toll camera to the next in one direction (f -> t, the cameras' direction numbers). Each half takes the state of its nearer
