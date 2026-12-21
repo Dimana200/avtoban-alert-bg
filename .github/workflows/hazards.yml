@@ -129,6 +129,21 @@ jobs:
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           python3 tests/page_smoke.py
+      # 20.12 (Anima „Нов път за данните“): the NEW PATH for the app versions from Google Play on, /v2/.
+      # The same files in a second folder: Play versions read only /v2/, so on the day the old path is emptied
+      # (separate „да“) 1.60–1.80 go silent and the new ones keep working. 1.59 reads the old path: not touched here.
+      # Made after the "changed" check: /v2/ is a copy of the root, so it changes only when the root does.
+      - name: New path for the app (copy into v2/)
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          rm -rf /tmp/v2 && mkdir /tmp/v2
+          tar -C site --exclude=./v2 --exclude=./app.html --exclude=./privacy.html --exclude=./terms.html --exclude='./google*.html' -cf - . | tar -C /tmp/v2 -xf -
+          rm -rf site/v2 && mv /tmp/v2 site/v2
+          for f in karta.html karta.js minver.json spirachki.json hazards.json cameras.json reports.json; do
+            test -f "site/$f" || continue
+            cmp -s "site/$f" "site/v2/$f" || { echo "v2/$f missing or different"; exit 1; }
+          done
+          echo "v2: $(find site/v2 -type f | wc -l) files, $(du -sh site/v2 | cut -f1)"
       - if: steps.diff.outputs.changed == 'true'
         uses: actions/configure-pages@v5
       - if: steps.diff.outputs.changed == 'true'
