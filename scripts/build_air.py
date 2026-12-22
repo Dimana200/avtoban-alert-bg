@@ -11,6 +11,9 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import build_cams, ifs
 
+# Until 22.12 munis.json had no region for the municipalities of these eight ("|чирпан", now "SZR|чирпан"). The apps keep
+# munis.json for 30 days and the chosen places for good, so the old key must work too.
+NO_REGION = ("HKV", "KNL", "MON", "PVN", "SZR", "VID", "VRC", "VTR")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "air.json")
 
 
@@ -54,6 +57,13 @@ def weather(now=None):
     return out, max(w.run for w in wins)
 
 
+def old_keys(d):
+    """The same values under the old keys as well, for a name that only one municipality has."""
+    names = [k.split("|")[1] for k in d]
+    return {**d, **{"|" + k.split("|")[1]: v for k, v in d.items()
+                    if k.split("|")[0] in NO_REGION and names.count(k.split("|")[1]) == 1}}
+
+
 def main():
     w, run = weather()
     try:
@@ -63,7 +73,7 @@ def main():
         air, src = {}, None
     out = {"source": "ECMWF" + (" / Copernicus CAMS" if air else ""), "run": run,
            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "m": {k: {**a, **w[k]} for k, a in air.items() if k in w}, "w": w}
+           "m": old_keys({k: {**a, **w[k]} for k, a in air.items() if k in w}), "w": old_keys(w)}
     if src:
         out["air"] = src                          # the CAMS run the index is from
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
