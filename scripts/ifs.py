@@ -88,7 +88,12 @@ def _heights(points):
         h = json.load(open(HEIGHTS, encoding="utf-8"))
     except (OSError, ValueError):
         h = {}
-    out = [h.get(f"{lat},{lon}") for lat, lon in points]
+    near = [(*map(float, k.split(",")), v) for k, v in h.items()]      # munis.json is rebuilt and a centre may move by ~100 m
+
+    def nearest(lat, lon):
+        d, v = min(((abs(a - lat) + abs(o - lon), v) for a, o, v in near), default=(1, None))
+        return v if d < 0.01 else None
+    out = [h[k] if (k := f"{lat},{lon}") in h else nearest(lat, lon) for lat, lon in points]
     if None in out:
         print(f"ECMWF: {out.count(None)} of {len(out)} points without a height", flush=True)
     return out
