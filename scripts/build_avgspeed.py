@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Average-speed sections of BG TOLL (data/avgspeed_sections.tsv, copied from bgtoll.bg) placed on the map.
 
-Each end of a section is given only as "place (km N+NNN)" on a numbered road. It is located like this:
+Each end of a section is given only as "place (km N+NNN)" on a numbered road. 22.12.2026: the exact points of
+all cameras are in data/avgspeed_points_bgtoll.tsv (from the BG TOLL map) and are used first: found by the place's name, 16 cameras
+were 0.2-4.8 km off and the length of 24 of the 86 sections did not fit the road by more than 10 %. Only an end missing there is located like this (needs the network):
   1. km posts (OSM highway=milestone) lying on that road: interpolate between the two posts around km N+NNN;
   2. otherwise the point of the road nearest to the named place;
   3. then snapped to the nearest toll gantry (OSM highway=toll_gantry) on the road, where the cameras are.
@@ -19,9 +21,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "data", "avgspeed_sections.tsv")
 ROADS = os.path.join(HERE, "..", "site", "roads.json")
 OUT = os.path.join(HERE, "..", "site", "avgspeed.json")
+POINTS = os.path.join(HERE, "..", "data", "avgspeed_points_bgtoll.tsv")
 MANUAL = os.path.join(HERE, "..", "data", "avgspeed_manual.tsv")
 OFFICIAL = os.path.join(HERE, "..", "data", "avgspeed_limits_bgtoll.tsv")
 MOTORWAYS = {"Тракия": "A1", "Хемус": "A2", "Струма": "A3", "Марица": "A4", "Черно море": "A5", "Европа": "A6"}
+# Length in km measured by BG TOLL (length column of avgspeed_limits_bgtoll.tsv, the line drawn on their map agrees within 0.5 %),
+# where the difference of the two km numbers is wrong: the average is this length / the time.
+LENGTHS = {("I-1", "Жеглица", "Срацимирово"): 7.475, ("A2", "Девня", "Игнатиево"): 17.875}
 ON_ROAD_M = 60          # a km post or gantry this close to the road belongs to it
 PLACE_ALIAS = {"яз. Дяково": "Дяково", 'Тунел "Мало Бучино"': "Мало Бучино", "м/у 18 и п.в.Илиянци": "Илиянци"}
 
@@ -128,23 +134,30 @@ def limits_only():
 
 
 def main():
-    from build_roads import fetch, AREA
     official = official_limits()
+    exact = {}
+    for l in open(POINTS, encoding="utf-8"):
+        if l.strip() and not l.startswith("#"):
+            m = l.rstrip("\n").split("\t")
+            exact[(m[0], m[1], float(m[2]))] = ((float(m[3]), float(m[4])), "BG TOLL map")
     rows = [l.rstrip("\n").split("\t") for l in open(SRC, encoding="utf-8") if l.strip() and not l.startswith("#")]
     roads = json.load(open(ROADS, encoding="utf-8"))
     lines = {}
     for s in roads["segments"]:
         lines.setdefault(s["r"], []).append([tuple(c) for c in s["c"]])
 
-    names = sorted({PLACE_ALIAS.get(r[i], r[i]) for r in rows for i in (1, 3)})
-    rx = "|".join(re.escape(n) for n in names)
-    places = {}
-    for e in fetch(AREA + f'node["place"]["name"~"^({rx})$"](area.a);out;'):
-        places.setdefault(e["tags"]["name"], []).append((e["lat"], e["lon"]))
-    posts = [((e["lat"], e["lon"]), float(re.sub(r"[^\d.]", "", e["tags"]["distance"].replace(",", ".")) or -1))
-             for e in fetch(AREA + 'node["highway"="milestone"]["distance"](area.a);out;')]
-    gantries = [(e["lat"], e["lon"]) for e in fetch(AREA + 'node["highway"="toll_gantry"](area.a);out;')]
-    print(f"places {len(places)}/{len(names)}, km posts {len(posts)}, gantries {len(gantries)}")
+    places, posts, gantries = {}, [], []
+    missing = [r[i] for r in rows for i in (1, 3) if (ref_of(r[0]), r[i], float(r[i + 1])) not in exact]
+    if missing:                          # OpenStreetMap only for the ends the BG TOLL map does not have
+        from build_roads import fetch, AREA
+        names = sorted({PLACE_ALIAS.get(n, n) for n in missing})
+        rx = "|".join(re.escape(n) for n in names)
+        for e in fetch(AREA + f'node["place"]["name"~"^({rx})$"](area.a);out;'):
+            places.setdefault(e["tags"]["name"], []).append((e["lat"], e["lon"]))
+        posts = [((e["lat"], e["lon"]), float(re.sub(r"[^\d.]", "", e["tags"]["distance"].replace(",", ".")) or -1))
+                 for e in fetch(AREA + 'node["highway"="milestone"]["distance"](area.a);out;')]
+        gantries = [(e["lat"], e["lon"]) for e in fetch(AREA + 'node["highway"="toll_gantry"](area.a);out;')]
+        print(f"places {len(places)}/{len(names)}, km posts {len(posts)}, gantries {len(gantries)}")
 
     cache = {}
     manual = {}
@@ -158,6 +171,9 @@ def main():
         if key in cache:
             return cache[key]
         ref, ls = ref_of(road), lines.get(ref_of(road), [])
+        if (ref, place, k) in exact:
+            cache[key] = exact[(ref, place, k)]
+            return cache[key]
         if (ref, place, k) in manual:
             cache[key] = manual[(ref, place, k)]
             return cache[key]
@@ -200,7 +216,7 @@ def main():
         a, ha = locate(road, f, kf)
         b, hb = locate(road, t, kt)
         ref = ref_of(road)
-        length = abs(kt - kf)
+        length = LENGTHS.get((ref,) + tuple(sorted((f, t)))) or abs(kt - kf)
         ok = a and b and 0.5 * length <= km(a, b) <= 1.15 * length + 0.3     # straight line can't be longer than the road
         print(f"{'ok ' if ok else 'BAD'} {ref:6} {f} {kf} -> {t} {kt}: {length:.1f} km, straight {km(a, b) if a and b else -1:.1f} | {ha} | {hb}")
         if not ok:
