@@ -274,7 +274,7 @@ function nearStation(at) {
   return best;
 }
 function weatherHtml(m, at) {
-  var v = AREA.air && AREA.air.m ? AREA.air.m[m.r + "|" + m.n] : null, near = nearStation(at);
+  var v = AREA.air ? (AREA.air.w || AREA.air.m || {})[m.r + "|" + m.n] : null, near = nearStation(at);
   var where = esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община"));
   if (!near && (!v || (v.t == null && !v.d))) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
   var t = todayISO(), day = v ? (v.d || []).filter(function (x) { return x[0] === t; })[0] || null : null, out = [], notes = [];
@@ -284,13 +284,13 @@ function weatherHtml(m, at) {
     out.push(tile("Сега", near.st.t + " °C", "станция " + esc(near.st.n)));
     notes.push("Температурата сега е измерена от станция " + esc(near.st.n) + " на НИМХ в " + esc(near.st.hour) + " ч. (на " + Math.round(near.dist) + " km).");
   } else if (v && v.t != null) {
-    out.push(tile("Сега", v.t + " °C", "модел Open-Meteo"));
-    notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е от модел на Open-Meteo за центъра на " + where + ", а не измерена от станция.");
+    out.push(tile("Сега", v.t + " °C", "прогноза ECMWF"));
+    notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е по прогнозата на ECMWF за центъра на " + where + ", а не измерена от станция.");
   }
   if (day) {
     var s = WMO[day[3]] || "";
     out.push(tile("Днес", day[1] + "…" + day[2] + " °C", [s ? esc(s) : "", day[6] >= 55 ? "пориви до " + day[6] + " km/h" : ""].filter(Boolean).join(", ")));
-    notes.push("Прогнозата за днес е от модел на Open-Meteo за центъра на " + where + ".");
+    notes.push("Прогнозата за днес е по модела на ECMWF за центъра на " + where + ".");
   }
   return '<div class="ar-sec"><div class="ar-wx">' + out.join("") + '</div><small class="ar-src">' + notes.join(" ") + "</small></div>";
 }
@@ -1497,7 +1497,7 @@ function loadAir() {
         items.push({ lat: m.c[0], lon: m.c[1], img: dotIcon(b[0], v.aqi, 22), sev: v.aqi > 60 ? 2 : 1,
           html: "<b>Въздух – " + esc(m.n.charAt(0).toUpperCase() + m.n.slice(1)) + "</b><br>" + b[1] + " (индекс " + v.aqi + ")" +
             (v.pm10 != null ? "<br>PM10: " + v.pm10 + " µg/m³" : "") + (v.pm25 != null ? "<br>PM2.5: " + v.pm25 + " µg/m³" : "") +
-            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus) / Open-Meteo, а не измерено от станция.</small>" });
+            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus), а не измерено от станция.</small>" });
       });
       setGroup("air", items);
     }).catch(function () { /* optional */ });
