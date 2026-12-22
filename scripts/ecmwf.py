@@ -18,6 +18,7 @@ import common  # noqa: F401 - IPv4 only (GitHub runners)
 SOFIA = ZoneInfo("Europe/Sofia")
 HOSTS = ("https://storage.googleapis.com/ecmwf-open-data", "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com")
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".last", "ecmwf.json")
+HEIGHTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "point_elev.json")   # made once by build_heights.py
 DAYS = 4
 MAX_AGE_H = 30                                   # an older run is not a forecast any more: fail, never "no danger"
 PARAMS = ("2t", "mn2t3", "mx2t3", "10fg", "tp", "sf", "tprate", "ptype", "tcc")
@@ -81,18 +82,37 @@ def _field(run, step, rng):
         eccodes.codes_release(h)
 
 
+def _heights(points):
+    """Real height (m) of each point, Copernicus DEM; None for a point that is not in the file (then nothing is corrected)."""
+    try:
+        h = json.load(open(HEIGHTS, encoding="utf-8"))
+    except (OSError, ValueError):
+        h = {}
+    out = [h.get(f"{lat},{lon}") for lat, lon in points]
+    if None in out:
+        print(f"ECMWF: {out.count(None)} of {len(out)} points without a height", flush=True)
+    return out
+
+
 def _cells(points, run):
-    """Row and column of each point: the nearest LAND cell of the model (at the coast the nearest cell may be sea,
-    which is warmer in winter and windier than the road)."""
-    land, la0, lo0, d = _field(run, 0, _index(run, 0)["lsm"])
+    """[row, column, correction of the temperature] of each point. The nearest LAND cell of the model (at the coast the
+    nearest may be sea, warmer in winter and windier than the road); in the mountains, when its height is more than
+    150 m off, the cell around it with the closest height (22.12: Sandanski lies at 266 m, its nearest cell at 578 m).
+    What is left of the difference: 0.65 degrees per 100 m."""
+    idx = _index(run, 0)
+    land, la0, lo0, d = _field(run, 0, idx["lsm"])
+    high = _field(run, 0, idx["z"])[0] / 9.80665
     ny, nx = land.shape
     out = []
-    for lat, lon in points:
+    for (lat, lon), h in zip(points, _heights(points)):
         y, x = (la0 - lat) / d, ((lon - lo0) % 360) / d
-        near = sorted((((y - j) ** 2 + ((x - i) * 0.73) ** 2, j, i % nx) for j in range(int(y) - 1, int(y) + 3) for i in range(int(x) - 1, int(x) + 3)
+        near = sorted((((y - j) ** 2 + ((x - i) * 0.73) ** 2, j, i % nx) for j in range(round(y) - 1, round(y) + 2) for i in range(round(x) - 1, round(x) + 2)
                        if 0 <= j < ny))
-        best = next((n for n in near if land[n[1], n[2]] >= 0.5), near[0])
-        out.append([best[1], best[2]])
+        near = [n for n in near if land[n[1], n[2]] >= 0.5] or near[:1]
+        best = near[0]
+        if h is not None and abs(high[best[1], best[2]] - h) > 150:
+            best = min(near, key=lambda n: abs(high[n[1], n[2]] - h))
+        out.append([best[1], best[2], 0 if h is None else round((float(high[best[1], best[2]]) - h) * 0.0065, 2)])
     return out
 
 
@@ -104,7 +124,7 @@ def _sample(run, step, cells):
     out = {}
     for p in PARAMS:
         a = _field(run, step, idx[p])[0]
-        out[p] = [float(a[j, i]) for j, i in cells]
+        out[p] = [float(a[j, i]) + (dt if p in ("2t", "mn2t3", "mx2t3") else 0) for j, i, dt in cells]
     return out
 
 
@@ -156,7 +176,7 @@ def windows(points, now=None):
     while end - timedelta(hours=3) < last:
         ends.append(end)
         end += timedelta(hours=3)
-    sig = hashlib.sha1(json.dumps([DAYS, points]).encode()).hexdigest()
+    sig = hashlib.sha1(json.dumps([2, DAYS, points]).encode()).hexdigest()
     iso = lambda d: d.strftime("%Y-%m-%dT%H")                                # noqa: E731
     old = lambda s: datetime.strptime(s, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc)   # noqa: E731
     cache = {}
