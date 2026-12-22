@@ -1,50 +1,39 @@
 #!/usr/bin/env python3
-"""Check weather on every motorway section for now + next 3 hours and write site/hazards.json.
+"""Check weather on every motorway section for the next 4 hours and write site/hazards.json.
 
 Levels follow the European warning colours: 0 none, 1 yellow, 2 orange, 3 red.
-Weather: Open-Meteo (free for non-commercial use, CC-BY 4.0). Official warnings: Meteoalarm (NIMH data).
+Weather: ECMWF open data (CC BY 4.0, see ifs.py), in 3-hour steps. Official warnings: Meteoalarm (NIMH data).
+Fog and thunderstorms are NOT forecast here (22.12: ECMWF's open data has no such field): they come from NIMH
+(stations and warnings) and from the airports.
 """
 import json, os, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
-from common import http
+from datetime import datetime, timedelta, timezone
+from common import http, metar_vis
+import ifs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
-API = "https://api.open-meteo.com/v1/forecast"
 ICE_MM = 0.3                              # mm/h of rain/drizzle below +1 °C for "Опасно"
-VARS = "wind_gusts_10m,snowfall,temperature_2m,precipitation,weather_code"
 METEOALARM = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-bulgaria"
-BATCH = 50
 
 
 def rate(h):
-    """Hazards for one forecast hour -> list of (type, level, value)."""
+    """Hazards for one 3-hour window -> list of (type, level, value). Snow in cm/h, rain in mm/h."""
     out = []
-    gust, snow = h.get("wind_gusts_10m"), h.get("snowfall")
-    temp, prec, code = h.get("temperature_2m"), h.get("precipitation") or 0, h.get("weather_code")
-    # Fog: a 30-day check against airport observations (scripts/validate_month.py) showed that the
-    # model visibility gives mostly false alarms (Plovdiv 20-100 m forecast vs 2600-7000 m measured).
-    # The model's fog weather code was the best rule (caught ~half of fog hours), but 3 of 4 alarms
-    # were still wrong, so forecast fog is only ever "attention". Orange/red fog comes from real
-    # measurements (airports) or official warnings.
-    if code in (45, 48):
-        out.append(("fog", 1, None))
-    if gust is not None:
-        lv = 3 if gust >= 90 else 2 if gust >= 70 else 1 if gust >= 55 else 0
-        if lv: out.append(("wind", lv, round(gust)))
-    if snow:
+    gust, snow, temp, prec = h["gust"], h["snow"], h["temp"], h["rain"]
+    lv = 3 if gust >= 90 else 2 if gust >= 70 else 1 if gust >= 55 else 0
+    if lv: out.append(("wind", lv, round(gust)))
+    if snow >= 0.05:                      # less is a trace, not snowfall
         lv = 3 if snow >= 2 else 2 if snow >= 0.5 else 1
-        out.append(("snow", lv, round(snow, 1)))
-    if code in (56, 57, 66, 67):
+        out.append(("snow", lv, max(0.1, round(snow, 1))))
+    if h["freezing"]:
         out.append(("ice", 3, temp))
-    elif temp is not None and prec > 0 and -6 <= temp <= 1 and not snow:
+    elif prec >= 0.1 and -6 <= temp <= 1 and snow < 0.05:
         # 04.12: a trace of rain at -1 °C made a whole road "Опасно" while NIMH had no warning;
         # orange only from ICE_MM mm/h, a trace is "Внимание"
         out.append(("ice", 2 if prec >= ICE_MM else 1, temp))
-    if code in (95, 96, 99):
-        out.append(("storm", 2, prec))
-    elif prec >= 5:
-        out.append(("rain", 2 if prec >= 10 else 1, prec))
+    if prec >= 5:
+        out.append(("rain", 2 if prec >= 10 else 1, round(prec, 1)))
     return out
 
 
@@ -58,19 +47,19 @@ def worst(hours):
     return sorted(best.values(), key=lambda x: -x["level"])
 
 
-def weather(points):
+def weather(points, now=None):
+    """The windows that cover at least one of the next 4 hours. The road cells are the first of ifs.all_points()."""
+    now = now or datetime.now(timezone.utc)
+    wins = [w for w in ifs.windows(ifs.all_points()[0], now)
+            if min(w.end, now + timedelta(hours=4)) - max(w.start, now) >= timedelta(minutes=30)]
+    if not wins:
+        raise RuntimeError("no forecast for the next hours")
     res = {}
-    for i in range(0, len(points), BATCH):
-        chunk = points[i:i + BATCH]
-        q = {"latitude": ",".join(str(p["lat"]) for p in chunk), "longitude": ",".join(str(p["lon"]) for p in chunk),
-             "hourly": VARS, "forecast_hours": 4, "timezone": "Europe/Sofia", "wind_speed_unit": "kmh"}
-        js = http(API + "?" + urllib.parse.urlencode(q), timeout=60)
-        if isinstance(js, dict):
-            js = [js]
-        for p, loc in zip(chunk, js):
-            hr = loc["hourly"]
-            hours = [(hr["time"][k], {v: hr[v][k] for v in VARS.split(",")}) for k in range(len(hr["time"]))]
-            res[p["id"]] = worst(hours)
+    for k, p in enumerate(points):
+        hours = [(max(w.start, now).astimezone(ifs.SOFIA).strftime("%Y-%m-%dT%H:00"),
+                  {"gust": w.gust[k], "snow": w.snow[k] / 3, "rain": w.rate[k], "freezing": w.freezing[k],
+                   "temp": round((w.tmin[k] + w.t[k]) / 2, 1)}) for w in wins]
+        res[p["id"]] = worst(hours)
     return res
 
 
@@ -109,7 +98,6 @@ OBS_RADIUS_KM = 25
 
 def measured_fog():
     """Latest airport visibility (METAR, newest report of the last 2 hours) under 1000 m -> {icao: (name, lat, lon, metres, time)}."""
-    from validate import metar_vis
     try:
         js = http("https://aviationweather.gov/api/data/metar?" + urllib.parse.urlencode(
             {"ids": ",".join(AIRPORTS), "hours": 2, "format": "json"}), timeout=60)

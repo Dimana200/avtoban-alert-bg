@@ -301,8 +301,8 @@ h2 { color: var(--fg); }
     <div class="list" id="list"></div>
     <h2>Официални предупреждения (НИМХ)</h2>
     <div class="list" id="warn"></div>
-    <p class="note">Прогнозни данни за квадрати от около 20 × 20 km, обновявани всеки час. Мъглата по прогноза е само „внимание“, защото проверката с летищата показа много фалшиви тревоги. „Опасно“ и „много опасно“ за мъгла идват от измервания: 5 летища и 39 станции на НИМХ, в радиус 25 km. Не заместват указанията на полицията и АПИ. При произшествие: <b>112</b>.</p>
-    <p class="note">Време: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Предупреждения: <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a> / НИМХ · Измервания и предупреждения по общини: <a href="https://weather.bg/obshtini/" target="_blank" rel="noopener">НИМХ (weather.bg)</a>, летища (METAR) · Пътища: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Камери: OpenStreetMap, Столична община, <a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0) · Средна скорост: БГ ТОЛ</p>
+    <p class="note">Прогнозни данни за квадрати от около 20 × 20 km, за следващите 4 часа. Мъглата и бурите не се прогнозират тук: идват от измервания (5 летища и 39 станции на НИМХ, в радиус 25 km) и от предупрежденията на НИМХ. Не заместват указанията на полицията и АПИ. При произшествие: <b>112</b>.</p>
+    <p class="note">Прогноза за времето: тази услуга се основава на данни и продукти на <a href="https://www.ecmwf.int/" target="_blank" rel="noopener">Европейския център за средносрочни прогнози (ECMWF)</a>, © 2026 ECMWF, <a href="https://creativecommons.org/licenses/by/4.0/deed.bg" target="_blank" rel="noopener">CC BY 4.0</a>, обработени от нас; ECMWF не носи отговорност за грешки, пропуски или вреди · Качество на въздуха: съдържа изменена информация от Copernicus Atmosphere Monitoring Service 2026; нито Европейската комисия, нито ECMWF отговарят за използването ѝ · Предупреждения: <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a> / НИМХ · Измервания и предупреждения по общини: <a href="https://weather.bg/obshtini/" target="_blank" rel="noopener">НИМХ (weather.bg)</a>, летища (METAR) · Пътища: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Камери: OpenStreetMap, Столична община, <a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0) · Средна скорост: БГ ТОЛ</p>
     <p class="note">© 2026 Avtoban Alert BG. Всички права запазени. Кодът и съдържанието на сайта не могат да се копират без писмено разрешение. · <a href="https://avtobanalertbg.netlify.app/#poveritelnost">Поверителност</a> · <a href="https://avtobanalertbg.netlify.app/#usloviya">Условия за ползване</a></p>
   </aside>
 </main>
@@ -920,7 +920,7 @@ function loadAir() {
         L.marker(m.c, { icon: dot(b[0], v.aqi, 22, m.n), sev: v.aqi > 60 ? 2 : 1 }).addTo(layer)
           .bindPopup("<b>Въздух – " + esc(m.n.charAt(0).toUpperCase() + m.n.slice(1)) + "</b><br>" + b[1] + " (индекс " + v.aqi + ")" +
             (v.pm10 != null ? "<br>PM10: " + v.pm10 + " µg/m³" : "") + (v.pm25 != null ? "<br>PM2.5: " + v.pm25 + " µg/m³" : "") +
-            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus) / Open-Meteo, а не измерено от станция.</small>");
+            (v.max24 != null ? "<br>Най-лошо до 24 ч.: " + v.max24 : "") + "<br><small>Прогноза от модел CAMS (Copernicus), а не измерено от станция.</small>");
       });
       setLayer("air", layer);
     }).catch(function () { /* optional */ });
@@ -1248,7 +1248,7 @@ function nearStation(at) {
   return best;
 }
 function weatherHtml(m, at) {
-  var v = AREA.air && AREA.air.m ? AREA.air.m[m.r + "|" + m.n] : null, near = nearStation(at);
+  var v = AREA.air ? (AREA.air.w || AREA.air.m || {})[m.r + "|" + m.n] : null, near = nearStation(at);
   var where = esc(m.r === "SOF" ? "Столична община" : muniName(m).replace("Община", "община"));
   if (!near && (!v || (v.t == null && !v.d))) return '<div class="ar-sec">Времето: <i>няма данни в момента</i></div>';
   var t = todayISO(), day = v ? (v.d || []).filter(function (x) { return x[0] === t; })[0] || null : null, out = [], notes = [];
@@ -1258,13 +1258,13 @@ function weatherHtml(m, at) {
     out.push(tile("Сега", near.st.t + " °C", "станция " + esc(near.st.n)));
     notes.push("Температурата сега е измерена от станция " + esc(near.st.n) + " на НИМХ в " + esc(near.st.hour) + " ч. (на " + Math.round(near.dist) + " km).");
   } else if (v && v.t != null) {
-    out.push(tile("Сега", v.t + " °C", "модел Open-Meteo"));
-    notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е от модел на Open-Meteo за центъра на " + where + ", а не измерена от станция.");
+    out.push(tile("Сега", v.t + " °C", "прогноза ECMWF"));
+    notes.push("Няма станция на НИМХ до " + STATION_KM + " km: температурата сега е по прогнозата на ECMWF за центъра на " + where + ", а не измерена от станция.");
   }
   if (day) {
     var s = WMO[day[3]] || "";
     out.push(tile("Днес", day[1] + "…" + day[2] + " °C", [s ? esc(s) : "", day[6] >= 55 ? "пориви до " + day[6] + " km/h" : ""].filter(Boolean).join(", ")));
-    notes.push("Прогнозата за днес е от модел на Open-Meteo за центъра на " + where + ".");
+    notes.push("Прогнозата за днес е по модела на ECMWF за центъра на " + where + ".");
   }
   return '<div class="ar-sec"><div class="ar-wx">' + out.join("") + '</div><small class="ar-src">' + notes.join(" ") + "</small></div>";
 }

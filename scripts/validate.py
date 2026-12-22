@@ -1,77 +1,69 @@
 #!/usr/bin/env python3
-"""Compare the Open-Meteo values the map uses with real airport observations (METAR) in Bulgaria
-for the last 48 hours: visibility (fog) and wind gusts. Prints a report; changes nothing."""
-import re, sys, urllib.parse
-from collections import defaultdict
+"""Compare the ECMWF forecast the map uses with real measurements in Bulgaria: the NIMH stations now (temperature, wind)
+and the airports (METAR) since midnight (temperature, gusts). Prints a report; changes nothing."""
+import re, statistics, urllib.parse
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+import ifs, nimh
 from common import http
 
-STATIONS = {  # ICAO: (name, lat, lon)
-    "LBSF": ("София", 42.695, 23.406), "LBPD": ("Пловдив", 42.068, 24.851), "LBBG": ("Бургас", 42.570, 27.515),
-    "LBWN": ("Варна", 43.232, 27.825), "LBGO": ("Горна Оряховица", 43.152, 25.713),
-}
+AIRPORTS = {"LBSF": ("летище София", 42.695, 23.406), "LBPD": ("летище Пловдив", 42.068, 24.851), "LBBG": ("летище Бургас", 42.570, 27.515),
+            "LBWN": ("летище Варна", 43.232, 27.825), "LBGO": ("летище Горна Оряховица", 43.152, 25.713)}
 
 
-def metar_vis(raw):
-    """Prevailing visibility in metres from a European METAR; None if missing."""
-    if " CAVOK" in raw:
-        return 10000
-    toks = raw.split()
-    for i, t in enumerate(toks[2:], 2):
-        if re.fullmatch(r"\d{4}", t) and not re.fullmatch(r"\d{4}", toks[i - 1] if i else ""):
-            return 10000 if t == "9999" else int(t)
+def at(wins, k, t):
+    """The model temperature of point k at the time t."""
+    for w in wins:
+        if w.start <= t <= w.end:
+            prev = next((p.t[k] for p in wins if p.end == w.start), None)
+            f = (t - w.start) / (w.end - w.start)
+            return w.t[k] if prev is None else prev * (1 - f) + w.t[k] * f
     return None
 
 
-def metar_gust(raw):
-    m = re.search(r"\b\d{3}\d{2}G(\d{2})KT\b", raw)
-    return round(int(m.group(1)) * 1.852) if m else None
+def report(name, diff):
+    if diff:
+        print(f"== {name}: {len(diff)} pairs; mean error {statistics.mean(diff):+.1f}; mean absolute {statistics.mean(map(abs, diff)):.1f}; "
+              f"within 2: {round(100 * sum(abs(d) <= 2 for d in diff) / len(diff))}%; worst {max(diff, key=abs):+.1f}")
 
 
 def main():
-    obs = defaultdict(dict)   # icao -> "YYYY-MM-DDTHH" -> (vis, gust)
-    js = http("https://aviationweather.gov/api/data/metar?" + urllib.parse.urlencode(
-        {"ids": ",".join(STATIONS), "hours": 48, "format": "json"}), timeout=60)
-    for m in js:
-        raw, t = m.get("rawOb", ""), m.get("reportTime") or m.get("obsTime")
-        if isinstance(t, (int, float)):
-            from datetime import datetime, timezone
-            t = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M")
-        hour = str(t)[:13]
-        v = metar_vis(raw)
-        if v is None:
+    ifs.CACHE += ".validate"                    # other points: do not touch the map's own copy
+    st = list(nimh.STATIONS.items())
+    pts = [list(v) for _, v in st] + [[a[1], a[2]] for a in AIRPORTS.values()]
+    now = datetime.now(timezone.utc)
+    wins = ifs.windows(pts, now)
+    diff = []
+    obs = nimh.fetch()
+    for k, (name, _) in enumerate(st):
+        o = obs.get(name)
+        if not o or o.get("t") is None or not str(o["hour"]).isdigit():
             continue
-        prev = obs[m["icaoId"]].get(hour)
-        if prev is None or v < prev[0]:          # keep the worst report in each hour
-            obs[m["icaoId"]][hour] = (v, metar_gust(raw))
-    q = {"latitude": ",".join(str(s[1]) for s in STATIONS.values()), "longitude": ",".join(str(s[2]) for s in STATIONS.values()),
-         "hourly": "visibility,wind_gusts_10m", "past_days": 2, "forecast_days": 1, "timezone": "UTC", "wind_speed_unit": "kmh"}
-    model = http("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q), timeout=60)
-    print("hour (UTC) | station | observed vis m | model vis m | observed gust | model gust")
-    pairs = []
-    for (icao, (name, _, _)), loc in zip(STATIONS.items(), model):
-        hr = loc["hourly"]
-        mv = {t[:13]: (v, g) for t, v, g in zip(hr["time"], hr["visibility"], hr["wind_gusts_10m"])}
-        for hour, (ov, og) in sorted(obs[icao].items()):
-            if hour not in mv or mv[hour][0] is None:
-                continue
-            pairs.append((icao, hour, ov, mv[hour][0], og, mv[hour][1]))
-            if ov < 2000 or mv[hour][0] < 2000:
-                print(f"{hour} | {name} | {ov} | {round(mv[hour][0])} | {og} | {round(mv[hour][1] or 0)}")
-    print(f"\nhours compared: {len(pairs)}")
-    for th in (1000, 500, 200):
-        hit = sum(1 for p in pairs if p[2] < th and p[3] < th)
-        miss = sum(1 for p in pairs if p[2] < th and p[3] >= th)
-        false = sum(1 for p in pairs if p[2] >= th and p[3] < th)
-        print(f"fog below {th} m: observed {hit + miss} h, model caught {hit}, missed {miss}, false alarms {false}")
-    for mth in (1000, 500, 200, 100):
-        for oth in (1000, 500, 200):
-            n = sum(1 for p in pairs if p[3] < mth)
-            ok = sum(1 for p in pairs if p[3] < mth and p[2] < oth)
-            if n:
-                print(f"when model says < {mth} m ({n} h): observed < {oth} m in {ok} h ({round(100 * ok / n)}%)")
-    gp = [(p[4], p[5]) for p in pairs if p[5] is not None]
-    print(f"\nwind: model gust >= 55 km/h in {sum(1 for o, m in gp if m >= 55)} h; observed reported gust >= 55 in "
-          f"{sum(1 for o, m in gp if o and o >= 55)} h")
+        t = datetime.strptime(f"{o['date']} {int(o['hour']):02d}", "%d.%m.%Y %H").replace(tzinfo=ZoneInfo("Europe/Sofia"))
+        m = at(wins, k, t)
+        if m is None or now - t > timedelta(hours=4):
+            continue
+        diff.append(m - o["t"])
+        print(f"{name}: {o['hour']} h, measured {o['t']} °C, ECMWF {m:.1f}; measured wind {o['wind_ms']} m/s, {o['phen']}")
+    report("NIMH stations, temperature °C", diff)
+    js = http("https://aviationweather.gov/api/data/metar?" + urllib.parse.urlencode({"ids": ",".join(AIRPORTS), "hours": 20, "format": "json"}), timeout=60)
+    dt, strong = [], []
+    for m in js:
+        raw, k = m.get("rawOb", ""), len(st) + list(AIRPORTS).index(m["icaoId"])
+        z, tt = re.search(r"\b(\d{2})(\d{2})(\d{2})Z\b", raw), re.search(r"\b(M?\d{2})/(M?\d{2})\b", raw)
+        if not z or not tt:
+            continue
+        t = now.replace(hour=int(z[2]), minute=int(z[3]), second=0, microsecond=0)
+        t -= timedelta(days=(t.day - int(z[1])) % 31)
+        x = at(wins, k, t)
+        if x is not None:
+            dt.append(x - int(tt[1].replace("M", "-")))
+        g = re.search(r"\b\d{5}G(\d{2})KT\b", raw)
+        w = next((w for w in wins if w.start <= t <= w.end), None)
+        if g and w:
+            strong.append(w.gust[k] - int(g[1]) * 1.852)
+    report("airports, temperature °C", dt)
+    report("airports, gusts when reported, km/h", strong)
 
 
 if __name__ == "__main__":

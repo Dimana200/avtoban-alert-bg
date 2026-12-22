@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "*/10 * * * *"     # driver reports every 10 min; weather only once an hour (Open-Meteo limit)
+    - cron: "*/10 * * * *"     # driver reports every 10 min; weather once an hour
 permissions:
   contents: read
   pages: write
@@ -36,6 +36,8 @@ jobs:
       - name: Motorway sections (only if missing)
         run: test -f site/roads.json || (cd scripts && python3 build_roads.py)
       - name: Weather on every section (hourly; in between reuse the live file)
+        env:
+          ADS_KEY: ${{ secrets.ADS_KEY }}      # 22.12: free Copernicus account, only for the air quality (build_cams.py)
         run: |
           LIVE=https://dimana200.github.io/avtoban-alert-bg
           if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ] && sh scripts/last.sh hazards.json \
@@ -45,22 +47,19 @@ jobs:
             sh scripts/last.sh rivers.json || true
             sh scripts/last.sh air.json || true
             sh scripts/last.sh nimh_now.json || true
-            sh scripts/last.sh nimh_forecast.json || true
           else
+            # 22.12: readers of ECMWF's files (GRIB) and of Copernicus' (netCDF)
+            pip install -q eccodes==2.51.0 cdsapi netCDF4 || true
             # a weather service down must not stop the map: keep the last good file then
             (cd scripts && python3 build_hazards.py) || sh scripts/last.sh hazards.json
             # „Моят район“ "Сега": NIMH stations, written by build_hazards.py; if the page failed, keep the last good file
             test -f site/nimh_now.json || sh scripts/last.sh nimh_now.json || true
-            # „Моят район“ днес/утре и „Прогноза за 4 дни“: the official NIMH forecast by towns
-            (cd scripts && python3 nimh_forecast.py) || sh scripts/last.sh nimh_forecast.json || true
             # "Моят район": NIMH warnings for today and tomorrow by municipality
             (cd scripts && python3 build_alerts.py) || sh scripts/last.sh alerts.json || true
             # rivers: NIMH measures once a day at 8:00, an hourly look is plenty
             (cd scripts && python3 build_rivers.py) || sh scripts/last.sh rivers.json || true
-            # air quality: a model forecast, every 3 hours is enough (keeps the free Open-Meteo quota)
-            if [ $(( $(date -u +%-H) % 3 )) -eq 0 ] || ! sh scripts/last.sh air.json; then
-              (cd scripts && python3 build_air.py) || sh scripts/last.sh air.json || true
-            fi
+            # weather by municipality (ECMWF; from the same download) and air quality (Copernicus, a new run once a day)
+            (cd scripts && python3 build_air.py) || sh scripts/last.sh air.json || true
           fi
       - name: Earthquakes (EMSC, every run)
         run: |
@@ -98,7 +97,7 @@ jobs:
       - name: Keep the files for the next run
         run: |
           mkdir -p .last
-          for f in hazards alerts rivers air nimh_now nimh_forecast quakes fires traffic traffic_lines traffic_stats reports api api_closed api_meta; do
+          for f in hazards alerts rivers air nimh_now quakes fires traffic traffic_lines traffic_stats reports api api_closed api_meta; do
             test -s "site/$f.json" && cp "site/$f.json" .last/ || true
           done
       - uses: actions/cache/save@v4

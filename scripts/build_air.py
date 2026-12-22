@@ -1,91 +1,73 @@
 #!/usr/bin/env python3
-"""Air quality for every municipality -> site/air.json (every 3 hours).
-Source: Copernicus Atmosphere Monitoring Service (CAMS) European air quality forecast, via Open-Meteo (CC BY 4.0).
-This is a model (forecast) for the municipality centre, not a measurement at a station.
-European Air Quality Index (EEA): 0-20 good, 20-40 fair, 40-60 moderate, 60-80 poor, 80-100 very poor, >100 extremely poor.
-Field "t": air temperature at 2 m (deg C, rounded) for the municipality centre, Open-Meteo weather model (CC BY 4.0),
-also a model value, not a station. Added for 1.69; older apps (1.59) read only aqi/max24 and ignore it.
-If the temperature request fails, the air quality is still written, just without "t"."""
+"""Weather and air quality for every municipality -> site/air.json.
+
+"w": weather for every municipality centre, from ECMWF open data (CC BY 4.0, see ifs.py):
+     {"t": temperature now, "d": [[date, min, max, WMO code, precipitation mm, snow cm, gust km/h, fog], ...] for 4 days}.
+     A model, not a station. The model has no fog and no thunderstorms: "fog" is null, and the code is never 45/48/95/96/99.
+"m": air quality (see build_cams.py) together with the same "t" and "d": the apps up to 1.126 read only this one, and they
+     read a missing index as 0 = "добро". So a municipality without a real air index is NOT in "m"."""
 import json, os
-from datetime import datetime, timezone
-from common import http
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+import build_cams, ifs
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-MUNIS = os.path.join(HERE, "..", "site", "munis.json")
-OUT = os.path.join(HERE, "..", "site", "air.json")
-
-
-def temps(part):
-    """Current model temperature for each municipality of the batch, or Nones if the weather service fails.
-    5.12 (Anima): also the lowest/highest of today and tomorrow (daily min/max), returned as (t, [min0, min1], [max0, max1], [day0, day1])."""
-    try:
-        js = http("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(m["c"][0]) for m in part)
-                  + "&longitude=" + ",".join(str(m["c"][1]) for m in part)
-                  + "&current=temperature_2m&daily=temperature_2m_min,temperature_2m_max," + DAILY + "&hourly=weather_code"
-                  + "&forecast_days=4&timezone=Europe%2FSofia", timeout=120)   # 4 days: also for „Четиридневна прогноза“
-    except RuntimeError as e:
-        print(f"temperature skipped: {e}", flush=True)
-        return [(None, None, None, None, None)] * len(part)
-    if isinstance(js, dict):
-        js = [js]
-    out = [((r.get("current") or {}).get("temperature_2m"), (r.get("daily") or {}).get("temperature_2m_min"),
-            (r.get("daily") or {}).get("temperature_2m_max"), (r.get("daily") or {}).get("time"), extra(r)) for r in js]
-    return (out + [(None, None, None, None, None)] * len(part))[:len(part)]
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "air.json")
 
 
-# 5.12 (Anima): "it matters whether it will rain or snow, hail, wind, fog": per day the most severe WMO weather code,
-# precipitation (mm), snow (cm), strongest gust (km/h), and fog (1 when any hour of the day has code 45/48)
-DAILY = "weather_code,precipitation_sum,snowfall_sum,wind_gusts_10m_max"
+def code(rain, snow, freezing, cloud):
+    """WMO weather code of the day: the worst that the model says."""
+    if freezing:
+        return 66
+    if snow >= 0.5:
+        return 71 if snow < 3 else 73 if snow < 10 else 75
+    if rain >= 0.5:
+        return 61 if rain < 5 else 63 if rain < 20 else 65
+    return 0 if cloud < 12 else 1 if cloud < 35 else 2 if cloud < 75 else 3
 
 
-def extra(r):
-    d, h = r.get("daily") or {}, r.get("hourly") or {}
-    fog = {t[:10] for t, c in zip(h.get("time", []), h.get("weather_code", [])) if c in (45, 48)}
-    out = []
-    for i, day in enumerate(d.get("time", [])):
-        def v(k, nd=0):
-            a = d.get(k) or []
-            x = a[i] if i < len(a) else None
-            return None if x is None else round(x, nd) if nd else round(x)
-        out.append([v("weather_code"), v("precipitation_sum", 1), v("snowfall_sum", 1), v("wind_gusts_10m_max"), 1 if day in fog else 0])
-    return out
+def weather(now=None):
+    now = now or datetime.now(timezone.utc)
+    pts, roads, munis = ifs.all_points()
+    wins = ifs.windows(pts, now)
+    days = defaultdict(list)                      # a window belongs to the day of its middle (Sofia time)
+    for w in wins:
+        days[(w.start + timedelta(minutes=90)).astimezone(ifs.SOFIA).date().isoformat()].append(w)
+    first = now.astimezone(ifs.SOFIA).date()
+    dates = [(first + timedelta(days=i)).isoformat() for i in range(ifs.DAYS)]
+    out = {}
+    for k, m in enumerate(munis, len(roads)):
+        a = [w for w in wins if w.end <= now][-1:] + [w for w in wins if w.end > now][:1]
+        if len(a) == 2:
+            f = (now - a[0].end) / (a[1].end - a[0].end)
+            t = a[0].t[k] * (1 - f) + a[1].t[k] * f
+        else:
+            t = a[0].t[k]
+        d = []
+        for date in dates:
+            ws = days[date]
+            light = [w for w in ws if 7 <= (w.start + timedelta(minutes=90)).astimezone(ifs.SOFIA).hour < 20]
+            rain, snow = sum(w.rain[k] for w in ws), sum(w.snow[k] for w in ws)
+            d.append([date, round(min(w.tmin[k] for w in ws)), round(max(w.tmax[k] for w in ws)),
+                      code(rain, snow, any(w.freezing[k] for w in ws), sum(w.cloud[k] for w in light) / len(light)),
+                      round(rain, 1), round(snow, 1), round(max(w.gust[k] for w in ws)), None])
+        out[m["r"] + "|" + m["n"]] = {"t": round(t), "d": d}
+    return out, max(w.run for w in wins)
 
 
 def main():
-    munis = json.load(open(MUNIS, encoding="utf-8"))
-    out = {}
-    for i in range(0, len(munis), 50):
-        part = munis[i:i + 50]
-        url = ("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + ",".join(str(m["c"][0]) for m in part)
-               + "&longitude=" + ",".join(str(m["c"][1]) for m in part)
-               + "&current=european_aqi,pm10,pm2_5&hourly=european_aqi&forecast_days=2&timezone=Europe%2FSofia")
-        js = http(url, timeout=120)
-        if isinstance(js, dict):
-            js = [js]
-        tt = temps(part)
-        for m, r, t in zip(part, js, tt):
-            cur, hr = r.get("current", {}), r.get("hourly", {})
-            now = cur.get("time", "")
-            nxt = [v for t, v in zip(hr.get("time", []), hr.get("european_aqi", [])) if v is not None and t >= now][:24]
-            if cur.get("european_aqi") is None:
-                continue
-            out[m["r"] + "|" + m["n"]] = {"aqi": round(cur["european_aqi"]), "pm10": cur.get("pm10"), "pm25": cur.get("pm2_5"),
-                                          "max24": round(max(nxt)) if nxt else None}
-            t, tmin, tmax, days, ex = t
-            if t is not None:
-                out[m["r"] + "|" + m["n"]]["t"] = round(t)
-            # 5.12: today/tomorrow forecast, as [[date, min, max], ...]; older apps ignore the field
-            if tmin and tmax and days and all(v is not None for v in tmin + tmax):
-                # [date, min, max, WMO code, precipitation mm, snow cm, gust km/h, fog 0/1]; older apps read only the first three
-                out[m["r"] + "|" + m["n"]]["d"] = [[d, round(lo), round(hi)] + (ex[i] if ex and i < len(ex) else [])
-                                                   for i, (d, lo, hi) in enumerate(zip(days, tmin, tmax))]
-    if len(out) < 100:
-        raise RuntimeError(f"air quality for only {len(out)} municipalities")
-    json.dump({"source": "Copernicus CAMS / Open-Meteo", "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "m": out},
-              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    worst = sorted(out.items(), key=lambda kv: -kv[1]["aqi"])[:5]
-    print(f"air quality: {len(out)} municipalities; worst now {[(k, v['aqi']) for k, v in worst]}; "
-          f"temperature for {sum(1 for v in out.values() if 't' in v)}")
+    w, run = weather()
+    try:
+        air, src = build_cams.index()
+    except Exception as e:  # noqa: BLE001 - no air quality must not stop the weather
+        print(f"air quality skipped: {e}", flush=True)
+        air, src = {}, None
+    out = {"source": "ECMWF" + (" / Copernicus CAMS" if air else ""), "run": run,
+           "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "m": {k: {**a, **w[k]} for k, a in air.items() if k in w}, "w": w}
+    if src:
+        out["air"] = src                          # the CAMS run the index is from
+    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"weather for {len(w)} municipalities (ECMWF run {run}); air quality for {len(air)}")
 
 
 if __name__ == "__main__":
