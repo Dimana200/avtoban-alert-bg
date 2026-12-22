@@ -134,7 +134,7 @@ function load() {
     document.getElementById("upd").innerHTML = "<b>Данните не се заредиха.</b> Проверете интернета.";
   });
 }
-var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера", bgtoll: "Екип на БГ ТОЛ", closedst: "Затворена улица/подлез" };
+var REPORT_NAMES = { accident: "Катастрофа", stranded: "Закъсал автомобил", jam: "Задръстване", closed: "Затворен участък", roadworks: "Участък в ремонт", fog: "Мъгла", wind: "Силен вятър", ice: "Заледен участък", rocks: "Падащи камъни", camera: "Мобилна камера", fixedcam: "Стационарна камера", bgtoll: "Екип на БГ ТОЛ" };   // 22.12 (Anima): "Затворена улица/подлез" is gone altogether: a kind not named here is not shown
 var REPORT_LETTER = { accident: "!", stranded: "А", jam: "З", closed: "✕", roadworks: "Р", fog: "М", wind: "В", ice: "Л", rocks: "К", camera: "📷", fixedcam: "C", bgtoll: "Т", closedst: "У" };
 // " · преди 12 мин" from the time the report was sent (empty when unknown)
 function agoText(at) {
