@@ -1158,6 +1158,75 @@ lockFn("camFixed", function (id, ok, k, err) {
   camFixRedraw();
 });
 
+// ---- 22.12 („Общност“) a driver's report: its status, notes from a fixed list, „Благодаря“, „Докладвай проблем“.
+//      The status and the notes are for everyone; the buttons only inside an app that has AvtobanApp.repAct, and only when
+//      the car stands. Each once per phone and report; no free text, no names. „Докладвай проблем“ is seen only by Anima. ----
+var REPACT = { open: {}, sending: {}, err: {} };
+var REP_NOTES = [["left", "Лявата лента е затворена"], ["right", "Дясната лента е затворена"], ["police", "Полиция на място"], ["slow", "Минава се бавно"], ["detour", "Има отбивка"]];
+var REP_FLAGS = [["false", "Не е вярно"], ["place", "На друго място е"], ["dir", "Грешна посока"]];
+var NOTES_FOR = { accident: 5, stranded: 5, jam: 5, closed: 5, roadworks: 5, rocks: 5, closedst: 5 };      // the notes make no sense for fog, wind, ice and cameras
+function repName(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return ""; }
+function repStatus(f) {
+  var up = f.up || 0, down = f.down || 0;
+  if (down > 0 && down >= up) return "Спорен";
+  if (up > 0) return "Потвърден от " + up;
+  return Date.now() - new Date(f.at).getTime() < 30 * 60000 ? "Нов" : "Още непотвърден";
+}
+function repUntil(exp) {
+  var far = exp - Date.now() > 20 * 3600000, tz = "Europe/Sofia";
+  return "Изтича " + (far ? "на " + exp.toLocaleDateString("bg-BG", { day: "numeric", month: "numeric", year: "numeric", timeZone: tz }) + " в "
+    : "в ") + exp.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: tz }) + " ч.";
+}
+function repNotes(f) {
+  var n = f.n || {}, l = REP_NOTES.filter(function (k) { return n[k[0]] > 0; }).sort(function (a, b) { return n[b[0]] - n[a[0]]; });
+  return l.length ? "<br><b>" + l.map(function (k) { return k[1] + (n[k[0]] > 1 ? " (" + (+n[k[0]]) + ")" : ""); }).join(" · ") + "</b>" : "";
+}
+function repHtml(f) {
+  var up = f.up || 0, down = f.down || 0;
+  return "<b>" + esc(REPORT_NAMES[f.t]) + "</b><br><small>сигнал от шофьор" + agoText(f.at) + "</small>" +
+    "<br>" + repStatus(f) + (up && down >= up ? " · Потвърдили: " + up : "") + (down ? " · Няма го: " + down : "") +
+    repNotes(f) + "<br>" + repUntil(new Date(f.exp)) + repButtons(f);
+}
+function repApp() { try { return IS_APP && window.AvtobanApp && typeof AvtobanApp.repAct === "function"; } catch (e) { return false; } }
+function repButtons(f) {
+  if (!repApp() || !/^[A-Za-z0-9]{10,40}$/.test(f.id || "")) return "";
+  var st = {}, id = f.id, h = "", notes = NOTES_FOR[f.t];
+  try { st = JSON.parse(AvtobanApp.repState(id, f.u || "") || "{}") || {}; } catch (e) { return ""; }
+  if (st.mine) h += "<br><small>Това е Ваш сигнал.</small>";
+  if (st.note) h += "<br><small>Вашата бележка: „" + repName(REP_NOTES, st.note) + "“.</small>";
+  if (st.flag) h += "<br><small>Вашият доклад е записан: „" + repName(REP_FLAGS, st.flag) + "“.</small>";
+  if (st.thx) h += "<br><small>Благодарихте за този сигнал.</small>";
+  if (REPACT.sending[id]) return h + "<br>Изпращам…";
+  if (REPACT.err[id]) h += '<br><b style="color:#FCA5A5">' + esc(REPACT.err[id]) + "</b>";
+  if (st.moving) return h + "<br><small>Бутоните са достъпни, когато колата е спряла.</small>";
+  var b = function (on, label, wide) {
+    return '<button onclick="event.stopPropagation();' + on + '" style="' + (wide ? "grid-column:1/-1;" : "") +
+      'min-height:44px;padding:8px 4px;border:1px solid #3A4760;border-radius:10px;background:#2A3446;color:#fff;font:700 14px sans-serif">' + label + "</button>";
+  };
+  var grid = function (x) { return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' + x + "</div>"; };
+  var list = REPACT.open[id] === "note" ? REP_NOTES : REPACT.open[id] === "flag" ? REP_FLAGS : null;
+  if (list) return h + '<div style="margin-top:6px">' + (list === REP_NOTES ? "Каква е бележката?" : "Какъв е проблемът?") + "</div>" +
+    grid(list.map(function (k) { return b("repSend('" + id + "','" + REPACT.open[id] + "','" + k[0] + "')", k[1]); }).join("") + b("repOpen('" + id + "','')", "Назад", true));
+  var x = (st.mine || st.thx ? "" : b("repSend('" + id + "','thx','')", "Благодаря", true)) +
+    (st.note || !notes ? "" : b("repOpen('" + id + "','note')", "Добави бележка", st.mine || st.flag)) +
+    (st.mine || st.flag ? "" : b("repOpen('" + id + "','flag')", "Докладвай проблем", st.note || !notes));
+  return h + (x ? grid(x) : "");
+}
+function repRedraw(id) { if (popItem && popItem.repId === id && POP && POP.isOpen()) { POP.setHTML(itemHtml(popItem)); requestAnimationFrame(popInView); } }
+lockFn("repOpen", function (id, what) { REPACT.open[id] = what; REPACT.err[id] = ""; setTimeout(function () { repRedraw(id); }, 0); });
+lockFn("repSend", function (id, what, k) {
+  if (REPACT.sending[id]) return;
+  REPACT.sending[id] = 1; REPACT.err[id] = "";
+  setTimeout(function () { repRedraw(id); }, 0);
+  try { AvtobanApp.repAct(id, what, k); } catch (x) { REPACT.sending[id] = 0; REPACT.err[id] = "Не е изпратено."; }
+});
+// the app's answer: ok, or the reason it was not written
+lockFn("repDone", function (id, what, ok, k, err) {
+  REPACT.sending[id] = 0;
+  if (ok) REPACT.open[id] = ""; else REPACT.err[id] = err || "Не е записано.";
+  repRedraw(id);
+});
+
 // stationary speed cameras (OpenStreetMap + Столична община + MapAtlas)
 function loadCameras() {
   fetch("cameras.json").then(function (r) { return r.json(); }).then(function (js) {
@@ -1182,11 +1251,9 @@ function loadReports() {
       var t = f.t, up = f.up || 0, down = f.down || 0;
       var exp = new Date(f.exp);
       if (!REPORT_NAMES[t] || exp < new Date() || (down >= 2 && down > up)) return;
-      var sure = up >= 1, hot = t === "accident" || t === "closed" || t === "closedst";      // unconfirmed ones are paler and not spoken by the app
+      var sure = up >= 1 && !f.w, hot = t === "accident" || t === "closed" || t === "closedst";      // unconfirmed ones, and those of a sender Anima marked as not trusted (w, 22.12), are paler
       items.push({ lat: f.lat, lon: f.lon, img: signIcon(t === "closedst" ? "closed" : t, null, 32, sure ? 1 : 0.6), sev: hot ? 3 : 2, pin: hot,   // 11.12: a closed street/underpass has the sign of a closed road
-        html: "<b>Сигнал от шофьор: " + esc(REPORT_NAMES[t]) + "</b>" + (sure ? "" : " <i>(непотвърден)</i>") +
-          "<br>Потвърдили: " + up + " · Няма го: " + down + agoText(f.at) +
-          "<br>Валиден до " + exp.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) + " ч." });
+        repId: f.id, html: function () { return repHtml(f); } });
     });
     setGroup("rep", items);
   }).catch(function () { /* reports are optional */ });
