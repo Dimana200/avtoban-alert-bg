@@ -5,7 +5,7 @@ ensemble of 11 models, 0.1 degree, CC BY: https://ads.atmosphere.copernicus.eu/d
 Needs a free account there: its personal token is the repository secret ADS_KEY (and the licence of the dataset is
 accepted once, on its page). Without the secret there is no air quality: nothing is shown, never an old or made-up index.
 A new run comes once a day (00 UTC, ready about 08-10 UTC). The values at our points are kept in .last/cams.json."""
-import json, os, tempfile, zipfile
+import json, os, signal, tempfile, zipfile
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,7 @@ CACHE = os.path.join(HERE, "..", ".last", "cams.json")
 MUNIS = os.path.join(HERE, "..", "site", "munis.json")
 SET = "cams-europe-air-quality-forecasts"
 READY = timedelta(hours=10, minutes=30)          # after 00 UTC
+WAIT = 240                                       # s for both downloads: cdsapi alone would retry for hours and stop the map
 # European Air Quality Index: upper limits (µg/m³) of the bands 20, 40, 60, 80, 100. PM: mean of the last 24 hours.
 BANDS = {"pm2p5": (10, 20, 25, 50, 75), "pm10": (20, 40, 50, 100, 150), "no2": (40, 90, 120, 230, 340),
          "o3": (50, 100, 130, 240, 380), "so2": (100, 200, 350, 500, 750)}
@@ -61,7 +62,8 @@ def read(path, cells):
 
 def download(day, lead):
     import cdsapi
-    c = cdsapi.Client(url="https://ads.atmosphere.copernicus.eu/api", key=os.environ["ADS_KEY"], quiet=True, progress=False)
+    c = cdsapi.Client(url="https://ads.atmosphere.copernicus.eu/api", key=os.environ["ADS_KEY"], quiet=True, progress=False,
+                      timeout=30, retry_max=3, sleep_max=10)
     f = os.path.join(tempfile.mkdtemp(), "cams")
     c.retrieve(SET, {"variable": list(NAMES.values()), "model": ["ensemble"], "level": ["0"], "type": ["forecast"], "date": [f"{day:%Y-%m-%d}/{day:%Y-%m-%d}"],
                      "time": ["00:00"], "leadtime_hour": [str(h) for h in range(0, lead + 1, 3)], "data_format": "netcdf_zip"}, f)
@@ -69,6 +71,10 @@ def download(day, lead):
         with zipfile.ZipFile(f) as z:
             f = z.extract(next(n for n in z.namelist() if n.endswith(".nc")), os.path.dirname(f))
     return f
+
+
+def too_slow(*_):
+    raise RuntimeError(f"no answer in {WAIT} s")
 
 
 def index(now=None):
@@ -84,6 +90,8 @@ def index(now=None):
         if not os.environ.get("ADS_KEY"):
             print("air quality: no ADS_KEY, not shown", flush=True)
         else:
+            signal.signal(signal.SIGALRM, too_slow)
+            signal.alarm(WAIT)
             try:
                 cells, hours = [m["c"] for m in munis], {}
                 for d, lead in ((day - timedelta(days=1), 24), (day, 69)):       # yesterday's hours for the 24-hour means
@@ -93,6 +101,8 @@ def index(now=None):
                 json.dump(cache, open(CACHE, "w", encoding="utf-8"), separators=(",", ":"))
             except Exception as e:  # noqa: BLE001 - yesterday's run still covers today
                 print(f"CAMS: {e}; the kept run {cache.get('run')} is used", flush=True)
+            finally:
+                signal.alarm(0)
     hours = {datetime.strptime(t, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc): v for t, v in cache.get("h", {}).items()}
     if not hours or max(hours) < now + timedelta(hours=21) or cache.get("n") != len(munis):
         return {}, None                                                          # too old for "the next 24 hours"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Weather and air quality for every municipality -> site/air.json.
 
-"w": weather for every municipality centre, from ECMWF open data (CC BY 4.0, see ecmwf.py):
+"w": weather for every municipality centre, from ECMWF open data (CC BY 4.0, see ifs.py):
      {"t": temperature now, "d": [[date, min, max, WMO code, precipitation mm, snow cm, gust km/h, fog], ...] for 4 days}.
      A model, not a station. The model has no fog and no thunderstorms: "fog" is null, and the code is never 45/48/95/96/99.
 "m": air quality (see build_cams.py) together with the same "t" and "d": the apps up to 1.126 read only this one, and they
@@ -9,7 +9,7 @@
 import json, os
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-import build_cams, ecmwf
+import build_cams, ifs
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "air.json")
 
@@ -27,13 +27,13 @@ def code(rain, snow, freezing, cloud):
 
 def weather(now=None):
     now = now or datetime.now(timezone.utc)
-    pts, roads, munis = ecmwf.all_points()
-    wins = ecmwf.windows(pts, now)
+    pts, roads, munis = ifs.all_points()
+    wins = ifs.windows(pts, now)
     days = defaultdict(list)                      # a window belongs to the day of its middle (Sofia time)
     for w in wins:
-        days[(w.start + timedelta(minutes=90)).astimezone(ecmwf.SOFIA).date().isoformat()].append(w)
-    first = now.astimezone(ecmwf.SOFIA).date()
-    dates = [(first + timedelta(days=i)).isoformat() for i in range(ecmwf.DAYS)]
+        days[(w.start + timedelta(minutes=90)).astimezone(ifs.SOFIA).date().isoformat()].append(w)
+    first = now.astimezone(ifs.SOFIA).date()
+    dates = [(first + timedelta(days=i)).isoformat() for i in range(ifs.DAYS)]
     out = {}
     for k, m in enumerate(munis, len(roads)):
         a = [w for w in wins if w.end <= now][-1:] + [w for w in wins if w.end > now][:1]
@@ -45,7 +45,7 @@ def weather(now=None):
         d = []
         for date in dates:
             ws = days[date]
-            light = [w for w in ws if 7 <= (w.start + timedelta(minutes=90)).astimezone(ecmwf.SOFIA).hour < 20]
+            light = [w for w in ws if 7 <= (w.start + timedelta(minutes=90)).astimezone(ifs.SOFIA).hour < 20]
             rain, snow = sum(w.rain[k] for w in ws), sum(w.snow[k] for w in ws)
             d.append([date, round(min(w.tmin[k] for w in ws)), round(max(w.tmax[k] for w in ws)),
                       code(rain, snow, any(w.freezing[k] for w in ws), sum(w.cloud[k] for w in light) / len(light)),

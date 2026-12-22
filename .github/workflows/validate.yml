@@ -16,3 +16,4 @@ jobs:
         run: |
           cd scripts && python3 build_hazards.py && python3 build_air.py
           python3 -c "import json; h=json.load(open('../site/hazards.json')); a=json.load(open('../site/air.json')); print(len(h['points']), 'cells with a hazard', len(a['w']), 'weather', len(a['m']), 'air'); print(json.dumps(h['points'], ensure_ascii=False)[:1500]); print({k: a['w'][k] for k in list(a['w'])[:3]})"
+          python3 -c "import json; a=json.load(open('../site/air.json'))['m']; q=sorted(v['aqi'] for v in a.values()); print('air index min/median/max', q[:1], q[len(q)//2:][:1], q[-1:]); print({k: a[k] for k in a if k.split('|')[1] in ('варна', 'пловдив', 'русе', 'перник', 'видин', 'смолян', 'бургас')})"

@@ -4,7 +4,7 @@ and the airports (METAR) since midnight (temperature, gusts). Prints a report; c
 import re, statistics, urllib.parse
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
-import ecmwf, nimh
+import ifs, nimh
 from common import http
 
 AIRPORTS = {"LBSF": ("летище София", 42.695, 23.406), "LBPD": ("летище Пловдив", 42.068, 24.851), "LBBG": ("летище Бургас", 42.570, 27.515),
@@ -28,11 +28,11 @@ def report(name, diff):
 
 
 def main():
-    ecmwf.CACHE += ".validate"                    # other points: do not touch the map's own copy
+    ifs.CACHE += ".validate"                    # other points: do not touch the map's own copy
     st = list(nimh.STATIONS.items())
     pts = [list(v) for _, v in st] + [[a[1], a[2]] for a in AIRPORTS.values()]
     now = datetime.now(timezone.utc)
-    wins = ecmwf.windows(pts, now)
+    wins = ifs.windows(pts, now)
     diff = []
     obs = nimh.fetch()
     for k, (name, _) in enumerate(st):

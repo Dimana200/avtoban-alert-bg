@@ -2,7 +2,7 @@
 """Check weather on every motorway section for the next 4 hours and write site/hazards.json.
 
 Levels follow the European warning colours: 0 none, 1 yellow, 2 orange, 3 red.
-Weather: ECMWF open data (CC BY 4.0, see ecmwf.py), in 3-hour steps. Official warnings: Meteoalarm (NIMH data).
+Weather: ECMWF open data (CC BY 4.0, see ifs.py), in 3-hour steps. Official warnings: Meteoalarm (NIMH data).
 Fog and thunderstorms are NOT forecast here (22.12: ECMWF's open data has no such field): they come from NIMH
 (stations and warnings) and from the airports.
 """
@@ -10,7 +10,7 @@ import json, os, re, sys, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from common import http, metar_vis
-import ecmwf
+import ifs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 ICE_MM = 0.3                              # mm/h of rain/drizzle below +1 °C for "Опасно"
@@ -48,15 +48,15 @@ def worst(hours):
 
 
 def weather(points, now=None):
-    """The windows that cover at least one of the next 4 hours. The road cells are the first of ecmwf.all_points()."""
+    """The windows that cover at least one of the next 4 hours. The road cells are the first of ifs.all_points()."""
     now = now or datetime.now(timezone.utc)
-    wins = [w for w in ecmwf.windows(ecmwf.all_points()[0], now)
+    wins = [w for w in ifs.windows(ifs.all_points()[0], now)
             if min(w.end, now + timedelta(hours=4)) - max(w.start, now) >= timedelta(minutes=30)]
     if not wins:
         raise RuntimeError("no forecast for the next hours")
     res = {}
     for k, p in enumerate(points):
-        hours = [(max(w.start, now).astimezone(ecmwf.SOFIA).strftime("%Y-%m-%dT%H:00"),
+        hours = [(max(w.start, now).astimezone(ifs.SOFIA).strftime("%Y-%m-%dT%H:00"),
                   {"gust": w.gust[k], "snow": w.snow[k] / 3, "rain": w.rate[k], "freezing": w.freezing[k],
                    "temp": round((w.tmin[k] + w.t[k]) / 2, 1)}) for w in wins]
         res[p["id"]] = worst(hours)

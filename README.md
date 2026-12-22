@@ -3,7 +3,7 @@
 Мъгла, силен вятър, снеговалеж, поледица и силен дъжд по магистралите и пътищата I, II и III клас в България, за сега и следващите 3 часа. Обновява се всеки час.
 
 - Пътищата с официален номер са от OpenStreetMap (обновяване веднъж месечно). Прогнозата се проверява в квадрати от около 20 × 20 km.
-- Прогнозата е от отворените данни на [ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data) (CC BY 4.0, позволява и търговска употреба), на стъпки от 3 часа: `scripts/ecmwf.py`.
+- Прогнозата е от отворените данни на [ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data) (CC BY 4.0, позволява и търговска употреба), на стъпки от 3 часа: `scripts/ifs.py`.
 - Качеството на въздуха е от [Copernicus CAMS](https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts) (CC BY): `scripts/build_cams.py`, иска безплатен ключ `ADS_KEY`.
 - Официалните предупреждения на НИМХ идват от [Meteoalarm](https://meteoalarm.org/).
 
