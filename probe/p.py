@@ -12,7 +12,7 @@ def links(h,base):
     return sorted({(urllib.parse.urljoin(base,m[0]),re.sub(r"<[^>]+>|\s+"," ",m[1]).strip()[:80]) for m in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',h,re.S)})
 
 
-print("=====4")
-import datetime; print(datetime.datetime.utcnow())
-h=get("https://bgtoll.bg/index.php/mto/data")
-print(re.sub(r"\}\s*,\s*\{","},\n{",h)[:60000])
+
+print("=====5")
+for w in ("surface === 0","surface == 0","surface==0","surface !== 0","ice","м/с","m/s","km/h","км/ч","3.6","NullSurf","stale"):
+    for m in list(re.finditer(re.escape(w) if w!="ice" else r"ice(?:Risk|_risk)[^\n]{0,40}(?:surface|<=)",h))[:14]: print("  ",w,"|",re.sub(r"\s+"," ",h[max(0,m.start()-170):m.start()+230]))
