@@ -11,8 +11,8 @@ W=re.compile(r"meteo|weather|времет|метео|услови|лиценз|t
 def links(h,base):
     return sorted({(urllib.parse.urljoin(base,m[0]),re.sub(r"<[^>]+>|\s+"," ",m[1]).strip()[:80]) for m in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',h,re.S)})
 
-print("=====3")
-h=get("https://bgtoll.bg/mto/")
-for m in sorted(set(re.findall(r"""["'`]([^"'`\s<>]*(?:feed=|data|\.json|api/|mto)[^"'`\s<>]*)["'`]""",h)))[:80]: print("  URL",m[:250])
-for m in re.finditer(r"fetch\(|\$\.(?:get|ajax|getJSON)\(|XMLHttpRequest",h): print("  F",re.sub(r"\s+"," ",h[max(0,m.start()-250):m.start()+350]))
-for m in re.finditer(r"(?i)(?:risk|риск)[^\n]{0,200}",h[:400000]): print("  R",m[0][:200])
+
+print("=====4")
+import datetime; print(datetime.datetime.utcnow())
+h=get("https://bgtoll.bg/index.php/mto/data")
+print(re.sub(r"\}\s*,\s*\{","},\n{",h)[:60000])
