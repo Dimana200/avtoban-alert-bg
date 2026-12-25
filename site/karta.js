@@ -549,6 +549,7 @@ function showLayer(k) { ptsSoon(); if (k === "ok" || k === "wx") roadsVisible();
 function ptsSoon() { clearTimeout(ptsT); ptsT = setTimeout(ptsDraw, 30); }
 function visible(g) { return SHOW[g.vis] !== false; }
 function ptsDraw() {
+  trafficNote();
   if (!gl || !gl.getSource("pts")) return;
   ITEMS = [];
   var grouped = [], pins = [], lines = [], traffic = [];
@@ -1321,7 +1322,7 @@ function trafficHtml(p) {
     var kinds = "";
     if (d.k) {
       // 14.12: with "Няма надеждна оценка" bgtoll.bg gives no speed, so no speeds by kind either (only the vehicles)
-      var sure = d.s !== "unknown";
+      var sure = d.s !== "unknown" && !d.held;
       var one = function (x, w) {
         return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (sure && x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
       };
@@ -1347,6 +1348,7 @@ function trafficHtml(p) {
       (big != null ? '<div class="tp-big">' + big.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" +
         (lt ? " · леки коли" + (d.v != null ? " (всички МПС: " + d.v.toFixed(1).replace(".", ",") + " km/h)" : "") : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
+      (d.held ? '<div class="tp-note">Данните на БГ ТОЛ закъсняват: цветът е по последната оценка, от ' + trafficHm(d.held) + "</div>" : "") +
       (d.few ? '<div class="tp-note">По-бавно от обичайното, но с малко коли или ниска надеждност: без предупреждение.</div>' : "") +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
   }).join("");
@@ -1415,6 +1417,51 @@ function trafficStretch(g, id) {
   });
   return { from: ends[1], to: ends[0], km: kmv };
 }
+// 25.12 (Anima): bgtoll.bg is late from time to time and then gives no state for any place. Up to an hour the map keeps the
+// last colours (traffic.json "late", written by build_traffic.py) and says from when they are; after that no road is coloured
+// and the note says since when there is no new data. Only the map: the app's voice reads "s" itself, which stays "unknown".
+var TRAFFIC_HOLD_MIN = 60, TRAFFIC_LATE = null;   // {kind: "held" | "none", at: seconds}
+function trafficLate(js, now) {
+  var newest = 0, old = js.late && js.late.at;
+  (js.points || []).forEach(function (p) { (p.dirs || []).forEach(function (d) { if (d.at > newest && d.at <= now + 300) newest = d.at; }); });
+  if (!js.late) {
+    if (!newest || now - newest <= TRAFFIC_HOLD_MIN * 60) return null;
+    (js.points || []).forEach(function (p) { p.s = "unknown"; p.dirs.forEach(function (d) { d.s = "unknown"; }); });
+    return { kind: "none", ours: true, at: newest };   // bgtoll.bg was in time when our file was made: our file is old
+  }
+  if (!old || now - old > TRAFFIC_HOLD_MIN * 60) return { kind: "none", at: newest || old || null };
+  var names = ["normal", "busy", "slowdown", "likely_congestion"], s = js.late.s || {};
+  Object.keys(s).forEach(function (scp) { if (js.st && js.st[scp]) js.st[scp][0] = names[s[scp]] || "unknown"; });
+  (js.points || []).forEach(function (p) {
+    var top = -1;
+    p.dirs.forEach(function (d) {
+      var v = s[d.id]; if (v == null || !names[v]) return;
+      d.s = names[v]; d.held = old; top = Math.max(top, v);
+    });
+    if (top >= 0) { p.s = names[top]; if (js.st && js.st["b:" + p.id]) js.st["b:" + p.id][0] = p.s; }
+  });
+  return { kind: "held", at: old };
+}
+function trafficHm(at) {
+  var o = { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }, d = new Date(at * 1000);
+  if (Date.now() / 1000 - at > 12 * 3600) { o.day = "2-digit"; o.month = "2-digit"; }
+  return d.toLocaleString("bg-BG", o).replace(/\s*ч\.?$/, "") + " ч.";
+}
+function trafficNote() {
+  var box = document.getElementById("tlate"), t = SHOW.traffic ? TRAFFIC_LATE : null;
+  if (!box) {
+    if (!t) return;
+    box = document.createElement("div"); box.id = "tlate"; box.setAttribute("role", "status");
+    stopMap(box);
+    document.getElementById("map").appendChild(box);
+  }
+  box.hidden = !t;
+  if (!t) return;
+  var txt = t.kind === "held" ? "Трафик: данните на БГ ТОЛ закъсняват. Цветовете са от " + trafficHm(t.at)
+    : t.ours ? "Трафик: няма нови данни от " + trafficHm(t.at)
+    : t.at ? "Трафик: БГ ТОЛ не подава данни от " + trafficHm(t.at) : "Трафик: БГ ТОЛ не подава данни в момента";
+  if (box.textContent !== txt) box.textContent = txt;
+}
 function trafficHalves(ln, js) {
   var st = (js && js.st) || {}, out = [];
   ((ln && ln.segs) || []).forEach(function (sg) {
@@ -1437,6 +1484,7 @@ function loadTraffic() {
     .then(function (j) { if (j && j.segs) j.segs = j.segs.filter(function (s) { return !s.ap; }); TRAFFIC_LN = j; return j; }).catch(function () { return {}; });
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
     var js = a[0];
+    TRAFFIC_LATE = trafficLate(js, Date.now() / 1000);
     TRAFFIC_G = trafficGraph(a[1], js);
     TRAFFIC_NEXT = trafficNext(TRAFFIC_G);
     TRAFFIC_PREV = trafficNext(TRAFFIC_G, true);
@@ -1448,7 +1496,7 @@ function loadTraffic() {
     });
     // the whole road in the colours of its cameras (like "Пътища" on bgtoll.bg); a tap opens the nearer camera's popup;
     // the worse states are drawn last (on top)
-    trafficHalves(a[1], js).sort(function (x, y) { return (TRAFFIC[x.s] || TRAFFIC.unknown)[3] - (TRAFFIC[y.s] || TRAFFIC.unknown)[3]; }).forEach(function (h) {
+    (TRAFFIC_LATE && TRAFFIC_LATE.kind === "none" ? [] : trafficHalves(a[1], js)).sort(function (x, y) { return (TRAFFIC[x.s] || TRAFFIC.unknown)[3] - (TRAFFIC[y.s] || TRAFFIC.unknown)[3]; }).forEach(function (h) {
       var p = byId[h.pid], st = TRAFFIC[h.s] || TRAFFIC.unknown;
       lines.push({ kind: "traffic", color: st[0], c: h.c, lat: p ? p.lat : h.c[0][0], lon: p ? p.lon : h.c[0][1],
         html: p ? function () { return trafficHtml(p); } : "<b>Трафик</b><br>Няма данни от БГ ТОЛ за тази отсечка." });
