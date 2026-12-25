@@ -96,6 +96,31 @@ def load_levels():
         return {}
 
 
+def late_feed(pts):
+    """25.12 (Anima): True when bgtoll.bg's data is late as a whole. It then gives "unknown" for every place (seen at 34
+    minutes), so the map would be all grey: half of the directions are older than MAX_AGE, or none has a state."""
+    ages = sorted(a for a in (p.get("data_age_minutes") for p in pts.values()) if isinstance(a, (int, float)) and not isinstance(a, bool))
+    return bool(ages and ages[len(ages) // 2] > MAX_AGE) or not any(p.get("status") in STATUS[:4] for p in pts.values())
+
+
+def good_now(pts, own, now):
+    """{"at": time of the data, "s": {scp: state 0-3}} of a run with data in time: the colours to keep while the feed is late"""
+    s = {k: OWN.index(v[0]) for k, v in own.items() if v[0] in OWN}
+    at = [t for t in (pts[k].get("source_time_ts") for k in pts if str(k) in s) if isinstance(t, int) and t <= now + 300]
+    return {"at": max(at), "s": s} if at else None
+
+
+def load_good():
+    """"good" of the last run (in the live traffic_stats.json)"""
+    try:
+        with open(STATS, encoding="utf-8") as f:
+            g = json.load(f).get("good")
+        ok = isinstance(g, dict) and isinstance(g.get("at"), int) and isinstance(g.get("s"), dict)
+        return {"at": g["at"], "s": {k: v for k, v in g["s"].items() if v in (0, 1, 2, 3)}} if ok else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def num(v, nd=1):
     return round(v, nd) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
@@ -605,6 +630,12 @@ def main():
             pv = prev or [0, 0]
             lvl[str(scp)] = [ts, raw, lv or 0, pv[0], pv[1]]
     st["lvl"] = lvl
+    # 25.12 (Anima „Направи я и слей“): the last colours in time are kept for the map while bgtoll.bg is late. They go only
+    # into "late" below, for karta.js; "s" and "st" stay "unknown", so the app's voice does not speak by old data.
+    late = late_feed(pts)
+    good = load_good() if late else good_now(pts, own, int(datetime.now(timezone.utc).timestamp()))
+    if good:
+        st["good"] = good
     cl = load_classes()
     for b, bp in (d.get("base_points") or {}).items():
         dirs = []
@@ -669,6 +700,9 @@ def main():
         st_of["b:" + str(p["id"])] = [p["s"], p["id"]]
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "slot": d.get("source_latest_slot_iso"), "source": "БГ ТОЛ (bgtoll.bg)", "points": out, "st": st_of}
+    if late:                                     # the time and the states of the last data in time, for at most an hour (karta.js)
+        res["late"] = good or {"at": None, "s": {}}
+        print("the feed is late; last colours of", good and datetime.fromtimestamp(good["at"], SOFIA).strftime("%d.%m %H:%M"))
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     bg = bgtoll_segments()
