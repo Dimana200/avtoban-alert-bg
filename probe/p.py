@@ -13,6 +13,6 @@ def links(h,base):
 
 
 
-print("=====5")
+print("=====5"); h=get("https://bgtoll.bg/mto/")
 for w in ("surface === 0","surface == 0","surface==0","surface !== 0","ice","м/с","m/s","km/h","км/ч","3.6","NullSurf","stale"):
     for m in list(re.finditer(re.escape(w) if w!="ice" else r"ice(?:Risk|_risk)[^\n]{0,40}(?:surface|<=)",h))[:14]: print("  ",w,"|",re.sub(r"\s+"," ",h[max(0,m.start()-170):m.start()+230]))
