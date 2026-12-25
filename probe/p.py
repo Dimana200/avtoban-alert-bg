@@ -21,3 +21,8 @@ for u,_ in L[:8]:
     for m in sorted(set(re.findall(r'<(?:script|iframe)[^>]+src="([^"]+)"',h)))[:40]: print("  SRC",m[:200])
     t=re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>"," ",h,flags=re.S)
     for m in re.finditer(r"[^.\n]{0,160}(?:CC BY|лиценз|свободно|условия за ползване|източник)[^.\n]{0,200}",t,re.I): print("  TXT",re.sub(r"\s+"," ",m[0])[:360])
+print("=====2")
+h=get("https://bgtoll.bg/otvoreni-danni")
+b=re.sub(r"<script.*?</script>|<style.*?</style>","",h,flags=re.S)
+i=b.find('meteorologichni-danni-ot-ptnata-mrezha"') 
+b=re.sub(r'<a[^>]+href="([^"]+)"[^>]*>',r' [\1] ',b[max(0,i-200):]); print(re.sub(r"(\s|&nbsp;)+"," ",re.sub(r"<[^>]+>"," ",b))[:14000].replace(". ",".\n"))
