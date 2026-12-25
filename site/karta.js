@@ -25,6 +25,7 @@ var showCls = [true, true, true, true];
 // what the viewer chose to see on the map (kept in this browser / this phone)
 var SHOW = { wx: true, ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false,
   traffic: !/[?&]app=1/.test(location.search) };   // 12.12 live traffic (БГ ТОЛ): on for the website, off in the app until it is chosen
+SHOW.rtemp = SHOW.traffic;                        // 25.12 measured road temperatures (БГ ТОЛ): the same rule
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
 function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function color(lv) { return lv ? css("--lv" + lv) : css("--ok"); }
@@ -552,14 +553,14 @@ function ptsDraw() {
   trafficNote();
   if (!gl || !gl.getSource("pts")) return;
   ITEMS = [];
-  var grouped = [], pins = [], lines = [], traffic = [];
+  var grouped = [], pins = [], lines = [], traffic = [], rtemp = [];
   Object.keys(LAYERS).forEach(function (k) {
     var g = LAYERS[k]; if (!visible(g)) return;
     g._items.forEach(function (m) {
       var i = ITEMS.push(m) - 1;
       var f = { type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
         properties: { i: i, img: m.img, sev: m.key === "traffic" ? m.sev : m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
-      (m.key === "traffic" ? traffic : m.pin ? pins : grouped).push(f);
+      (m.key === "traffic" ? traffic : m.key === "rtemp" ? rtemp : m.pin ? pins : grouped).push(f);
     });
   });
   Object.keys(LINES).forEach(function (k) {
@@ -573,6 +574,7 @@ function ptsDraw() {
   gl.getSource("pts").setData({ type: "FeatureCollection", features: grouped });
   gl.getSource("pins").setData({ type: "FeatureCollection", features: pins });
   if (gl.getSource("traffic")) gl.getSource("traffic").setData({ type: "FeatureCollection", features: traffic });
+  if (gl.getSource("rtemp")) gl.getSource("rtemp").setData({ type: "FeatureCollection", features: rtemp });
   gl.getSource("lines").setData({ type: "FeatureCollection", features: lines });
 }
 
@@ -617,6 +619,7 @@ function addOverlays() {
     clusterProperties: { sev: ["max", ["get", "sev"]] } });
   gl.addSource("pins", { type: "geojson", data: empty });
   gl.addSource("traffic", { type: "geojson", data: empty });
+  gl.addSource("rtemp", { type: "geojson", data: empty });
   gl.addSource("me", { type: "geojson", data: empty });
   var W = ["match", ["get", "k"], 0, WIDTH[0], 1, WIDTH[1], 2, WIDTH[2], WIDTH[3]];
   var LVC = ["match", ["get", "lv"], 1, color(1), 2, color(2), color(3)];
@@ -661,13 +664,18 @@ function addOverlays() {
     layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
   add({ id: "traffic-hot", type: "symbol", source: "traffic", filter: [">=", ["get", "sev"], 1],
     layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
+  // 25.12 measured road temperatures (БГ ТОЛ): a number above the place (the station stands on a toll camera, which has its own
+  // marks). They hide each other when there is no room, the coldest stays; they never hide the other marks
+  add({ id: "rtemp", type: "symbol", source: "rtemp",
+    layout: { "icon-image": ["get", "img"], "icon-anchor": "bottom", "icon-offset": [0, -7], "icon-allow-overlap": false, "icon-ignore-placement": false,
+      "icon-padding": 1, "symbol-sort-key": ["get", "z"] } });
   gl.on("styleimagemissing", function (e) {
     var id = e.id;
     if (!ICONS[id] && id.indexOf("cl|") === 0) { var p = id.split("|"); clusterIcon(p[1] === "999+" ? 1000 : +p[1], +p[2]); }
     addIcon(id);
   });
 }
-var HIT_MARKS = ["traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
+var HIT_MARKS = ["rtemp", "traffic-hot", "traffic-ok", "pins", "pts", "pts-cl"], HIT_LINES = ["ln-traffic", "ln-api-hot", "ln-api", "ln-detour", "ln-ukptp", "ln-ukptp-spot"], HIT_ROADS = ["roads-hot", "roads-ok"];
 function hit(point, layers, pad) {
   var have = layers.filter(function (id) { return gl.getLayer(id) && gl.getLayoutProperty(id, "visibility") !== "none"; });
   if (!have.length) return [];
@@ -803,7 +811,7 @@ function closeLayers() {
 }
 function layerControl() {
   var NAMES = [["wx", "Обстановка за времето по пътищата"], ["ok", "Пътища без опасност (зелени)"], ["speed", "Камери за скорост"], ["red", "Камери на светофар"],
-               ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик на живо (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
+               ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик на живо (БГ ТОЛ)"], ["rtemp", "Температура на пътя (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
                ["api", "Катастрофи, ремонти, затворени пътища (АПИ)"], ["ukptp", "Участъци с много катастрофи (ДАБДП)"],
                ["river", "Нива на реките (НИМХ)"],
                ["fire", "Пожари (сателит NASA)"], ["air", "Качество на въздуха"]];
@@ -832,6 +840,7 @@ function layerControl() {
     try { localStorage.setItem("layers", JSON.stringify(SHOW)); } catch (err) { /* not kept, still works now */ }
     if (k === "air" && SHOW.air && !LAYERS.air) loadAir();
     else if (k === "traffic" && SHOW.traffic && !LAYERS.traffic) loadTraffic();
+    else if (k === "rtemp" && SHOW.rtemp) loadRoadTemp();   // again: the numbers may be old by now
     else showLayer(k);
   });
 }
@@ -1083,8 +1092,9 @@ function pageStart() {
   loadApi();
   setInterval(loadApi, 10 * 60000);
   if (SHOW.traffic) loadTraffic();
+  if (SHOW.rtemp) loadRoadTemp();
   loadTrafficStats();
-  var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic) loadTraffic(); loadTrafficStats(); };
+  var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic) loadTraffic(); if (SHOW.rtemp) loadRoadTemp(); loadTrafficStats(); };
   setInterval(trafficNow, 5 * 60000);   // the source is new every 15 minutes
   // a tab in the background (or the app behind another app) stops its timers: back in view, read the traffic again at once
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - trafficAt > 4 * 60000) trafficNow(); });
@@ -1505,6 +1515,44 @@ function loadTraffic() {
     setLines("traffic", lines);
   }).catch(function () { /* optional: no traffic file yet */ });
 }
+// ---- 25.12 (Anima „Пускай на живо“): temperatures measured on the roads by БГ ТОЛ's stations (roadtemp.json, build_roadtemp.py) ----
+// s: road surface (missing where the station has no sensor in the road), a: air, h: humidity %, w: wind km/h, at: time of the measurement
+var RT_OLD = 2 * 3600;                           // seconds: an older temperature is not "now" and is not shown
+function rtNum(v) { var r = Math.round(v); return (r === 0 ? 0 : r) + "°"; }
+function rtDec(v) { return v.toFixed(1).replace(".", ",").replace(/^-0,0$/, "0,0").replace("-", "−"); }
+function rtColor(v) { return v <= 0 ? "#1D3FBB" : v <= 3 ? "#2F7BE0" : v < 35 ? "#0F766E" : "#C2410C"; }
+// road surface: a full label; air only: a white one
+function rtIcon(p) {
+  var road = p.s != null, v = road ? p.s : p.a, col = rtColor(v), txt = rtNum(v).replace("-", "−"), w = 14 + txt.length * 8, P = 4;
+  return iconSpec("rt|" + road + "|" + txt + "|" + col, { w: w + 2 * P, h: 22 + 2 * P, draw: function (x) {
+    shadow(x, true); x.fillStyle = road ? col : "#fff"; roundRect(x, P + 1, P + 1, w - 2, 20, 7); x.fill(); shadow(x, false);
+    x.lineWidth = 2; x.strokeStyle = road ? "#fff" : col; x.stroke();
+    x.fillStyle = road ? "#fff" : col; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 14px Arial, sans-serif";
+    x.fillText(txt, P + w / 2 + 1, P + 12);
+  } });
+}
+function rtHtml(p) {
+  var road = p.s != null, v = road ? p.s : p.a, age = Math.max(0, Math.round((Date.now() / 1000 - p.at) / 60));
+  var tile = function (label, val, unit) { return '<div class="tp-tile"><small>' + label + "</small><b>" + val + " <i>" + unit + "</i></b></div>"; };
+  var tiles = (road && p.a != null ? tile("Въздух", rtDec(p.a), "°C") : "") + (p.h != null ? tile("Влажност", p.h, "%") : "") + (p.w != null ? tile("Вятър", p.w, "km/h") : "");
+  var note = road ? (v <= 0 ? "Настилката е на 0 °C или под нула: при влага е възможен лед." : v <= 3 ? "Настилката е близо до 0 °C: внимавай за лед." : "")
+    : "Тук няма измерване на настилката, показан е въздухът." + (v <= 3 ? " Възможен е лед: внимавай." : "");
+  return '<div class="tp"><div class="tp-h"><small>Температура на пътя</small><b>' + esc(p.n) + '</b></div><div class="tp-dir" style="--c:' + rtColor(v) + '">' +
+    '<div class="tp-dh"><b>' + (road ? "Настилка" : "Въздух") + '</b></div><div class="tp-big">' + rtDec(v) + " <i>°C</i></div>" +
+    (note ? '<div class="tp-note">' + note + "</div>" : "") + (tiles ? '<div class="tp-grid" style="margin-top:6px">' + tiles + "</div>" : "") + "</div>" +
+    '<div class="tp-f">Измерено в ' + trafficHm(p.at) + " (преди " + age + " мин.) · БГ ТОЛ, отворени данни (CC BY 4.0). Важи за мястото на станцията, не за целия път.</div></div>";
+}
+function loadRoadTemp() {
+  var show = function (js) {
+    var now = Date.now() / 1000;
+    setGroup("rtemp", (js.points || []).filter(function (p) { return now - p.at < RT_OLD && (p.s != null || p.a != null); }).map(function (p) {
+      return { lat: p.lat, lon: p.lon, img: rtIcon(p), sev: 1, z: p.s != null ? p.s : p.a + 0.5, html: function () { return rtHtml(p); } };
+    }));
+  };
+  fetch("roadtemp.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (js) { ROADTEMP = js; show(js); }).catch(function () { if (ROADTEMP) show(ROADTEMP); /* no file: the old numbers go by their time */ });
+}
+var ROADTEMP = null;
 // the numbers of the day in the panel (website only): traffic_stats.json from build_traffic.py
 function loadTrafficStats() {
   var box = document.getElementById("tstats"); if (!box || IS_APP) return;

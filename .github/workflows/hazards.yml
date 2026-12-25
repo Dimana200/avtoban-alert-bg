@@ -80,6 +80,9 @@ jobs:
             sh scripts/last.sh traffic.json || true
             sh scripts/last.sh traffic_lines.json || true
           }
+      - name: Temperatures on the roads (БГ ТОЛ stations, every run; the source is new every 15 minutes)
+        run: |
+          (cd scripts && python3 build_roadtemp.py) || sh scripts/last.sh roadtemp.json || true
       - name: Driver reports (one Firestore query for everybody)
         run: |
           (cd scripts && python3 build_reports.py) || sh scripts/last.sh reports.json || echo '{"reports":[]}' > site/reports.json
@@ -97,7 +100,7 @@ jobs:
       - name: Keep the files for the next run
         run: |
           mkdir -p .last
-          for f in hazards alerts rivers air nimh_now quakes fires traffic traffic_lines traffic_stats reports api api_closed api_meta; do
+          for f in hazards alerts rivers air nimh_now quakes fires traffic traffic_lines traffic_stats roadtemp reports api api_closed api_meta; do
             test -s "site/$f.json" && cp "site/$f.json" .last/ || true
           done
       - uses: actions/cache/save@v4
@@ -115,8 +118,8 @@ jobs:
           for f in $(find . -type f | sed 's|^\./||'); do
             if ! curl -sf --max-time 60 --retry 2 -o /tmp/live "https://dimana200.github.io/avtoban-alert-bg/$f"; then echo "new: $f"; changed=true; continue; fi
             cmp -s /tmp/live "$f" && continue
-            # fires.json / reports.json / api.json / traffic*.json carry the time of the run: the same content with a new time is no change
-            if { [ "$f" = fires.json ] || [ "$f" = reports.json ] || [ "$f" = api.json ] || [ "$f" = traffic.json ] || [ "$f" = traffic_stats.json ]; } && python3 -c "import json,sys; a,b=(json.load(open(x)) for x in sys.argv[1:]); [d.pop('updated',None) for d in (a,b)]; sys.exit(a!=b)" /tmp/live "$f" 2>/dev/null; then
+            # fires.json / reports.json / api.json / roadtemp.json / traffic*.json carry the time of the run: the same content with a new time is no change
+            if { [ "$f" = fires.json ] || [ "$f" = reports.json ] || [ "$f" = api.json ] || [ "$f" = roadtemp.json ] || [ "$f" = traffic.json ] || [ "$f" = traffic_stats.json ]; } && python3 -c "import json,sys; a,b=(json.load(open(x)) for x in sys.argv[1:]); [d.pop('updated',None) for d in (a,b)]; sys.exit(a!=b)" /tmp/live "$f" 2>/dev/null; then
               cp /tmp/live "$f"; continue
             fi
             echo "changed: $f"; changed=true
