@@ -1,5 +1,5 @@
 name: BG TOLL page probe 2 (temporary, branch only)
-# ONE read of the speed feed (Anima 12.12: read-only requests allowed), printed into the log for a local picture test. No loops.
+# ONE read of the public page (Anima 28.12: colours by number of vehicles exactly as bgtoll.bg does it). No loops.
 on:
   push:
     branches: [claude/bgtoll-proba-2]
@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: The speed feed once
+      - name: The public traffic page once (how it colours by the number of vehicles)
         run: |
           UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
-          curl -sS -4 --compressed --max-time 90 -A "$UA" -o /tmp/f.json -w "feed %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/?feed=speed&_tsv=20260930-testv3-speed"
-          echo "B64START"; gzip -9c /tmp/f.json | base64 -w 0; echo; echo "B64END"
+          curl -sS -4 --compressed --max-time 90 -A "$UA" -o /tmp/f.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
+          echo "B64START"; gzip -9c /tmp/f.html | base64 -w 4000; echo "B64END"
