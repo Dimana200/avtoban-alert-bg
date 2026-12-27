@@ -184,6 +184,61 @@ def load_classes():
         return {}
 
 
+def half_up(x):
+    return math.floor(x + 0.5)                   # as Math.round on bgtoll.bg's page (Python rounds 2.5 down)
+
+
+def by_count(cl, segs):
+    """28.12 (Anima: "натоварен трафик по брой коли, точно както БГ ТОЛ го изчислява"): bgtoll.bg's own view „Трафик“ as its
+    page works it out when it opens ("1 час", "Общо"; read from the page's code on 28.12: buildDisplayRows, computeVisualMax,
+    featureMetric, estimateNodeFromTopology): the vehicles of the last hour of a place are both directions together; the
+    top of the scale is the 95th percentile of all places; a road piece is the mean of its two cameras (a road
+    without kilometres in their file: the first of them); a camera without data
+    is worked out from the nearest cameras with data on the same road. The colour is made in karta.js (countT, countColor).
+    {"at": time of the data, "max": top of the scale, "n": {place: vehicles}, "seg": {piece: vehicles}} or None"""
+    if not cl:
+        return None
+    n, times = {}, []
+    for scp, r in cl.items():
+        b = scp[:-1] if len(scp) >= 2 and scp[-1] in "12" else scp
+        n[b] = n.get(b, 0) + nint(r.get("count1Hour"))
+        times.append(str(r.get("time") or ""))
+    v = sorted(n.values())
+    try:                                         # "2026-12-12 13:01:54", UTC
+        at = int(datetime.strptime(max(times)[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp())
+    except ValueError:
+        at = None
+    segs = [dict(x, fk=x.get("fk") or 0, tk=x.get("tk") or 0) for x in segs or [] if x.get("r") and not x.get("ap")]
+    roads = {}                                   # road and direction -> its cameras in order: [(place, km)]; no km = 0, as there
+    for x in sorted(segs, key=lambda x: (x["fk"], x["tk"])):
+        nodes = roads.setdefault((x["r"], x["d"]), [])
+        for b, k in ((x["f"][:-1], x["fk"]), (x["t"][:-1], x["tk"])):
+            if all(q[0] != b for q in nodes):
+                nodes.append((b, k))
+
+    def estimate(nodes, b):
+        i = next(i for i, q in enumerate(nodes) if q[0] == b)
+        a, c = (next((q for q in part if q[0] in n), None) for part in (nodes[:i][::-1], nodes[i + 1:]))
+        if a and c:
+            da, dc = abs(a[1] - nodes[i][1]), abs(c[1] - nodes[i][1])
+            return half_up((n[a[0]] * dc + n[c[0]] * da) / (da + dc) if da + dc > 0 else (n[a[0]] + n[c[0]]) / 2)
+        q = a or c
+        return n[q[0]] if q else None
+    seg = {}
+    for x in segs:
+        nodes, f, t, fk, tk = roads[(x["r"], x["d"])], x["f"][:-1], x["t"][:-1], x["fk"], x["tk"]
+        if round(fk * 1000) == round(tk * 1000):  # one spot for their page: the first camera with data, else any there
+            q = next((q for q in [f, t] + [q[0] for q in nodes if abs(q[1] - fk) <= 0.02] if q in n), None)
+            if q:
+                seg[x["id"]] = n[q]
+            continue
+        ends = [n[b] if b in n else estimate(nodes, b) for b in (f, t)]
+        ends = [q for q in ends if q is not None]
+        if ends:
+            seg[x["id"]] = half_up(sum(ends) / len(ends))
+    return {"at": at, "max": max(1, v[int(len(v) * 0.95)]), "n": n, "seg": seg}
+
+
 def nint(v):
     return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
 
@@ -575,7 +630,7 @@ def bgtoll_segments():
             old = j
     except (OSError, ValueError):
         pass
-    if old and old.get("fetched") == today_sofia() and not os.environ.get("TRAFFIC_SEG_FILE"):
+    if old and old.get("fetched") == today_sofia() and "fk" in old["segs"][0] and not os.environ.get("TRAFFIC_SEG_FILE"):
         return old
     try:
         if os.environ.get("TRAFFIC_SEG_FILE"):          # tests: a file saved before, no request
@@ -594,6 +649,7 @@ def bgtoll_segments():
                     continue
                 segs.append({"id": str(pr.get("id") or ""), "r": str(pr.get("road") or ""), "d": str(pr.get("direction") or ""),
                              "f": str(pr.get("from_scp") or ""), "t": str(pr.get("to_scp") or ""),
+                             "fk": num(pr.get("from_km"), 3), "tk": num(pr.get("to_km"), 3),   # 28.12: by_count
                              "fn": str(pr.get("from_name") or "")[:60], "tn": str(pr.get("to_name") or "")[:60],
                              "c": [[round(y, 5), round(x, 5)] for x, y in c]})
         for x in segs:                                  # [lat, lon] like our other files (in Bulgaria lat 41-44 > lon 22-29)
@@ -703,9 +759,17 @@ def main():
     if late:                                     # the time and the states of the last data in time, for at most an hour (karta.js)
         res["late"] = good or {"at": None, "s": {}}
         print("the feed is late; last colours of", good and datetime.fromtimestamp(good["at"], SOFIA).strftime("%d.%m %H:%M"))
+    bg = bgtoll_segments()
+    try:
+        vol = by_count(cl, bg["segs"] if bg else [])
+    except Exception as e:  # noqa: BLE001 - optional: without it the map has the traffic by speed, as before
+        vol = None
+        print("no traffic by count:", e)
+    if vol:
+        res["vol"] = vol
+        print(f"by count: {len(vol['n'])} places, {len(vol['seg'])} road pieces, top of the scale {vol['max']} vehicles an hour")
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    bg = bgtoll_segments()
     if bg:                                       # 12.12: the whole road, camera to camera, as bgtoll.bg draws it
         if segs:                                 # 18.12: + the roads by which one comes to a camera (app voice only)
             try:

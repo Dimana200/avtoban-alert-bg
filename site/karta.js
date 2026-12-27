@@ -24,6 +24,7 @@ var WIDTH = [2.5, 2, 1.5, 1];          // half of the first version: thin lines;
 var showCls = [true, true, true, true];
 // what the viewer chose to see on the map (kept in this browser / this phone)
 var SHOW = { wx: true, ok: true, speed: true, red: true, avg: true, rep: true, api: true, ukptp: true, river: true, fire: true, air: false,
+  tcount: false,                                 // 28.12 the traffic by number of vehicles; instead of "traffic", never with it
   traffic: !/[?&]app=1/.test(location.search) };   // 12.12 live traffic (БГ ТОЛ): on for the website, off in the app until it is chosen
 SHOW.rtemp = SHOW.traffic;                        // 25.12 measured road temperatures (БГ ТОЛ): the same rule
 try { var saved = JSON.parse(localStorage.getItem("layers") || "{}"); for (var k in saved) if (k in SHOW) SHOW[k] = !!saved[k]; } catch (e) { /* no storage: defaults */ }
@@ -494,14 +495,14 @@ function addIcon(id) {
 var FONT = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
 function shadow(x, on) { x.shadowColor = on ? "rgba(0,0,0,.4)" : "transparent"; x.shadowBlur = on ? 6 : 0; x.shadowOffsetY = on ? 2 : 0; }
 // a round mark with a letter (the same look as the old HTML marks)
-function dotIcon(bg, txt, size) {
-  var id = "dot|" + bg + "|" + txt + "|" + size, P = 5;
+function dotIcon(bg, txt, size, font, ink) {    // font (px) and ink (text colour): 28.12, only the traffic by number of vehicles
+  var id = "dot|" + bg + "|" + txt + "|" + size + (font ? "|" + font + "|" + ink : ""), P = 5;
   return iconSpec(id, { w: size + 2 * P, h: size + 2 * P, draw: function (x) {
     var r = size / 2, c = P + r;
     shadow(x, true); x.beginPath(); x.arc(c, c, r - 1, 0, 2 * Math.PI); x.fillStyle = bg; x.fill();
     shadow(x, false); x.lineWidth = 2; x.strokeStyle = "#fff"; x.stroke();
-    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.font = "700 " + Math.round(size * 0.48) + "px " + FONT; x.fillText(String(txt), c, c + 1);
+    x.fillStyle = ink || "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "700 " + (font || Math.round(size * 0.48)) + "px " + FONT; x.fillText(String(txt), c, c + 1);
   } });
 }
 // a road sign from map_signs.js (the same pictures as in the app)
@@ -559,8 +560,8 @@ function ptsDraw() {
     g._items.forEach(function (m) {
       var i = ITEMS.push(m) - 1;
       var f = { type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
-        properties: { i: i, img: m.img, sev: m.key === "traffic" ? m.sev : m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
-      (m.key === "traffic" ? traffic : m.key === "rtemp" ? rtemp : m.pin ? pins : grouped).push(f);
+        properties: { i: i, img: m.img, sev: m.key === "traffic" || m.key === "tcount" ? m.sev : m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
+      (m.key === "traffic" || m.key === "tcount" ? traffic : m.key === "rtemp" ? rtemp : m.pin ? pins : grouped).push(f);
     });
   });
   Object.keys(LINES).forEach(function (k) {
@@ -811,7 +812,7 @@ function closeLayers() {
 }
 function layerControl() {
   var NAMES = [["wx", "Обстановка за времето по пътищата"], ["ok", "Пътища без опасност (зелени)"], ["speed", "Камери за скорост"], ["red", "Камери на светофар"],
-               ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик на живо (БГ ТОЛ)"], ["rtemp", "Температура на пътя (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
+               ["avg", "Средна скорост (БГ ТОЛ)"], ["traffic", "Трафик по скорост (БГ ТОЛ)"], ["tcount", "Трафик по брой коли (БГ ТОЛ)"], ["rtemp", "Температура на пътя (БГ ТОЛ)"], ["rep", "Сигнали от шофьори"],
                ["api", "Катастрофи, ремонти, затворени пътища (АПИ)"], ["ukptp", "Участъци с много катастрофи (ДАБДП)"],
                ["river", "Нива на реките (НИМХ)"],
                ["fire", "Пожари (сателит NASA)"], ["air", "Качество на въздуха"]];
@@ -837,9 +838,12 @@ function layerControl() {
   box.addEventListener("change", function (e) {
     var k = e.target.getAttribute("data-l"); if (!k) return;
     SHOW[k] = e.target.checked;
+    // 28.12: two pictures of the same roads in different colours: only one of them at a time
+    var other = e.target.checked && (k === "traffic" ? "tcount" : k === "tcount" ? "traffic" : null);
+    if (other && SHOW[other]) { SHOW[other] = false; box.querySelector('input[data-l="' + other + '"]').checked = false; }
     try { localStorage.setItem("layers", JSON.stringify(SHOW)); } catch (err) { /* not kept, still works now */ }
     if (k === "air" && SHOW.air && !LAYERS.air) loadAir();
-    else if (k === "traffic" && SHOW.traffic && !LAYERS.traffic) loadTraffic();
+    else if ((k === "traffic" || k === "tcount") && SHOW[k] && !LAYERS.traffic) loadTraffic();
     else if (k === "rtemp" && SHOW.rtemp) loadRoadTemp();   // again: the numbers may be old by now
     else showLayer(k);
   });
@@ -1091,10 +1095,10 @@ function pageStart() {
   setInterval(function () { loadRivers(); loadFires(); if (SHOW.air) loadAir(); }, 30 * 60000);
   loadApi();
   setInterval(loadApi, 10 * 60000);
-  if (SHOW.traffic) loadTraffic();
+  if (SHOW.traffic || SHOW.tcount) loadTraffic();
   if (SHOW.rtemp) loadRoadTemp();
   loadTrafficStats();
-  var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic) loadTraffic(); if (SHOW.rtemp) loadRoadTemp(); loadTrafficStats(); };
+  var trafficAt = Date.now(), trafficNow = function () { trafficAt = Date.now(); if (SHOW.traffic || SHOW.tcount) loadTraffic(); if (SHOW.rtemp) loadRoadTemp(); loadTrafficStats(); };
   setInterval(trafficNow, 5 * 60000);   // the source is new every 15 minutes
   // a tab in the background (or the app behind another app) stops its timers: back in view, read the traffic again at once
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - trafficAt > 4 * 60000) trafficNow(); });
@@ -1372,7 +1376,7 @@ function trafficHtml(p) {
   }).join("");
   var age = newest ? Math.max(0, Math.round((Date.now() / 1000 - newest) / 60)) : null;
   var when = newest ? new Date(newest * 1000).toLocaleString("bg-BG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) : "";
-  return '<div class="tp"><div class="tp-h"><small>Трафик на живо</small><b>' + esc(p.name) + "</b></div>" + rows +
+  return '<div class="tp"><div class="tp-h"><small>Трафик по скорост</small><b>' + esc(p.name) + "</b></div>" + rows +
     '<div class="tp-f">' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
     "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението. " +
     "Оценката е по скоростта спрямо очакваната: от 75% нагоре обичайна, под 75% забавяне, под 50% натоварен, под 30% силно натоварен.</div></div>";
@@ -1466,7 +1470,7 @@ function trafficHm(at) {
   return d.toLocaleString("bg-BG", o).replace(/\s*ч\.?$/, "") + " ч.";
 }
 function trafficNote() {
-  var box = document.getElementById("tlate"), t = SHOW.traffic ? TRAFFIC_LATE : null;
+  var box = document.getElementById("tlate"), t = SHOW.traffic ? TRAFFIC_LATE : SHOW.tcount ? COUNT_LATE : null;
   if (!box) {
     if (!t) return;
     box = document.createElement("div"); box.id = "tlate"; box.setAttribute("role", "status");
@@ -1480,6 +1484,56 @@ function trafficNote() {
     : t.at ? "Трафик: БГ ТОЛ не подава данни от " + trafficHm(t.at) : "Трафик: БГ ТОЛ не подава данни в момента";
   if (box.textContent !== txt) box.textContent = txt;
 }
+// ---- 28.12 (Anima): the traffic by NUMBER of vehicles, worked out and coloured as bgtoll.bg's own view „Трафик“ (the numbers
+// come ready from build_traffic.py by_count). The colours are bgtoll.bg's: turquoise (few) - green - yellow - red, against the
+// 95th percentile of all places at this moment, so there is always something red, also at night. No voice by it. ----
+var COUNT_LATE = null, COUNT_NOTE_MIN = 35;
+function countT(n, max) { var t = Math.max(0, Math.min(1, n / (max || 1))); return t * t * (3 - 2 * t); }
+function countColor(t) {                         // hsl(170..15, 95%, 52..40%) as #rrggbb (the icons need it so)
+  var h = 170 - 155 * t, l = (52 - 12 * t) / 100, a = 0.95 * Math.min(l, 1 - l);
+  return "#" + [0, 8, 4].map(function (n) { var k = (n + h / 30) % 12; return ("0" + Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16)).slice(-2); }).join("");
+}
+function countLate(js, now) {
+  var at = js.vol && js.vol.at;
+  if (!js.vol || !at) return { kind: "none", at: null };
+  return now - at > TRAFFIC_HOLD_MIN * 60 ? { kind: "none", at: at } : now - at > COUNT_NOTE_MIN * 60 ? { kind: "held", at: at } : null;
+}
+function countHtml(p, vol) {
+  var n = vol.n[p.id], c = countColor(countT(n, vol.max)), age = vol.at ? Math.max(0, Math.round((Date.now() / 1000 - vol.at) / 60)) : null;
+  var rows = p.dirs.map(function (d) {
+    var nx = TRAFFIC_NEXT[d.id], pv = TRAFFIC_PREV[d.id], k = d.k || {};
+    var head = nx ? "Към " + nx.map(esc).join(" или ") : pv ? "От " + pv.map(esc).join(" или ") : d.ln ? esc(d.ln) : "Посока " + esc(d.d);
+    var one = function (x, w) { return x ? '<div class="tp-k"><small>' + w + "</small><b>" + x[0] + "</b><span>за 1 час</span></div>" : ""; };
+    var kinds = [one(k.l, "Леки"), one(k.t, "ТИР"), one(k.b, "Автобуси")].join("");
+    return '<div class="tp-dir" style="--c:' + c + '"><div class="tp-dh"><b>' + head + '</b></div><div class="tp-big">' + (d.h != null ? d.h : "–") + " <i>МПС за 1 час</i>" +
+      (d.n != null ? "<span>" + d.n + " за последните 15 мин.</span>" : "") + "</div>" + (kinds ? '<div class="tp-kinds">' + kinds + "</div>" : "") + "</div>";
+  }).join("");
+  return '<div class="tp"><div class="tp-h"><small>Трафик по брой коли</small><b>' + esc(p.name) + '</b></div><div class="tp-dir" style="--c:' + c + '"><div class="tp-dh"><b>Общо в двете посоки</b></div>' +
+    '<div class="tp-big">' + n + " <i>МПС за 1 час</i></div></div>" + rows +
+    '<div class="tp-f">' + (vol.at ? "Данни: " + trafficHm(vol.at) + " (преди " + age + " мин.) · " : "") +
+    "БГ ТОЛ. Цветът е по броя коли, както на картата „Трафик“ на БГ ТОЛ: от тюркоазено (малко) до червено (най-натоварените места в страната в момента). Не показва колко бързо се движат.</div></div>";
+}
+function drawCount(ln, js) {
+  COUNT_LATE = countLate(js, Date.now() / 1000);
+  var vol = js.vol, items = [], lines = [], byId = {};
+  if (vol && COUNT_LATE && COUNT_LATE.kind === "none") vol = null;
+  if (vol) {
+    js.points.forEach(function (p) {
+      var n = vol.n[p.id]; if (n == null) return;
+      var t = countT(n, vol.max), size = Math.round(Math.max(18, Math.min(48, 18 + Math.log(n + 1) / Math.LN10 * 10)));
+      byId[p.id] = p;
+      items.push({ lat: p.lat, lon: p.lon, img: dotIcon(countColor(t), n < 1000 ? n : String(Math.round(n / 100) / 10).replace(".", ",") + "k", size, Math.max(10, Math.round(size * 0.34)), t > 0.75 ? "#fff" : "#0B1220"), z: Math.round(t * 100),
+        sev: 0, html: function () { return countHtml(p, vol); } });   // sev 0: the numbers only closer in, zoomed out they hide the coloured roads
+    });
+    trafficHalves(ln, js).filter(function (h) { return vol.seg[h.id] != null; }).sort(function (x, y) { return vol.seg[x.id] - vol.seg[y.id]; }).forEach(function (h) {
+      var p = byId[h.pid];
+      lines.push({ kind: "traffic", color: countColor(countT(vol.seg[h.id], vol.max)), c: h.c, lat: h.c[0][0], lon: h.c[0][1],
+        html: p ? function () { return countHtml(p, vol); } : "<b>Трафик по брой коли</b><br>" + vol.seg[h.id] + " МПС за 1 час (оценка по съседните места)" });
+    });
+  }
+  setGroup("tcount", items);
+  setLines("tcount", lines);
+}
 function trafficHalves(ln, js) {
   var st = (js && js.st) || {}, out = [];
   ((ln && ln.segs) || []).forEach(function (sg) {
@@ -1491,8 +1545,8 @@ function trafficHalves(ln, js) {
     var t = d[j] > d[j - 1] ? (half - d[j - 1]) / (d[j] - d[j - 1]) : 0;
     var mid = [c[j - 1][0] + (c[j][0] - c[j - 1][0]) * t, c[j - 1][1] + (c[j][1] - c[j - 1][1]) * t];
     var a = st[sg.f], b = st[sg.t];
-    out.push({ c: c.slice(0, j).concat([mid]), s: a ? a[0] : "unknown", pid: a ? a[1] : b ? b[1] : null });
-    out.push({ c: [mid].concat(c.slice(j)), s: b ? b[0] : "unknown", pid: b ? b[1] : a ? a[1] : null });
+    out.push({ id: sg.id, c: c.slice(0, j).concat([mid]), s: a ? a[0] : "unknown", pid: a ? a[1] : b ? b[1] : null });
+    out.push({ id: sg.id, c: [mid].concat(c.slice(j)), s: b ? b[0] : "unknown", pid: b ? b[1] : a ? a[1] : null });
   });
   return out;
 }
@@ -1521,6 +1575,7 @@ function loadTraffic() {
     });
     setGroup("traffic", items);
     setLines("traffic", lines);
+    drawCount(a[1], js);
   }).catch(function () { /* optional: no traffic file yet */ });
 }
 // ---- 25.12 (Anima „Пускай на живо“): temperatures measured on the roads by БГ ТОЛ's stations (roadtemp.json, build_roadtemp.py) ----
