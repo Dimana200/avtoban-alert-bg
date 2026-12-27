@@ -1301,11 +1301,18 @@ function loadFires() {
 var TRAFFIC = {
   // 21.12 (Anima): the states are now our own, by the cars' speed against the usual (build_traffic.py, OWN): busy = under 75%,
   // slowdown = under 50%, likely_congestion = under 30%; the number of vehicles alone no longer gives a state
-  normal: ["#22C55E", "Нормален трафик", 12, 0], busy: ["#EAB308", "Забавяне", 16, 1],
+  // 28.12 (Anima): green says only that the speed is the usual one for the hour, not that there are few cars
+  normal: ["#22C55E", "Скорост: обичайна за часа", 12, 0], busy: ["#EAB308", "Забавяне", 16, 1],
   slowdown: ["#F97316", "Натоварен трафик", 18, 2], likely_congestion: ["#EF4444", "Силно натоварен", 20, 3],
   unknown: ["#94A3B8", "Няма надеждна оценка", 10, -1]
 };
 var TRAFFIC_LN = null;                           // bgtoll.bg road pieces (traffic_lines.json, the same all day)
+// 28.12 (Anima): "Коли: повече от обичайното", only with really many vehicles: at least 1.3 times the usual for the hour AND
+// 75 in 15 minutes in the direction (at night 12 cars instead of 4 were once "300%"). Only a line in the popup: no colour, no voice
+var MANY_RATIO = 1.3, MANY_N = 75;
+function manyCars(d) {
+  return d.s !== "unknown" && !d.held && d.n >= MANY_N && d.eh > 0 && d.n * 4 >= MANY_RATIO * d.eh;
+}
 function trafficHtml(p) {
   // 13.12 (Anima): blocks with big numbers instead of one plain text; only the numbers traffic.json has, nothing made up
   var pct = function (v) { return Math.round(v * 100) + "%"; }, newest = null, kmh = function (v) { return String(Math.round(v)); };
@@ -1347,7 +1354,7 @@ function trafficHtml(p) {
     // the colour of this direction: from which place to which place it runs (Anima 14.12, every colour)
     var sr = d.id != null ? trafficStretch(TRAFFIC_G, d.id) : null;
     if (sr && sr.from && sr.to) {
-      chain = '<b style="color:' + s[0] + '">' + esc(s[1]) + "</b> " +
+      chain = '<b style="color:' + s[0] + '">' + (d.s === "normal" ? "Участък" : esc(s[1])) + "</b> " +
         (sr.from === sr.to ? "около " + esc(sr.from) : "от " + esc(sr.from) + " до " + esc(sr.to)) + (sr.km >= 0.5 ? " · ~" + Math.round(sr.km) + " км" : "");
     }
     var road = !(nx || pv) ? "" : p.rd ? "Път " + esc(p.rd) + (d.ln ? " (целият: " + esc(d.ln) + ")" : "") : d.ln ? "Целият път: " + esc(d.ln) : "";
@@ -1358,6 +1365,7 @@ function trafficHtml(p) {
       (big != null ? '<div class="tp-big">' + big.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" +
         (lt ? " · леки коли" + (d.v != null ? " (всички МПС: " + d.v.toFixed(1).replace(".", ",") + " km/h)" : "") : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
+      (manyCars(d) ? '<div class="tp-many"><b>Коли: повече от обичайното</b><span>' + d.n + " за 15 мин., обичайно ~" + Math.round(d.eh / 4) + "</span></div>" : "") +
       (d.held ? '<div class="tp-note">Данните на БГ ТОЛ закъсняват: цветът е по последната оценка, от ' + trafficHm(d.held) + "</div>" : "") +
       (d.few ? '<div class="tp-note">По-бавно от обичайното, но с малко коли или ниска надеждност: без предупреждение.</div>' : "") +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
@@ -1367,7 +1375,7 @@ function trafficHtml(p) {
   return '<div class="tp"><div class="tp-h"><small>Трафик на живо</small><b>' + esc(p.name) + "</b></div>" + rows +
     '<div class="tp-f">' + (age != null ? (age > 60 ? '<b style="color:var(--lv3)">Данните са стари. </b>' : "") + "Данни: " + when + " ч. (преди " + age + " мин.) · " : "") +
     "БГ ТОЛ, средно за 15 мин. „Очаквана“ е обичайната скорост в този час, не ограничението. " +
-    "Оценката е по скоростта спрямо очакваната: под 75% забавяне, под 50% натоварен, под 30% силно натоварен.</div></div>";
+    "Оценката е по скоростта спрямо очакваната: от 75% нагоре обичайна, под 75% забавяне, под 50% натоварен, под 30% силно натоварен.</div></div>";
 }
 // 12.12 (Anima: the road without gaps, as on bgtoll.bg): traffic_lines.json holds bgtoll.bg's own road pieces, each from one
 // toll camera to the next in one direction (f -> t, the cameras' direction numbers). Each half takes the state of its nearer
