@@ -1328,7 +1328,8 @@ function trafficHtml(p) {
     return '<div class="tp-tile"><small>' + label + "</small><b>" + val + (unit ? " <i>" + unit + "</i>" : "") + "</b>" + (b || "") + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
   };
   var rows = p.dirs.map(function (d) {
-    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [], lt = d.am === "l" && d.la != null, big = lt ? d.la : d.v;
+    var s = TRAFFIC[d.s] || TRAFFIC.unknown, tiles = [], lt = d.am === "l" && d.la != null, big = d.hour ? d.hv : lt ? d.la : d.v, r = d.hour ? d.hr : d.r;
+    if (d.s === "unknown" && !TRAFFIC_LATE) s = [s[0], trafficWhy(d)].concat(s.slice(2));
     if (d.at && (!newest || d.at > newest)) newest = d.at;
     if (d.e != null) tiles.push(tile("Очаквана", kmh(d.e), "km/h", "обичайна за часа"));
     // 21.12 (Anima: "300% with 47 cars an hour is not serious"): vehicles per hour against the usual for this hour, no percentage
@@ -1336,19 +1337,19 @@ function trafficHtml(p) {
     if (ph != null) tiles.push(tile("Поток", String(ph), "МПС/ч", d.eh != null ? "обичайно ~" + d.eh : ""));
     if (d.n != null || d.h != null) tiles.push(tile("МПС", d.n != null ? String(d.n) : String(d.h), d.n != null ? "за 15 мин." : "за 1 час",
       d.n != null && d.h != null ? d.h + " за 1 час" : ""));
-    if (d.c != null || d.t != null) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
+    if (!d.hour && (d.c != null || d.t != null)) tiles.push(tile(d.c != null ? "Надеждност" : "Тенденция", d.c != null ? pct(d.c) : (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%", "",
       d.c != null && d.t != null ? "тенденция за 15 мин. " + (d.t > 0 ? "+" : "") + (d.t * 100).toFixed(1).replace(".", ",") + "%" : d.c != null ? "на оценката" : "скорост за 15 мин.",
       d.c != null ? bar(d.c, d.c >= 0.8 ? GR : d.c >= 0.5 ? YE : OR) : ""));
     // 12.12 by kind (БГ ТОЛ, the last hour; speeds of the last 15 minutes)
     var kinds = "";
     if (d.k) {
       // 14.12: with "Няма надеждна оценка" bgtoll.bg gives no speed, so no speeds by kind either (only the vehicles)
-      var sure = d.s !== "unknown" && !d.held;
+      var sure = d.s !== "unknown" && !d.held && !d.hour;
       var one = function (x, w) {
         return x && x[0] ? '<div class="tp-k"><small>' + w + "</small><b>" + (sure && x[1] != null ? x[1] + " <i>km/h</i>" : "–") + "</b><span>" + x[0] + " за 1 час</span></div>" : "";
       };
       kinds = [one(d.k.l, "Леки"), one(d.k.t, "ТИР"), one(d.k.b, "Автобуси")].join("");
-      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>" + (sure ? "" : '<div class="tp-note">Без скорост по видове: БГ ТОЛ няма надеждна оценка за тази посока.</div>');
+      if (kinds) kinds = '<div class="tp-kinds">' + kinds + "</div>" + (sure || d.hour ? "" : '<div class="tp-note">Без скорост по видове: БГ ТОЛ няма надеждна оценка за тази посока.</div>');
     }
     // 14.12 (Anima): the heading is the local way, "Към <next camera>", from bgtoll.bg's own road pieces; the road's two ends
     // (e.g. "Калотина → Капитан Андреево" for I-8, also on the Sofia ring road) only in small text below, as the road
@@ -1358,7 +1359,7 @@ function trafficHtml(p) {
     // the colour of this direction: from which place to which place it runs (Anima 14.12, every colour)
     var sr = d.id != null ? trafficStretch(TRAFFIC_G, d.id) : null;
     if (sr && sr.from && sr.to) {
-      chain = '<b style="color:' + s[0] + '">' + (d.s === "normal" ? "Участък" : esc(s[1])) + "</b> " +
+      chain = '<b style="color:' + s[0] + '">' + (d.s === "normal" ? "Участък" : d.s === "unknown" ? "Без оценка" : esc(s[1])) + "</b> " +
         (sr.from === sr.to ? "около " + esc(sr.from) : "от " + esc(sr.from) + " до " + esc(sr.to)) + (sr.km >= 0.5 ? " · ~" + Math.round(sr.km) + " км" : "");
     }
     var road = !(nx || pv) ? "" : p.rd ? "Път " + esc(p.rd) + (d.ln ? " (целият: " + esc(d.ln) + ")" : "") : d.ln ? "Целият път: " + esc(d.ln) : "";
@@ -1366,10 +1367,11 @@ function trafficHtml(p) {
       (chain ? '<div class="tp-note">' + chain + "</div>" : "") +
       (road ? '<div class="tp-note tp-road">' + road + "</div>" : "") +
       // 21.12: the big number is the speed the state is judged by (the cars' one where bgtoll.bg gives it), all vehicles below
-      (big != null ? '<div class="tp-big">' + big.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (d.r != null ? bar(d.r, s[0]) + "<span>" + pct(d.r) + " от очакваната" +
-        (lt ? " · леки коли" + (d.v != null ? " (всички МПС: " + d.v.toFixed(1).replace(".", ",") + " km/h)" : "") : "") + "</span>" : "") + "</div>"
+      (big != null ? '<div class="tp-big">' + big.toFixed(1).replace(".", ",") + " <i>km/h</i>" + (r != null ? bar(r, s[0]) + "<span>" + pct(r) + " от очакваната" +
+        (d.hour ? (d.am === "l" ? " · леки коли" : " · всички МПС") + " за последния час" : lt ? " · леки коли" + (d.v != null ? " (всички МПС: " + d.v.toFixed(1).replace(".", ",") + " km/h)" : "") : "") + "</span>" : "") + "</div>"
         : '<div class="tp-big tp-none">Няма измерена скорост</div>') +
       (manyCars(d) ? '<div class="tp-many"><b>Коли: повече от обичайното</b><span>' + d.n + " за 15 мин., обичайно ~" + Math.round(d.eh / 4) + "</span></div>" : "") +
+      (d.hour ? '<div class="tp-note">Малко коли за последните 15 мин. Скоростта и цветът са средно за последния час (' + d.hn + (d.am === "l" ? " леки коли" : " МПС") + ").</div>" : "") +
       (d.held ? '<div class="tp-note">Данните на БГ ТОЛ закъсняват: цветът е по последната оценка, от ' + trafficHm(d.held) + "</div>" : "") +
       (d.few ? '<div class="tp-note">По-бавно от обичайното, но с малко коли или ниска надеждност: без предупреждение.</div>' : "") +
       (tiles.length ? '<div class="tp-grid">' + tiles.join("") + "</div>" : "") + kinds + "</div>";
@@ -1464,6 +1466,26 @@ function trafficLate(js, now) {
   });
   return { kind: "held", at: old };
 }
+// 28.12 (Anima): where bgtoll.bg gives no state (few cars, mostly at night) the map takes the speed of the last hour
+// (hs, hv, hr, hn from build_traffic.py). Only the map: the app's voice reads "s" itself, which stays "unknown".
+function trafficHour(js) {
+  var names = ["unknown", "normal", "busy", "slowdown", "likely_congestion"];
+  (js.points || []).forEach(function (p) {
+    var any = false;
+    (p.dirs || []).forEach(function (d) {
+      if (d.s !== "unknown" || names.indexOf(d.hs) < 1) return;
+      d.s = d.hs; d.hour = any = true;
+      if (js.st && js.st[d.id]) js.st[d.id][0] = d.s;
+    });
+    if (!any) return;
+    p.s = names[Math.max.apply(null, p.dirs.map(function (d) { return Math.max(0, names.indexOf(d.s)); }))];
+    if (js.st && js.st["b:" + p.id]) js.st["b:" + p.id][0] = p.s;
+  });
+}
+// why a direction has no colour: no new data from its camera, or too few cars
+function trafficWhy(d) {
+  return d.at == null || d.a == null || d.a > 30 ? "Няма нови данни" : d.n != null && d.n < 10 ? "Малко коли, няма оценка" : TRAFFIC.unknown[1];
+}
 function trafficHm(at) {
   var o = { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }, d = new Date(at * 1000);
   if (Date.now() / 1000 - at > 12 * 3600) { o.day = "2-digit"; o.month = "2-digit"; }
@@ -1557,6 +1579,7 @@ function loadTraffic() {
   Promise.all([fetch("traffic.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ln]).then(function (a) {
     var js = a[0];
     TRAFFIC_LATE = trafficLate(js, Date.now() / 1000);
+    if (!TRAFFIC_LATE) trafficHour(js);
     TRAFFIC_G = trafficGraph(a[1], js);
     TRAFFIC_NEXT = trafficNext(TRAFFIC_G);
     TRAFFIC_PREV = trafficNext(TRAFFIC_G, true);

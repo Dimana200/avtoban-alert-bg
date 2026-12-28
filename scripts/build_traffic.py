@@ -86,6 +86,33 @@ def own_level(p, prev):
     return (0 if few else lv), raw, few
 
 
+# 28.12 (Anima): at night bgtoll.bg gives no state where under about 10 vehicles pass in 15 minutes, and the map was grey.
+# There, and only there, the map takes the speed of the last hour, when at least HOUR_N vehicles made it. It goes in keys of
+# its own (hs state, hv speed, hr ratio, hn vehicles); "s" and "st" stay "unknown", so the app's voice does not speak by it.
+HOUR_N, HOUR_AGE = 10, 60
+
+
+def hour_level(p, rec, now):
+    """{"hs", "hv", "hr", "hn"} of one direction by bgtoll.bg's own numbers for the last hour, or {}. The speed is of the same
+    vehicles as the expected one: the cars where analysis_metric is class1_light, all vehicles where it is total"""
+    e, age, am = p.get("expected_speed_kmh"), p.get("data_age_minutes"), p.get("analysis_metric")
+    if (not rec or am not in ("class1_light", "total") or not isinstance(e, (int, float)) or isinstance(e, bool) or e <= 0
+            or p.get("fresh") is False or not isinstance(age, (int, float)) or age > MAX_AGE):
+        return {}
+    try:                                         # the hour itself must be a recent one
+        at = datetime.strptime(str(rec.get("time") or "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return {}
+    if not -300 <= now - at <= HOUR_AGE * 60:
+        return {}
+    speeds = rec.get("avg_speed_classes_1Hour") or {}
+    keys = LIGHT if am == "class1_light" else tuple(k for k in rec["classes1Hour"] if isinstance(speeds.get(k), (int, float)))
+    n, v = group(rec, keys, "1Hour")
+    if n < HOUR_N or not v:
+        return {}
+    return {"hs": OWN[raw_level(v / e)], "hv": round(v, 1), "hr": round(v / e, 2), "hn": n}
+
+
 def load_levels():
     """{scp: [slot, raw, shown, previous raw, previous shown]} of the last run (in the live traffic_stats.json)"""
     try:
@@ -692,7 +719,7 @@ def main():
     good = load_good() if late else good_now(pts, own, int(datetime.now(timezone.utc).timestamp()))
     if good:
         st["good"] = good
-    cl = load_classes()
+    cl, now_ts = load_classes(), datetime.now(timezone.utc).timestamp()
     for b, bp in (d.get("base_points") or {}).items():
         dirs = []
         for scp in bp.get("direction_scps") or []:
@@ -719,6 +746,8 @@ def main():
                          "bs": p.get("status") if p.get("status") in STATUS else "unknown",
                          "eh": round(p50 * 4) if isinstance(p50, (int, float)) and not isinstance(p50, bool) else None,
                          "few": 1 if few else None})
+            if sts == "unknown" and not late:
+                dirs[-1].update(hour_level(p, cl.get(str(scp)), now_ts))
         if not dirs:
             continue
         p0 = next(pts[str(s)] for s in bp["direction_scps"] if str(s) in pts)
@@ -730,6 +759,9 @@ def main():
             if not x["few"]:
                 del x["few"]
         out.append({"id": b, "lat": round(lat, 5), "lon": round(lon, 5), "name": str(p0.get("name") or "")[:80], "s": bs, "dirs": dirs})
+    grey = [x for p in out for x in p["dirs"] if x["s"] == "unknown"]
+    print(f"by the last hour: {sum(1 for x in grey if x.get('hs'))} of {len(grey)} directions without a state, "
+          f"{dict((k, sum(1 for x in grey if x.get('hs') == k)) for k in OWN)}")
     if len(out) < 50:
         raise SystemExit(f"only {len(out)} places: something is wrong with the feed, the live file is kept")
     try:                                         # no roads.json: the dots still work, without lines and direction names
