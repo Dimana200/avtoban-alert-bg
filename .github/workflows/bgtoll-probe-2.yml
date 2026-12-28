@@ -1,5 +1,5 @@
 name: BG TOLL page probe 2 (temporary, branch only)
-# ONE read of the public page (Anima 28.12: colours by number of vehicles exactly as bgtoll.bg does it). No loops.
+# ONE run of build_traffic.py of branch claude/skorost-posleden-chas on tonight's data (Anima 28.12: the speed of the last hour). No deploy, no loops.
 on:
   push:
     branches: [claude/bgtoll-proba-2]
@@ -8,10 +8,32 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: The public traffic page once (how it colours by the number of vehicles)
-        run: |
-          UA="avtoban-alert-bg/1.0 (https://github.com/Dimana200/avtoban-alert-bg)"
-          curl -sS -4 --compressed --max-time 90 -A "$UA" -o /tmp/f.html -w "page %{http_code} %{size_download}\n" "https://bgtoll.bg/traffic_passes/"
-          echo "B64START"; gzip -9c /tmp/f.html | base64 -w 4000; echo "B64END"
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/skorost-posleden-chas
+      - run: |
+          for f in traffic_stats.json traffic_lines.json; do curl -fsS "https://dimana200.github.io/avtoban-alert-bg/$f" -o site/$f; done
+          cd scripts && cat > /tmp/p.py <<'PY'
+          import sys, json, statistics as S
+          sys.path.insert(0, ".")
+          import build_traffic as b
+          keep = {}
+          f = b.load_classes
+          b.load_classes = lambda: keep.setdefault("c", f())
+          b.main()
+          d = json.load(open("../site/traffic.json")); c = keep["c"]; z = []
+          for p in d["points"]:
+              for x in p["dirs"]:
+                  r = c.get(str(x["id"]))
+                  if x["s"] == "unknown" or not r or not x["e"] or x["r"] is None: continue
+                  sp = r.get("avg_speed_classes_1Hour") or {}
+                  n, v = b.group(r, b.LIGHT if x["am"] == "l" else tuple(k for k in r["classes1Hour"] if isinstance(sp.get(k), (int, float))), "1Hour")
+                  if v: z.append((v / x["e"] - x["r"], x["n"]))
+          q = [abs(a) for a, _ in z]
+          print("CHECK coloured", len(z), "median", round(S.median([a for a, _ in z]), 3), "median abs", round(S.median(q), 3), "over 0.15:", sum(a > .15 for a in q), "over 0.25:", sum(a > .25 for a in q))
+          print("CHECK low", [(p["name"], x["d"], x["hs"], x["hv"], x["e"], x["hn"], x["am"]) for p in d["points"] for x in p["dirs"] if x.get("hs") not in (None, "normal")])
+          PY
+          python3 /tmp/p.py
+          echo B64START; gzip -9c ../site/traffic.json | base64 -w 4000; echo B64END
