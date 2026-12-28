@@ -66,7 +66,8 @@ jobs:
           (cd scripts && python3 build_quakes.py) || sh scripts/last.sh quakes.json || true
       - name: Fires seen by satellites (NASA FIRMS, every run)
         run: |
-          (cd scripts && python3 build_fires.py) || sh scripts/last.sh fires.json || true
+          # 28.12 (Anima): at most 2 minutes. NASA's server once held the run for 15 minutes and all the other data waited; then the live file is kept
+          (cd scripts && timeout -k 5 120 python3 build_fires.py) || sh scripts/last.sh fires.json || true
       - name: Live traffic (БГ ТОЛ, every run; the source is new every 15 minutes)
         run: |
           LIVE=https://dimana200.github.io/avtoban-alert-bg
