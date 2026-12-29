@@ -448,7 +448,7 @@ var IS_APP = /[?&]app=1/.test(location.search);
 var TESTMAP = /[?&]test=1/.test(location.search);  // TEMPORARY, only for the test build (try the app outside Bulgaria)
 var TOUCH = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
 var TAP_PX = TOUCH ? 14 : 6;                    // a finger is wider than a mouse: a tap up to 14 px beside a road still counts
-var CL_MAXZ = 11, CL_COL = { 1: "#495057", 2: "#F08C00", 3: "#E03131" };
+var CL_MAXZ = 13, CL_COL = { 1: "#495057", 2: "#F08C00", 3: "#E03131" };
 function lz() { return gl ? gl.getZoom() + 1 : 7; }
 function toGl(z) { return z - 1; }
 
@@ -476,6 +476,7 @@ function iconSpec(id, spec) { if (!ICONS[id]) ICONS[id] = spec; return id; }
 function addIcon(id) {
   var s = ICONS[id];
   if (!s || !gl || gl.hasImage(id)) return;
+  if (s.pin) { addPin(id, s); return; }
   var c = document.createElement("canvas"); c.width = Math.ceil(s.w * R); c.height = Math.ceil(s.h * R);
   var x = c.getContext("2d", { willReadFrequently: true }); x.scale(R, R);
   if (s.draw) s.draw(x);
@@ -505,10 +506,61 @@ function dotIcon(bg, txt, size, font, ink) {    // font (px) and ink (text colou
     x.font = "700 " + (font || Math.round(size * 0.48)) + "px " + FONT; x.fillText(String(txt), c, c + 1);
   } });
 }
-// a road sign from map_signs.js (the same pictures as in the app)
-function signIcon(k, v, size, op) {
-  var id = "sg|" + k + "|" + (v == null ? "" : v) + "|" + size + "|" + (op || 1);
-  return iconSpec(id, { w: size, h: size, sw: size, sh: size, op: op || 1, svg: SG.svg(k, v) });
+// ---- 29.12 (Anima's own drawings): the pins of the hazards and cameras. All in one picture, pins.webp (tools/pins/build.py):
+//      cells of 46 x 56 at 3x, the pin 42 wide, its tip in the middle of the bottom edge, exactly on the place. The numbers of
+//      a speed limit (34) and a weight limit (37) are written here. map_signs.js is not changed (index.html and the app use it);
+//      its old signs are drawn only if the picture cannot be loaded, so a hazard is never missing from the map. ----
+var PIN_AT = "01 02 03 04 05 06 07 08 09 10 11 12 16 17 18 19 23 24 25 26 28 29 31 32 33 34 35 36 37 39 40".split(" ");
+var PIN = { w: 46, h: 56, k: 3, cols: 8, img: null, state: 0, wait: [] };
+var PIN_KIND = { accident: "01", stranded: "02", jam: "03", closed: "04", closedst: "04", roadworks: "05", fog: "06", wind: "07", ice: "08", rocks: "09",
+  camera: "10", fixedcam: "11", bgtoll: "12", lights: "39", avg: "40", danger: "36" };
+var PIN_API = { Accident: "01", VehicleObstruction: "02", AbnormalTraffic: "03", RoadClosed: "04", LaneClosed: "16", RoadOrCarriagewayOrLaneManagement: "17",
+  GeneralObstruction: "23", AnimalPresenceObstruction: "24", InfrastructureDamageObstruction: "25", WeatherRelatedRoadConditions: "08", Snow: "28", Fog: "29",
+  Wind: "07", HeavyRain: "31", PoorEnvironmentConditions: "32", ReversibleLane: "33", SpeedLimit: "34", PublicEvent: "35" };
+// the pin of an АПИ event: k is its old kind (apiKind)
+function apiPin(e, k) {
+  if (k === "weight") return "37";
+  if (e.type === "EnvironmentalObstruction") return k === "rocks" ? "09" : "23";
+  if (e.type === "NonWeatherRelatedRoadConditions") return k === "narrow" ? "18" : "26";
+  return PIN_API[e.type] || (k === "roadworks" ? "19" : "36");
+}
+// n: the number of the pin; k, v: the old sign and the number on it; op: paler for an unconfirmed report
+function pinIcon(n, k, v, op) {
+  var num = n === "34" || n === "37" ? String(v) : "";
+  return iconSpec("pin|" + n + "|" + num + "|" + (op || 1), { pin: n, k: k, v: v, num: num, op: op || 1 });
+}
+function pinSheet(cb) {
+  if (PIN.state === 2) return cb();
+  PIN.wait.push(cb);
+  if (PIN.state === 1) return;
+  PIN.state = 1;
+  var im = new Image(), done = function (ok) { PIN.img = ok ? im : null; PIN.state = 2; PIN.wait.splice(0).forEach(function (f) { f(); }); };
+  im.onload = function () { done(true); }; im.onerror = function () { done(false); };
+  im.src = "pins.webp";
+}
+function addPin(id, s) {
+  var K = PIN.k, W = PIN.w * K, H = PIN.h * K, c = document.createElement("canvas"); c.width = W; c.height = H;
+  var x = c.getContext("2d", { willReadFrequently: true });
+  var put = function () { try { gl.updateImage(id, x.getImageData(0, 0, W, H)); } catch (e) { /* the map was closed */ } };
+  gl.addImage(id, x.getImageData(0, 0, W, H), { pixelRatio: K });      // an empty one first, the picture follows
+  pinSheet(function () {
+    x.globalAlpha = s.op;
+    if (!PIN.img) {
+      var old = new Image(), z = 32 * K;
+      old.onload = function () { x.drawImage(old, (W - z) / 2, H - z, z, z); put(); };
+      old.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SG.svg(SG.keys.indexOf(s.k) < 0 && !/^(weight|limit|avg)$/.test(s.k) ? "danger" : s.k, s.v).replace('width="100%" height="100%"', 'width="' + z + '" height="' + z + '"'));
+      return;
+    }
+    var i = PIN_AT.indexOf(s.pin);
+    x.drawImage(PIN.img, i % PIN.cols * W, Math.floor(i / PIN.cols) * H, W, H, 0, 0, W, H);
+    if (s.num) {
+      // the middle of the white field, in the picture's own pixels
+      var t = s.pin === "37" ? s.num + " т" : s.num, max = (s.pin === "37" ? 18 : 20) * K, f = (s.pin === "37" ? 7.8 : t.length > 2 ? 12 : 15) * K;
+      x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = "700 " + f + "px Arial, Helvetica, sans-serif";
+      x.fillText(t, W / 2 + (s.pin === "37" ? 0.8 : 0.9) * K, (s.pin === "37" ? 34 : 29.4) * K, max);
+    }
+    put();
+  });
 }
 // numbered circle for marks that sit close together (zoomed out); the colour of the worst mark inside
 function clusterIcon(n, sev) {
@@ -549,6 +601,7 @@ function setGroup(key, items, vis) {
 function setLines(key, lines) { LINES[key] = lines; ptsSoon(); }
 function showLayer(k) { ptsSoon(); if (k === "ok" || k === "wx") roadsVisible(); }
 function ptsSoon() { clearTimeout(ptsT); ptsT = setTimeout(ptsDraw, 30); }
+function isPin(m) { return m.img.indexOf("pin|") === 0; }
 function visible(g) { return SHOW[g.vis] !== false; }
 function ptsDraw() {
   trafficNote();
@@ -560,7 +613,7 @@ function ptsDraw() {
     g._items.forEach(function (m) {
       var i = ITEMS.push(m) - 1;
       var f = { type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
-        properties: { i: i, img: m.img, sev: m.key === "traffic" || m.key === "tcount" ? m.sev : m.sev || 1, z: m.pin ? 1000 + (m.z || 0) : (m.z || 0) } };
+        properties: { i: i, img: m.img, sev: m.key === "traffic" || m.key === "tcount" ? m.sev : m.sev || 1, z: (m.pin ? 1000 : 0) + (m.z || 0) + (isPin(m) ? (45 - m.lat) / 10 : 0), a: isPin(m) ? "bottom" : "center" } };   // of two pins the southern one lies in front
       (m.key === "traffic" || m.key === "tcount" ? traffic : m.key === "rtemp" ? rtemp : m.pin ? pins : grouped).push(f);
     });
   });
@@ -615,7 +668,8 @@ function addOverlays() {
   gl.addSource("roads", { type: "geojson", data: empty, tolerance: 0.4 });
   gl.addSource("lines", { type: "geojson", data: empty });
   gl.addSource("area", { type: "geojson", data: empty });
-  // marks close together become one numbered circle up to Leaflet zoom 11 (MapLibre 10), as before
+  // marks close together become one numbered circle up to Leaflet zoom 13 (29.12: 11 before; the pins are 42 wide, not 28,
+  // and covered Sofia. The app drives at 14 or closer, so on the road every mark stands alone)
   gl.addSource("pts", { type: "geojson", data: empty, cluster: true, clusterRadius: 40, clusterMaxZoom: toGl(CL_MAXZ),
     clusterProperties: { sev: ["max", ["get", "sev"]] } });
   gl.addSource("pins", { type: "geojson", data: empty });
@@ -657,18 +711,18 @@ function addOverlays() {
     layout: Object.assign({ "icon-image": ["concat", "cl|", ["case", [">", ["get", "point_count"], 999], "999+", ["to-string", ["get", "point_count"]]], "|", ["to-string", ["get", "sev"]]],
       "symbol-sort-key": ["*", 100, ["get", "sev"]] }, sym) });
   add({ id: "pts", type: "symbol", source: "pts", filter: ["!", ["has", "point_count"]],
-    layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
-  add({ id: "pins", type: "symbol", source: "pins", layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
+    layout: Object.assign({ "icon-image": ["get", "img"], "icon-anchor": ["get", "a"], "symbol-sort-key": ["get", "z"] }, sym) });
+  add({ id: "pins", type: "symbol", source: "pins", layout: Object.assign({ "icon-image": ["get", "img"], "icon-anchor": ["get", "a"], "symbol-sort-key": ["get", "z"] }, sym) });
   // live traffic (БГ ТОЛ), small dots over the other marks (the toll cameras of the average speed stand on the same spots):
   // busy / slowdown / congestion always, the normal and unknown places only closer in
   add({ id: "traffic-ok", type: "symbol", source: "traffic", filter: ["<", ["get", "sev"], 1], minzoom: toGl(9),
     layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
   add({ id: "traffic-hot", type: "symbol", source: "traffic", filter: [">=", ["get", "sev"], 1],
     layout: Object.assign({ "icon-image": ["get", "img"], "symbol-sort-key": ["get", "z"] }, sym) });
-  // 25.12 measured road temperatures (БГ ТОЛ): a number above the place (the station stands on a toll camera, which has its own
-  // marks). They hide each other when there is no room, the coldest stays; they never hide the other marks
+  // 25.12 measured road temperatures (БГ ТОЛ): a number under the place (the station stands on a toll camera, whose pin
+  // stands above it). They hide each other when there is no room, the coldest stays; they never hide the other marks
   add({ id: "rtemp", type: "symbol", source: "rtemp",
-    layout: { "icon-image": ["get", "img"], "icon-anchor": "bottom", "icon-offset": [0, -7], "icon-allow-overlap": false, "icon-ignore-placement": false,
+    layout: { "icon-image": ["get", "img"], "icon-anchor": "top", "icon-offset": [0, 9], "icon-allow-overlap": false, "icon-ignore-placement": false,
       "icon-padding": 1, "symbol-sort-key": ["get", "z"] } });
   gl.on("styleimagemissing", function (e) {
     var id = e.id;
@@ -685,6 +739,8 @@ function hit(point, layers, pad) {
 }
 
 // ---- popups: one at a time; it moves into the part of the map the app's buttons leave free ----
+// a pin stands above its place: the popup opens over the top of the pin (or beside / under it)
+var PIN_POP = { center: [0, 0], top: [0, 6], "top-left": [0, 6], "top-right": [0, 6], bottom: [0, -56], "bottom-left": [0, -56], "bottom-right": [0, -56], left: [23, -34], right: [-23, -34] };
 var POP = null, popItem = null, popEdge = null;
 function openPopup(lngLat, html, offset, item) {
   if (!POP) {
@@ -755,7 +811,7 @@ function onTap(e) {
       return;
     }
     var m = ITEMS[f.properties.i];
-    if (m) { if (m.tap) m.tap(); else openPopup([m.lon, m.lat], itemHtml(m), 14, m); }
+    if (m) { if (m.tap) m.tap(); else openPopup([m.lon, m.lat], itemHtml(m), isPin(m) ? PIN_POP : 14, m); }
     return;
   }
   var l = hit(e.point, HIT_LINES, TAP_PX)[0];
@@ -1119,7 +1175,7 @@ function loadAvgSpeed() {
         if (seen[key]) return;
         seen[key] = true;
         var mine = js.sections.filter(function (x) { return x.a.join(",") === key; });
-        items.push({ lat: end[0][0], lon: end[0][1], img: signIcon("avg", null, 28), sev: 1,
+        items.push({ lat: end[0][0], lon: end[0][1], img: pinIcon("40", "avg"), sev: 1,
           html: "<b>Средна скорост · " + esc(s.road) + "</b><br>" +
             (mine.length ? mine.map(function (x) { return "→ " + esc(x.to) + ": " + x.len_km.toFixed(1) + " km" + (x.cert ? "" : " (предстои проверка)"); }).join("<br>") : esc(end[1])) +
             "<br><small>Източник: БГ ТОЛ</small>" });
@@ -1182,7 +1238,7 @@ function loadCameras() {
       var cid = camKey(c), camHtml = "<b>" + (isRed ? "Камера на светофар" : "Камера за скорост") + "</b>" +
           (c.limit ? "<br>Ограничение " + c.limit + " km/h" : "") + (c.name ? "<br>" + esc(c.name) : "") +
           (c.src === "osm" || c.src === "sofia" || c.src === "mapatlas" ? "<br><small>Източник: " + (c.src === "sofia" ? "Столична община" : c.src === "mapatlas" ? '<a href="https://mapatlas.eu/camera-index" target="_blank" rel="noopener">MapAtlas / MapMetrics driver reports</a> (CC BY 4.0)' : "OpenStreetMap") + "</small>" : "");
-      (isRed ? red : sp).push({ lat: c.lat, lon: c.lon, img: signIcon(isRed ? "lights" : "fixedcam", null, 28), sev: 1, camId: cid,
+      (isRed ? red : sp).push({ lat: c.lat, lon: c.lon, img: pinIcon(isRed ? "39" : "11", isRed ? "lights" : "fixedcam"), sev: 1, camId: cid,
         html: function () { return camHtml + camFixBlock(cid); } });   // 11.12: + „Докладвай проблем“ (app 1.113)
     });
     setGroup("speed", sp); setGroup("red", red);
@@ -1198,7 +1254,7 @@ function loadReports() {
       var exp = new Date(f.exp);
       if (!REPORT_NAMES[t] || exp < new Date() || (down >= 2 && down > up)) return;
       var sure = up >= 1, hot = t === "accident" || t === "closed" || t === "closedst";      // unconfirmed ones are paler and not spoken by the app
-      items.push({ lat: f.lat, lon: f.lon, img: signIcon(t === "closedst" ? "closed" : t, null, 32, sure ? 1 : 0.6), sev: hot ? 3 : 2, pin: hot,   // 11.12: a closed street/underpass has the sign of a closed road
+      items.push({ lat: f.lat, lon: f.lon, img: pinIcon(PIN_KIND[t] || "36", t === "closedst" ? "closed" : t, null, sure ? 1 : 0.6), sev: hot ? 3 : 2, pin: hot,   // 11.12: a closed street/underpass has the sign of a closed road
         html: "<b>Сигнал от шофьор: " + esc(REPORT_NAMES[t]) + "</b>" + (sure ? "" : " <i>(непотвърден)</i>") +
           "<br>Потвърдили: " + up + " · Няма го: " + down + agoText(f.at) +
           "<br>Валиден до " + exp.toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" }) + " ч." });
@@ -1237,7 +1293,7 @@ function drawApi(list) {
     var pop = "<b>" + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + "</b>" + (e.text ? "<br>" + esc(e.text) : "") + (e.until ? "<br>До " + esc(e.until) + " ч." : "") +
       "<br><small>Източник: АПИ, Национална точка за достъп · " + esc(e.src) + "</small>";
     if (e.c && e.c.length > 1) lines.push({ kind: hot ? "apihot" : "api", c: e.c, color: LC[k] || "#F08C00", html: pop });
-    items.push({ lat: e.lat, lon: e.lon, img: signIcon(k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!"), 32), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), html: pop });
+    items.push({ lat: e.lat, lon: e.lon, img: pinIcon(apiPin(e, k), k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!")), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), html: pop });
   });
   setGroup("api", items); setLines("api", lines);
 }
