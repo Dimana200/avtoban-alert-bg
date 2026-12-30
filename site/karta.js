@@ -994,26 +994,56 @@ function placeEl(el, i, on) {
     "px sans-serif;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer;z-index:" + (on ? 5 : 1);
   el.textContent = String(i + 1);
 }
+// 30.12 (Anima's pins): the places of Режим Камион / Автобус. The app (after 1.130) sends the kind as the 4th value; older apps
+// send none and keep the circle with a number. The number stays, small, at the top right: it ties the place to its card below.
+// The mark's element has no size and lies exactly on the place; the pin (or, until its picture is read, the circle) hangs on it.
+var TIR_AT = "low slope curve bridge ban emerg park fuel rest border toll".split(" "), TIR = { url: "pins_tir.webp", state: 0 };
+function tirSheet() {
+  if (TIR.state) return;
+  TIR.state = 1;
+  var im = new Image();
+  im.onload = function () { TIR.state = 2; placeMarks.forEach(function (m, i) { placeDraw(m.getElement(), i, i === placeSel); }); };
+  im.onerror = function () { TIR.state = 0; };                 // the circles stay; the next list tries again
+  im.src = TIR.url;
+}
+function placeDraw(el, i, on) {
+  var at = TIR_AT.indexOf(el.dataset.kind || ""), tr = el.style.transform;    // the place on the map (MapLibre's own): kept
+  if (at < 0) { placeEl(el, i, on); el.style.transform = tr; return; }
+  el.style.cssText = "width:0;height:0;cursor:pointer;z-index:" + (on ? 5 : 1);
+  el.style.transform = tr;
+  el.textContent = "";
+  var b = document.createElement("div"); el.appendChild(b);
+  if (TIR.state !== 2) { placeEl(b, i, on); b.style.position = "absolute"; b.style.transform = "translate(-50%,-50%)"; return; }
+  var k = on ? 1.3 : 1, w = PIN.w * k, h = PIN.h * k, n = document.createElement("div");
+  b.style.cssText = "position:absolute;left:" + -w / 2 + "px;top:" + -h + "px;width:" + w + "px;height:" + h + "px;background:url(" + TIR.url + ") " +
+    -(at % PIN.cols) * w + "px " + -Math.floor(at / PIN.cols) * h + "px/" + PIN.cols * w + "px auto no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))";
+  n.style.cssText = "position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;padding:0 3px;border-radius:10px;background:" + (on ? "#F08C00" : "#1A2030") +
+    ";color:#fff;border:2px solid " + (on ? "#fff" : "#F08C00") + ";font:700 11px/15px sans-serif;text-align:center;box-sizing:border-box";
+  n.textContent = String(i + 1);
+  b.appendChild(n);
+}
 window.clearPlaces = function () { placeMarks.forEach(function (m) { m.remove(); }); placeMarks = []; placeSel = -1; };
 window.showPlaces = function (list, me) {
   window.clearPlaces();
   if (!list || !list.length) return;
-  var b = new maplibregl.LngLatBounds();
+  var b = new maplibregl.LngLatBounds(), pins = false;
   list.forEach(function (p, i) {
-    var el = document.createElement("div"); placeEl(el, i, false); el.title = p[2] || "";
+    var el = document.createElement("div"); el.title = p[2] || "";
+    if (TIR_AT.indexOf(p[3]) >= 0) { el.dataset.kind = p[3]; pins = true; tirSheet(); }
+    placeDraw(el, i, false);
     el.addEventListener("click", function (e) { e.stopPropagation(); try { if (window.AvtobanApp) AvtobanApp.placeTap(i); } catch (x) { /* older app */ } window.selectPlace(i); });
     placeMarks.push(new maplibregl.Marker({ element: el }).setLngLat([p[1], p[0]]).addTo(gl));
     b.extend([p[1], p[0]]);
   });
   if (me) b.extend([me[1], me[0]]);
   follow = false; showCenter(true);
-  gl.fitBounds(b, { padding: { top: (APP_INSET.cover || 0) + 30, left: 30, right: 30, bottom: (APP_INSET.bottom || 0) + 30 }, maxZoom: toGl(16), duration: 0 });
+  gl.fitBounds(b, { padding: { top: (APP_INSET.cover || 0) + (pins ? 70 : 30), left: 30, right: 30, bottom: (APP_INSET.bottom || 0) + 30 }, maxZoom: toGl(16), duration: 0 });
 };
 window.selectPlace = function (i) {
-  if (placeSel >= 0 && placeMarks[placeSel]) placeEl(placeMarks[placeSel].getElement(), placeSel, false);
+  if (placeSel >= 0 && placeMarks[placeSel]) placeDraw(placeMarks[placeSel].getElement(), placeSel, false);
   placeSel = i;
   var m = placeMarks[i]; if (!m) return;
-  placeEl(m.getElement(), i, true);
+  placeDraw(m.getElement(), i, true);
   var p = gl.project(m.getLngLat()), w = gl.getContainer().clientWidth, h = gl.getContainer().clientHeight;
   if (p.x < w * 0.1 || p.x > w * 0.9 || p.y < h * 0.1 || p.y > h * 0.9) gl.easeTo({ center: m.getLngLat(), duration: 400 });
 };
