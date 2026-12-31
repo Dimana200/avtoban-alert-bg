@@ -603,14 +603,17 @@ function showLayer(k) { ptsSoon(); if (k === "ok" || k === "wx") roadsVisible();
 function ptsSoon() { clearTimeout(ptsT); ptsT = setTimeout(ptsDraw, 30); }
 function isPin(m) { return m.img.indexOf("pin|") === 0; }
 function visible(g) { return SHOW[g.vis] !== false; }
+// 31.12 (Anima): АПИ's snow, ice and fog also belong to "Обстановка за времето": they stay while either layer is on (one mark, never two)
+function byWeather(o) { return !!o.wx && SHOW.wx !== false; }
 function ptsDraw() {
   trafficNote();
   if (!gl || !gl.getSource("pts")) return;
   ITEMS = [];
   var grouped = [], pins = [], lines = [], traffic = [], rtemp = [];
   Object.keys(LAYERS).forEach(function (k) {
-    var g = LAYERS[k]; if (!visible(g)) return;
+    var g = LAYERS[k], on = visible(g);
     g._items.forEach(function (m) {
+      if (!on && !byWeather(m)) return;
       var i = ITEMS.push(m) - 1;
       var f = { type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
         properties: { i: i, img: m.img, sev: m.key === "traffic" || m.key === "tcount" ? m.sev : m.sev || 1, z: (m.pin ? 1000 : 0) + (m.z || 0) + (isPin(m) ? (45 - m.lat) / 10 : 0), a: isPin(m) ? "bottom" : "center" } };   // of two pins the southern one lies in front
@@ -618,8 +621,9 @@ function ptsDraw() {
     });
   });
   Object.keys(LINES).forEach(function (k) {
-    if (SHOW[k] === false) return;
+    var on = SHOW[k] !== false;
     LINES[k].forEach(function (l) {
+      if (!on && !byWeather(l)) return;
       var i = ITEMS.push(l) - 1;
       lines.push({ type: "Feature", geometry: { type: "LineString", coordinates: l.c.map(function (p) { return [p[1], p[0]]; }) },
         properties: { i: i, kind: l.kind, color: l.color || "#F08C00" } });
@@ -1278,6 +1282,16 @@ lockFn("apiKind", function (e) {
   if (t === "NonWeatherRelatedRoadConditions") return /габарит/i.test(x) ? "narrow" : "danger";
   if (/Works$/.test(t) || (e.set || "").indexOf("roadworks") === 0) return "roadworks"; return "danger";
 });
+// 31.12 does an АПИ event speak of snow, ice or fog on the road? By the type, else by the words: a road closed for snow comes as
+// "RoadClosed" and older apps have fewer types. Not a rule for winter ("при сняг") and not road works ("обръщало за
+// снегопочистваща техника"), not the town of Мъглиж and not "ограничена видимост" in a bend.
+function roadWx(e) {
+  if (e.type === "Snow" || e.type === "Fog") return true;
+  if (/Works$/.test(e.type) || (e.set || "").indexOf("roadworks") === 0) return false;
+  var x = ((e.name || "") + ". " + (e.text || "")).toLowerCase().replace(/(^|[^а-я])при (мъгла|сняг|снеговалеж|снегонавяване|лед|поледица|заледяване)[^.]*/g, " ");
+  if (/сняг|снеговалеж|снегонавяв|снегопочистван|заснежен|поледиц|заледен|заледяв|(^|[^а-я])(лед|мъгла|мъглата|мъгли|мъгливо)([^а-я]|$)/.test(x)) return true;
+  return e.type === "WeatherRelatedRoadConditions" && !/вода|наводн|мокр|дъжд/.test(x);
+}
 function drawApi(list) {
   var LC = { closed: "#E03131", accident: "#E03131", weight: "#E03131", fog: "#868E96", rain: "#1C7ED6", reverse: "#1E5AA8" };
   var items = [], lines = [];
@@ -1285,15 +1299,15 @@ function drawApi(list) {
     if (e.d && e.d.length) {
       var dp = "<b>Обход</b>" + (e.dfor ? "<br>за път " + esc(e.dfor) : "") + (e.dt ? "<br>" + esc(e.dt) : "") + (e.until ? "<br>До " + esc(e.until) + " ч." : "") +
         "<br><small>Източник: АПИ, Национална точка за достъп · " + esc(e.src) + "</small>";
-      e.d.forEach(function (c) { if (c && c.length > 1) lines.push({ kind: "detour", c: c, html: dp }); });
+      e.d.forEach(function (c) { if (c && c.length > 1) lines.push({ kind: "detour", c: c, html: dp, wx: roadWx(e) }); });
     }
   });
   (list || []).forEach(function (e) {
-    var k = window.apiKind(e), hot = k === "closed" || k === "accident" || k === "weight";
+    var k = window.apiKind(e), hot = k === "closed" || k === "accident" || k === "weight", wx = roadWx(e);
     var pop = "<b>" + esc(e.name.charAt(0).toUpperCase() + e.name.slice(1)) + "</b>" + (e.text ? "<br>" + esc(e.text) : "") + (e.until ? "<br>До " + esc(e.until) + " ч." : "") +
       "<br><small>Източник: АПИ, Национална точка за достъп · " + esc(e.src) + "</small>";
-    if (e.c && e.c.length > 1) lines.push({ kind: hot ? "apihot" : "api", c: e.c, color: LC[k] || "#F08C00", html: pop });
-    items.push({ lat: e.lat, lon: e.lon, img: pinIcon(apiPin(e, k), k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!")), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), html: pop });
+    if (e.c && e.c.length > 1) lines.push({ kind: hot ? "apihot" : "api", c: e.c, color: LC[k] || "#F08C00", html: pop, wx: wx });
+    items.push({ lat: e.lat, lon: e.lon, img: pinIcon(apiPin(e, k), k, k === "weight" ? String(e.t).replace(".", ",") : (e.v || "!")), sev: hot ? 3 : (k === "roadworks" ? 1 : 2), html: pop, wx: wx });
   });
   setGroup("api", items); setLines("api", lines);
 }
